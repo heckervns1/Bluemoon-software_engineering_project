@@ -1,75 +1,275 @@
 # Báo cáo cá nhân M1 – Khung ứng dụng, xác thực và tích hợp
 
-> **Người thực hiện:** ____________________  |  **Vai trò trong nhóm:** Nhóm trưởng (theo phân công)
-> Chỉ cập nhật file M1 của bạn. Ghi dữ liệu thực tế; để trống hoặc ghi “Chưa thực hiện/Chưa xác nhận” nếu chưa có kết quả. Không ghi mật khẩu, token hoặc dữ liệu cá nhân thật.
+> **Người thực hiện:** ____________________  |  **Vai trò nhóm:** Nhóm trưởng; đang kiêm Product Owner (PO) và Scrum Master (SM) theo quyết định của nhóm
+> **Cập nhật:** 01/12/2026  |  **Trạng thái:** Đặc tả M1 đang được hiện thực; kết quả kiểm thử sẽ được cập nhật sau khi chạy.
 
-## 1. Mục tiêu và phạm vi
+## 1. Mục tiêu, phân công và phạm vi
 
-- **Mục tiêu của module:** thiết lập nền tảng ứng dụng, xác thực/phân quyền cơ bản và phối hợp tích hợp các module.
-- **Phạm vi được giao:** khung ứng dụng; đăng nhập và role; quy ước API/tiêu chí nghiệm thu; xử lý lỗi liên module; kiểm thử tích hợp.
-- **Ngoài phạm vi hoặc chưa xác nhận:** __________________________________________________
-- **Stack/công nghệ được nhóm xác nhận:** ____________________ (chưa chốt thì ghi “Chưa xác nhận”; không suy đoán).
+**Mục tiêu M1:** cung cấp nền ứng dụng có thể chạy và kiểm thử, xác thực/phân quyền cơ bản cho Ban quản trị và kế toán, quy ước API/lỗi chung, tiêu chí nghiệm thu và đường tích hợp để các module M2–M5 phát triển song song.
 
-## 2. Đầu việc và nội dung cần cập nhật
+**Phần được giao**
 
-| Đầu việc | Nội dung cần viết/cung cấp bằng chứng | Trạng thái |
+- Khởi tạo và ghi lại cách chạy ứng dụng; thống nhất cấu hình môi trường và nền tảng backend/frontend.
+- Thiết lập đăng nhập, phiên làm việc và vai trò `ADMIN`/`ACCOUNTANT`; bảo vệ API từ phía server.
+- Định nghĩa API contract chung, xác thực đầu vào và định dạng lỗi dùng thống nhất.
+- Chốt tiêu chí nghiệm thu với nhóm; giữ taskboard, hỗ trợ tháo gỡ phụ thuộc và tích hợp module.
+- Thiết lập kiểm thử API/tích hợp; chỉ báo module đã tích hợp khi có bằng chứng chạy thật.
+
+**Không thuộc phần M1:** CRUD căn hộ/cư dân/xe/chỉ số (M2), nghiệp vụ tính phí/công nợ/thanh toán (M3), màn hình quản lý (M4), màn hình khoản thu/thống kê (M5). Trong trạng thái repo được khảo sát ngày 01/12/2026, các module này **chưa có trong source**, vì vậy không được tính là đã tích hợp.
+
+## 2. Bối cảnh, người dùng và quy tắc phạm vi
+
+### 2.1 Tóm tắt sản phẩm
+
+Blue Moon là ứng dụng web hỗ trợ Ban quản trị/kế toán quản lý thông tin căn hộ và cư dân, tạo khoản thu, ghi nhận thanh toán, theo dõi công nợ và xem thống kê. Cư dân/chủ căn hộ là bên liên quan/người nộp tiền; họ **không** phải người dùng trực tiếp trong MVP trừ khi nhóm bổ sung cổng cư dân.
+
+MVP theo kế hoạch nhóm có quản lý căn hộ/cư dân, xe và chỉ số điện/nước; phí theo người/diện tích/phương tiện/điện nước; khoản đóng góp; ghi nhận thanh toán và thống kê. M1 chỉ chuẩn bị nền xác thực/API cho các phần này, không tự quyết định công thức hay mức phí của M3.
+
+### 2.2 Tác nhân và quyền ở lớp nền
+
+| Tác nhân | Mục tiêu | Quyền nền M1 |
 |---|---|---|
-| Khung ứng dụng | Mô tả cấu trúc/chạy ứng dụng, cấu hình môi trường và cách khởi động; ghi lệnh thực tế, không đưa secret. | Chưa cập nhật |
-| Đăng nhập và phân quyền | Nêu vai trò, quyền theo chức năng, luồng đăng nhập/đăng xuất và cách kiểm soát truy cập; phân biệt yêu cầu với phần đã làm. | Chưa cập nhật |
-| API contract và nghiệm thu | Ghi endpoint/luồng tích hợp, đầu vào/đầu ra, lỗi dự kiến, tiêu chí chấp nhận đã thống nhất với M2/M3/M4/M5. | Chưa cập nhật |
-| Quy trình làm việc | Mô tả cách nhóm nhận việc, cập nhật taskboard, review và xử lý blocker theo Scrum; dẫn bằng hoạt động thực tế. | Chưa cập nhật |
-| Tích hợp và xử lý lỗi | Ghi luồng tích hợp, lỗi liên module, cách tái hiện, xử lý và xác nhận sau sửa. | Chưa cập nhật |
+| Trưởng Ban quản trị / quản trị viên | Quản lý tài khoản và quyền; theo dõi, cấu hình các hoạt động quản lý | `ADMIN`: truy cập API đã xác thực và các API `/api/v1/admin/**`; được tạo tài khoản `ACCOUNTANT` qua API quản trị |
+| Kế toán | Tạo/tra cứu khoản thu, ghi nhận tiền nộp, theo dõi công nợ và thống kê | `ACCOUNTANT`: truy cập API đã xác thực theo phân quyền từng module; không truy cập API `/api/v1/admin/**` |
+| Cư dân/chủ căn hộ | Nộp phí; là đối tượng dữ liệu của hệ thống | Ngoài phạm vi đăng nhập MVP; không tạo tài khoản cư dân mặc định |
 
-### API và tiêu chí nghiệm thu
+Mọi API `/api/v1/**` yêu cầu xác thực, trừ endpoint đăng nhập và lấy CSRF token. `ADMIN` có quyền rộng hơn nhưng không thay thế kiểm tra quyền theo từng endpoint; M2–M5 phải khai báo quyền nghiệp vụ của từng API trước khi tích hợp. M1 không coi việc ẩn nút trên giao diện là kiểm soát truy cập.
 
-| Luồng/API | Bên cung cấp → bên sử dụng | Đầu vào/đầu ra cần thống nhất | Tiêu chí nghiệm thu | Quyết định/trạng thái |
-|---|---|---|---|---|
-| ____________________ | ____________________ | ____________________ | ____________________ | ____________________ |
+### 2.3 Giả định, quyết định và nội dung chờ xác nhận
 
-### Quy trình nhóm và Definition of Done
+| Hạng mục | Quyết định/giả định cho lần hiện thực M1 | Trạng thái |
+|---|---|---|
+| Stack | Spring Boot backend, React + TypeScript frontend, MySQL cho môi trường triển khai; Java 17 có sẵn tại workspace. Dùng H2 riêng cho phát triển/kiểm thử cục bộ nếu MySQL chưa chạy. | Chọn để dựng nền dựa trên bản nháp trước đây; nhóm cần xác nhận người phụ trách có thể chạy stack |
+| Xác thực | Phiên server-side qua cookie và CSRF cho SPA cùng origin; không lưu mật khẩu/token trong `localStorage`. | Quyết định kỹ thuật M1; kiểm thử trong ứng dụng |
+| Cấp tài khoản đầu tiên | Không có tài khoản/mật khẩu mặc định trong source. Tài khoản quản trị ban đầu chỉ tạo khi biến môi trường bootstrap được cấu hình; quản trị viên tạo tài khoản kế toán sau khi đăng nhập. | Cần nhóm cấu hình secret ngoài Git |
+| Phí vệ sinh | Ghi chú lập kế hoạch trước đây nêu 6.000đ/người/tháng và thu một lần/năm; chưa có bản slide để kiểm tra trực tiếp công thức/trang. | Chưa xác minh nguồn gốc; M3/PO phải kiểm tra slide và chốt |
+| Phí diện tích, xe, điện/nước | Có trong phạm vi bản kế hoạch mở rộng; đơn giá nêu trong bản nháp chỉ là giả định demo, không coi là giá chính thức. | PO/nhóm xác nhận trước khi M3 mã hóa |
+| Cổng cư dân, QR, cổng thanh toán | Không nằm trong nền M1; không giả định đã tích hợp. | Ngoài phạm vi hiện tại/chưa quyết định |
 
-- **Cách cập nhật taskboard/daily:** _________________________________________________
-- **Quy trình review/tích hợp đã áp dụng:** ___________________________________________
-- **Điều kiện chuyển task sang Done theo nhóm:** ______________________________________
+### 2.4 Phân tích kinh nghiệm từ tài liệu trước
 
-## 3. Nhật ký cập nhật hằng ngày (01/12–10/12/2026)
+Trao đổi lập kế hoạch ngày 30/11/2026 ghi nhận báo cáo khóa trước (được nhắc là “nhóm 9”) có bố cục SRS/use case/ERD/giao diện/kiểm thử, nhưng lộ trình 10 tuần và một số khoản phí theo diện tích không khớp ngay với mục tiêu MVP 10 ngày. Tài liệu mẫu thực tế không có trong repo hay Library của session; do đó nhận xét này là **ghi chú thứ cấp từ lịch sử trao đổi**, không phải kết quả đã đọc/đối chiếu báo cáo gốc. Không trích hoặc sao chép câu chữ/mức phí từ mẫu.
 
-Mỗi ngày ghi việc đã làm, kết quả quan sát được, liên kết/định danh bằng chứng và việc tiếp theo. Nếu nghỉ/chưa làm, ghi đúng thực tế.
+**Cách tận dụng có kiểm soát:** giữ cấu trúc bằng chứng rõ (yêu cầu → thiết kế → code → test), mỗi thành viên sở hữu module và phần báo cáo/test liên quan, review chéo, công việc bị chặn nêu rõ phụ thuộc; cho UI dùng mock có nhãn trong lúc API chưa sẵn sàng.
 
-| Ngày | Việc đã làm / trạng thái | Kết quả hoặc bằng chứng thực tế | Việc tiếp theo / blocker |
+**Điểm cần tránh:** bê nguyên roadmap 10 tuần sang sprint 10 ngày; để phạm vi/đơn giá/stack còn giả định nhưng viết như đã chốt; để taskboard lẫn lộn `Ready/To Do`, `Doing/In Progress`, hoặc dùng `Review` vừa làm trạng thái vừa làm sự kiện Scrum; biến vai SM thành quản lý giao việc/buổi báo cáo; tuyên bố tích hợp khi module/API chưa tồn tại. Đây là bài học từ lịch sử lập kế hoạch và giới hạn quan sát được, không phải đánh giá trực tiếp tài liệu mẫu.
+
+## 3. Kiến trúc và hợp đồng API M1
+
+### 3.1 Kiến trúc mục tiêu
+
+- **React + TypeScript:** ứng dụng trình duyệt; màn hình M4/M5 do các owner đó thực hiện. M1 chỉ cung cấp khung chạy và luồng đăng nhập tối thiểu.
+- **Spring Boot / Spring Security:** API JSON, xác thực session, kiểm tra role ở server, validation và xử lý lỗi tập trung.
+- **MySQL:** cơ sở dữ liệu khi chạy theo cấu hình triển khai. Dữ liệu người dùng/role thuộc nền M1; bảng nghiệp vụ căn hộ/cư dân/thu phí do M2/M3 thống nhất schema/migration sau.
+- **H2:** profile phát triển/kiểm thử thay thế khi máy chưa có MySQL; không đại diện cho kiểm thử tương thích production MySQL.
+- **Cùng origin:** trong dev, frontend proxy `/api` tới backend; triển khai phải phục vụ qua HTTPS, tránh CORS wildcard và không để frontend tự cấp quyền.
+
+Sơ đồ triển khai sau khi hoàn thành M1:
+
+```text
+Trình duyệt React
+  ├─ Cookie phiên HttpOnly + token CSRF cho request ghi dữ liệu
+  └─ /api/v1/*  →  Spring Boot / Spring Security
+                         ├─ xác thực, role, API lỗi thống nhất
+                         └─ MySQL (triển khai) / H2 (dev-test)
+```
+
+### 3.2 Quy ước chung
+
+- Base path: `/api/v1`; JSON UTF-8; ngày giờ trao đổi dùng ISO 8601/UTC; tiền dùng số nguyên VND (không dùng số thực) khi module nghiệp vụ xác nhận schema.
+- Dùng HTTP method/status theo ý nghĩa: `GET` đọc, `POST` tạo/thực hiện hành động, `PUT/PATCH` cập nhật, `DELETE` xóa nếu nghiệp vụ cho phép.
+- Request phải được validate ở server. Không tin quyền, số tiền, trạng thái hoặc ID chỉ vì UI đã kiểm tra.
+- Mỗi API mới cần có owner, request/response, role được phép, lỗi có thể trả về và test contract trước khi UI tích hợp.
+- Không ghi mật khẩu, cookie/session ID, CSRF token hay thông tin nhạy cảm vào log/URL.
+
+### 3.3 Endpoint xác thực và quản trị tài khoản
+
+| Method / path | Mục đích | Xác thực / quyền | Kết quả chính |
 |---|---|---|---|
-| 01/12 |  |  |  |
-| 02/12 |  |  |  |
-| 03/12 |  |  |  |
-| 04/12 |  |  |  |
-| 05/12 |  |  |  |
-| 06/12 |  |  |  |
-| 07/12 |  |  |  |
-| 08/12 |  |  |  |
-| 09/12 |  |  |  |
-| 10/12 |  |  |  |
+| `GET /api/v1/auth/csrf` | Khởi tạo/lấy token CSRF cho SPA | Công khai; chỉ đọc | `200`, tên header/token; cookie `XSRF-TOKEN` |
+| `POST /api/v1/auth/login` | Đăng nhập bằng username/password | Công khai nhưng bắt buộc CSRF | `200`, thông tin user/role; cookie session HttpOnly; lỗi thông tin đăng nhập trả chung `401` |
+| `GET /api/v1/auth/me` | Lấy người dùng/role phiên hiện tại | Đã đăng nhập | `200` user an toàn; chưa đăng nhập `401` |
+| `POST /api/v1/auth/logout` | Kết thúc session | Đã đăng nhập, CSRF hợp lệ | `204`; session bị vô hiệu hóa |
+| `GET /api/v1/admin/users` | Danh sách tài khoản, không bao gồm password hash | `ADMIN` | `200` |
+| `POST /api/v1/admin/users` | Tạo tài khoản nghiệp vụ sau bootstrap | `ADMIN`; chỉ role `ACCOUNTANT` trong phiên bản đầu | `201`; không trả password/hash; username trùng `409` |
 
-## 4. Kiểm thử tích hợp và bằng chứng
+**Ví dụ login**
 
-Ghi kết quả sau khi chạy thực tế; không điền Pass trước khi kiểm thử. Có thể liên kết ảnh/log đã loại bỏ dữ liệu nhạy cảm.
+```http
+POST /api/v1/auth/login
+Content-Type: application/json
+X-XSRF-TOKEN: <token lấy từ endpoint CSRF>
+Cookie: XSRF-TOKEN=<cookie>
 
-| ID | Kịch bản tích hợp | Tiền điều kiện / bước chính | Kết quả mong đợi | Kết quả thực tế | Pass/Fail/Chưa chạy | Bằng chứng |
-|---|---|---|---|---|---|---|
-| INT-01 | Đăng nhập và truy cập đúng quyền |  |  |  | Chưa chạy |  |
-| INT-02 | UI quản lý gọi API dữ liệu |  |  |  | Chưa chạy |  |
-| INT-03 | Tạo khoản thu → ghi nhận nộp → xem công nợ/thống kê |  |  |  | Chưa chạy |  |
-| INT-04 | Lỗi API/thiếu quyền được thông báo phù hợp |  |  |  | Chưa chạy |  |
+{"username":"<tai-khoan>","password":"<nhap-bang-secret-manager>"}
+```
 
-## 5. Blocker, phụ thuộc và trao đổi liên module
+```json
+{"id": 12, "username": "ke-toan-01", "role": "ACCOUNTANT"}
+```
 
-| Ngày | Blocker/phụ thuộc (mã task/module) | Người cần phối hợp | Quyết định/việc gỡ blocker | Trạng thái |
-|---|---|---|---|---|
-|  |  |  |  |  |
+Cookie phiên do server cấp, `HttpOnly`, `SameSite` phù hợp và `Secure` khi chạy HTTPS; client không tự lưu thông tin mật khẩu hay session cookie vào `localStorage`. Các request thay đổi dữ liệu phải gửi CSRF header. Login thất bại không tiết lộ tài khoản có tồn tại hay không. Mật khẩu lưu dạng hash một chiều; tài khoản khởi tạo lấy từ biến môi trường, không commit secret hoặc tài khoản demo.
 
-## 6. Tích hợp, review và phần còn lại
+### 3.4 Hợp đồng lỗi thống nhất
 
-- **Module đã tích hợp / phiên bản hoặc commit tham chiếu:** __________________________
-- **Review đã nhận/thực hiện và thay đổi sau review:** ________________________________
-- **Việc còn lại, người phụ trách và hạn:** __________________________________________
-- **Bài học kinh nghiệm / cải tiến cho lần làm sau:** _________________________________
-- **Tổng kết cá nhân:** chỉ nêu kết quả có bằng chứng và các giới hạn còn tồn tại.
+Error response dùng `application/problem+json` theo RFC 9457, bổ sung `code` ổn định cho client và `fieldErrors` khi lỗi input. `detail` phải an toàn cho người dùng; stack trace/SQL/secret chỉ ở log nội bộ đã lọc.
+
+```json
+{
+  "type": "about:blank",
+  "title": "Validation failed",
+  "status": 400,
+  "detail": "Request contains invalid fields.",
+  "instance": "/api/v1/admin/users",
+  "code": "VALIDATION_FAILED",
+  "fieldErrors": {
+    "username": "must not be blank"
+  }
+}
+```
+
+| HTTP | Dùng khi | Ví dụ code |
+|---|---|---|
+| `400` | JSON sai định dạng, validate thất bại | `VALIDATION_FAILED`, `MALFORMED_REQUEST` |
+| `401` | Chưa đăng nhập / thông tin đăng nhập không hợp lệ | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` (detail không phân biệt username/password) |
+| `403` | Đã đăng nhập nhưng role không được phép, hoặc CSRF thiếu/sai | `FORBIDDEN`, `CSRF_INVALID` |
+| `404` | Tài nguyên/route không tồn tại | `NOT_FOUND` |
+| `409` | Trùng username hoặc xung đột trạng thái | `RESOURCE_CONFLICT` |
+| `5xx` | Lỗi bất ngờ phía server | `INTERNAL_ERROR`; response không lộ chi tiết triển khai |
+
+M2–M5 giữ cùng cấu trúc, thống nhất `code` trước khi tích hợp; không tự tạo format riêng cho validation/auth. Nếu thay đổi contract, owner cập nhật tài liệu và test trước khi UI dùng.
+
+## 4. Yêu cầu và tiêu chí nghiệm thu M1
+
+Các tiêu chí dưới đây nối nhu cầu → yêu cầu → kiểm chứng. Trước khi code/test xong, trạng thái phải là **Chưa chạy/Chưa xác nhận**; chỉ cập nhật Pass khi có test/log thực tế.
+
+| ID | Yêu cầu / user story | Tiêu chí nghiệm thu | Bằng chứng dự kiến |
+|---|---|---|---|
+| AC-01 | Với vai trò Developer, tôi muốn khởi chạy ứng dụng từ README để cả nhóm có môi trường tích hợp thống nhất. | Lệnh cài/build/run được ghi rõ; build sạch trên môi trường yêu cầu; không cần secret commit. | Maven wrapper, npm build/test, hướng dẫn README |
+| AC-02 | Với vai trò ADMIN/ACCOUNTANT, tôi muốn đăng nhập an toàn để dùng đúng phần được phép. | Tài khoản chỉ có từ bootstrap/env hoặc tạo bởi ADMIN; mật khẩu không lưu plaintext; login đúng tạo phiên; sai thông tin trả `401` chung. | Auth integration tests; không ghi mật khẩu vào fixture/log |
+| AC-03 | Với vai trò người dùng, tôi muốn xem phiên và đăng xuất để biết ai đang dùng hệ thống và kết thúc phiên. | `/auth/me` trả username/role, không trả password/hash; logout hủy phiên; request tiếp theo không xác thực trả `401`. | MockMvc/session test |
+| AC-04 | Với vai trò kế toán, tôi chỉ muốn dùng API nghiệp vụ chứ không quản trị tài khoản. | `/admin/**` trả `403` cho `ACCOUNTANT`; ADMIN được phép qua security filter; API nghiệp vụ vẫn bắt buộc login. | Role authorization integration tests |
+| AC-05 | Với vai trò API client, tôi muốn lỗi cùng format để giao diện hiển thị nhất quán. | Auth/validation/not-found/conflict có status và Problem Detail/code đúng; không lộ stack trace/secret. | MockMvc contract tests |
+| AC-06 | Với vai trò ứng dụng SPA, tôi muốn request thay đổi dữ liệu chống CSRF. | Endpoint CSRF cấp token; request ghi thiếu/sai token bị từ chối; request đúng token qua security filter. | CSRF integration tests |
+| AC-07 | Với vai trò M2–M5, tôi muốn hợp đồng ổn định để phát triển song song. | Endpoint/role/request/response/error được review trước nối UI; mock ghi rõ là mock; không đánh dấu module chưa có là tích hợp. | API matrix, review log, integration checklist |
+| AC-08 | Với vai trò nhóm Scrum, tôi muốn biết hoàn thành dựa trên DoD chứ không theo cảm giác. | Task chỉ `Done` khi tích hợp, tiêu chí đạt, test chạy, review xong, tài liệu khớp. | Taskboard/review/test evidence |
+
+## 5. Quy trình Agile/Scrum áp dụng trong 10 ngày
+
+### 5.1 Mục tiêu và trách nhiệm
+
+- **Sprint Goal:** tạo web app Blue Moon có thể minh họa luồng quản lý dữ liệu và thu phí trong phạm vi đã chốt, có xác thực/phân quyền, tính/ghi nhận khoản thu và xem công nợ/thống kê.
+- **PO:** người dùng đang kiêm PO; tiếp tục làm rõ yêu cầu và thứ tự Product Backlog, không xem việc sắp xếp backlog ban đầu là “xong PO”.
+- **SM:** người dùng đồng thời kiêm SM; hỗ trợ nhóm hiểu Scrum, giữ sự kiện/timebox, khơi thông trở ngại và giúp nhóm tự quản lý. SM không phải quản lý giao việc hoặc người nhận báo cáo cá nhân.
+- **Developers:** cả 5 thành viên cùng chịu trách nhiệm tạo Increment; tự lập/cập nhật Sprint Backlog, nhận/review việc và bảo đảm DoD. M1 là owner nền/tích hợp nhưng không làm thay các owner M2–M5.
+
+PO và SM là hai accountabilities riêng trong Scrum; nhóm nhỏ này giao cả hai cho cùng một người theo quyết định hiện tại. Để giảm xung đột vai trò, thành viên khác có thể luân phiên hỗ trợ điều phối Daily Scrum/Retrospective; quyền quyết định ưu tiên vẫn thuộc PO và Developers tự quản lý cách làm.
+
+### 5.2 Sự kiện và taskboard
+
+| Sự kiện | Cách áp dụng | Phân biệt với quy ước nhóm |
+|---|---|---|
+| Sprint Planning – 01/12 | Thống nhất giá trị, Sprint Goal, backlog ưu tiên và kế hoạch đủ để bắt đầu | Developers lập Sprint Backlog; PO làm rõ/ordering |
+| Daily Scrum – mỗi ngày làm việc nhóm | Tối đa 15 phút; Developers kiểm tra tiến độ tới Sprint Goal và điều chỉnh kế hoạch | **Không** phải buổi báo cáo cho M1. PO/SM tham gia với tư cách Developer nếu trực tiếp làm Sprint Backlog |
+| Sprint Review – 10/12 | Demo Increment, trao đổi với stakeholder và điều chỉnh hướng Product Backlog | Là sự kiện inspect/adapt sản phẩm, không phải chỉ đọc báo cáo |
+| Sprint Retrospective – sau Review | Nhìn lại chất lượng/cách phối hợp, chọn cải tiến cụ thể có người theo dõi | Không gộp thành đánh giá cá nhân |
+| Refinement | Làm rõ, chia nhỏ, ước lượng/sắp lại backlog khi cần | Scrum Guide không quy định đây là event bắt buộc riêng |
+
+Taskboard nhóm chọn `To Do` / `In Progress` / `Blocked` / `Done`. Đây là quy ước hiển thị công việc, **không** phải các cột Scrum bắt buộc; tránh dùng đồng thời `Ready`, `Doing`, `Review` làm status tương đương. Task `Blocked` phải nêu dependency, người hỗ trợ và bước gỡ tiếp theo. Sprint Goal ổn định; phạm vi task có thể thương lượng lại với PO mà không gây nguy hiểm cho Sprint Goal.
+
+**Nhịp cập nhật nhóm:** mỗi owner cập nhật taskboard/log khi có thay đổi đáng kể hoặc blocker; Daily Scrum dùng board làm căn cứ để Developers tự điều chỉnh. Nhật ký 01–10/12 trong báo cáo là bằng chứng quá trình của nhóm, không phải một quy định bắt buộc thêm của Scrum.
+
+### 5.3 Definition of Done
+
+Một task/story chỉ `Done` khi: code đã review và tích hợp; tiêu chí nghiệm thu đạt; kiểm thử liên quan chạy và có kết quả; lỗi ưu tiên cao được xử lý/ghi nhận; docs/API contract khớp implementation; không còn secret/dữ liệu thật trong source. Task chỉ chạy với mock phải ghi rõ mock và không tính là luồng demo end-to-end.
+
+## 6. Thiết kế kiểm thử và trạng thái tích hợp
+
+### 6.1 Chiến lược
+
+1. **Unit:** service validation, bootstrap account, mapping authority, formatter/error mapping.
+2. **Web/security integration:** MockMvc qua Spring Security filter với H2; login/session, CSRF, 401/403, role và Problem Detail.
+3. **Contract:** endpoint JSON, status, cookie/header và shape lỗi; client không nhận password/hash.
+4. **Build smoke:** backend Maven wrapper test/package và frontend install/build/test.
+5. **Sau khi M2–M5 sẵn sàng:** test API-to-UI từng luồng trước, sau đó luồng end-to-end và regression; ghi version/commit của module liên quan.
+
+### 6.2 Kịch bản tích hợp M1
+
+| ID | Kịch bản | Kỳ vọng | Trạng thái hiện tại |
+|---|---|---|---|
+| INT-01 | Lấy CSRF token rồi login với user hợp lệ | `200`, phiên tạo, body chỉ có thông tin an toàn | Chưa chạy |
+| INT-02 | Login sai username/password | `401`, cùng thông báo an toàn, không tiết lộ tài khoản tồn tại | Chưa chạy |
+| INT-03 | Gọi `/auth/me` khi chưa đăng nhập/đã đăng nhập | Lần đầu `401`; sau login trả username và role | Chưa chạy |
+| INT-04 | ACCOUNTANT gọi `/admin/users` | `403`; không nhận dữ liệu quản trị | Chưa chạy |
+| INT-05 | ADMIN tạo/liệt kê ACCOUNTANT | `201`/`200`; username duy nhất; response không chứa password/hash | Chưa chạy |
+| INT-06 | Gọi thao tác POST thiếu CSRF hoặc logout | Request bị từ chối/phiên bị hủy theo contract | Chưa chạy |
+| INT-07 | Request body sai/field sai | `400 application/problem+json`, `code` và field error ổn định | Chưa chạy |
+| INT-08 | Chạy build/test trên repo sạch | Các lệnh trong README chạy được từ clean checkout | Chưa chạy |
+
+### 6.3 Phụ thuộc và tích hợp liên module
+
+| Module | Bàn giao cần chốt với M1 | Trạng thái repo ngày 01/12 |
+|---|---|---|
+| M2 | Schema/API căn hộ, cư dân, xe, chỉ số; status/error/role của endpoint | Chưa có source; chưa tích hợp |
+| M3 | API khoản thu/công nợ/thanh toán; yêu cầu chống tạo trùng và quyền cập nhật | Chưa có source; chưa tích hợp |
+| M4 | Cùng-origin API client, hợp đồng CRUD và xử lý 401/403/Problem Detail | Chưa có source; chưa tích hợp |
+| M5 | API thu tiền/công nợ/thống kê; trạng thái thanh toán và contract lỗi | Chưa có source; chưa tích hợp |
+
+M1 cung cấp DTO/contract và khung kiểm thử; mỗi owner vẫn phải bổ sung test cho module mình. Không tạo success-shaped mock hoặc ghi “đã nối API” khi chưa có endpoint thực. Mock phía UI phải đặt ở adapter rõ ràng để thay bằng API thật, không trộn dữ liệu mẫu vào service production.
+
+## 7. Nhật ký công việc M1
+
+Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngày tương lai để trống. Không ghi kết quả test trước khi chạy.
+
+| Ngày | Công việc và bằng chứng | Trạng thái / việc tiếp theo |
+|---|---|---|
+| 01/12/2026 | Kiểm tra `origin/main`, README, report M1 và toàn bộ cây source; xác nhận repo trước đó chỉ có tài liệu, chưa có app code. Tra cứu lịch sử lập kế hoạch 30/11 và xác định stack draft Spring Boot + React + MySQL. Đọc Scrum Guide, Agile Manifesto, tài liệu Spring Boot/Security, RFC 9457 và OWASP; viết M1 requirement/API/auth/process/test contract. | Đặc tả và báo cáo đang được đưa lên `main`; code/auth/test chưa tuyên bố hoàn tất. Slides/báo cáo mẫu gốc chưa tìm thấy trong repo/Library, ghi rõ giới hạn nguồn ở mục 8. |
+| 02/12/2026 |  |  |
+| 03/12/2026 |  |  |
+| 04/12/2026 |  |  |
+| 05/12/2026 |  |  |
+| 06/12/2026 |  |  |
+| 07/12/2026 |  |  |
+| 08/12/2026 |  |  |
+| 09/12/2026 |  |  |
+| 10/12/2026 |  |  |
+
+### Test run log
+
+| Thời điểm | Lệnh / môi trường | Kết quả thật | Commit / evidence |
+|---|---|---|---|
+| Chưa chạy |  |  |  |
+
+### Open risks / blockers
+
+| Rủi ro hoặc quyết định | Tác động | Owner / cách xử lý | Trạng thái |
+|---|---|---|---|
+| Slide nguồn chưa có trong repo/Library; chưa thể xác minh số trang và toàn bộ quy tắc nghiệp vụ | SRS/công thức phí có thể lệch đề chính thức | PO lấy file môn học, xác nhận trang/slide và cập nhật M3 | Blocked – chờ tài liệu |
+| Báo cáo khóa trước chỉ được nhắc trong lịch sử, không có tên file/trang/link để mở | Không thể xác thực nhận xét/đối chiếu mẫu | Nhóm cung cấp file nếu muốn review trực tiếp; không dùng nội dung thứ cấp làm nguồn chính | Blocked – chờ tài liệu |
+| Đơn giá demo/stack cần nhóm xác nhận | Có thể sai dữ liệu demo hoặc không chạy trên máy thành viên | PO chốt rule; owner thử setup trước mốc T02 | Open |
+| MySQL chưa có trong môi trường hiện tại | Chưa test driver/migration MySQL thật | Dùng H2 cho test; cần chạy MySQL profile trước demo | Open |
+| M2–M5 chưa có API/UI để tích hợp | Không thể xác nhận end-to-end | Mỗi owner chốt contract và bàn giao theo taskboard; M1 chạy regression khi đủ module | Blocked – phụ thuộc T04–T07 |
+
+## 8. Tài liệu tham khảo và khả năng truy cập
+
+**Nguồn phương pháp/stack/security đã mở và đối chiếu ngày 01/12/2026**
+
+1. **The Scrum Guide 2020**, Ken Schwaber & Jeff Sutherland: https://scrumguides.org/scrum-guide.html — mục *Scrum Team*, *Accountabilities*, *Daily Scrum*, *Sprint Review*, *Sprint Retrospective*, *Sprint Backlog*. Căn cứ để phân biệt Daily Scrum của Developers với họp báo cáo, cũng như phân biệt role/accountability và board tùy biến.
+2. **Manifesto for Agile Software Development:** https://agilemanifesto.org/ — các giá trị về working software, collaboration và responding to change; dùng làm nguyên tắc, không xem Agile là danh sách nghi thức.
+3. **Spring Boot System Requirements:** https://docs.spring.io/spring-boot/system-requirements.html — tài liệu hiện nêu Spring Boot 4.2.0 yêu cầu ít nhất Java 17; Java 17 có trên workspace. Mốc version/cấu hình thực tế sẽ được ghi lại sau khi scaffold.
+4. **Spring Boot – Testing Spring Boot Applications:** https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html — `@SpringBootTest`/MockMvc để kiểm thử Spring context và HTTP filter mà không cần server ngoài.
+5. **Spring Security – PasswordEncoder:** https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/password-encoder.html — dùng PasswordEncoder một chiều; không lưu plaintext.
+6. **Spring Security – CSRF:** https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html — CSRF bảo vệ unsafe methods; cookie/header token là lựa chọn cho JavaScript SPA; không tắt CSRF chỉ để làm API dễ gọi.
+7. **Spring Framework – Error Responses:** https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html — hỗ trợ `ProblemDetail` theo RFC 9457 và `application/problem+json`.
+8. **OWASP REST Security Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html — HTTPS cho credential/session/token; kiểm tra quyền ở từng endpoint; validate input và không đưa secret vào URL.
+9. **OWASP Authentication Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html — lỗi login nên tránh tiết lộ username có tồn tại; kiểm soát rủi ro đăng nhập.
+10. **Spring Initializr:** https://start.spring.io/ — metadata được truy vấn ngày 01/12/2026 trả bản ổn định `4.2.0.RELEASE`, Java mặc định 17; dùng làm cơ sở scaffold nếu môi trường tương thích.
+
+**Slide và báo cáo mẫu yêu cầu đối chiếu**
+
+- `IT3180_Pr05_Prj-C6-P1_final.pdf` và `IT3180_Pr06_Prj-C6-P2_final.pdf`: tên file được cung cấp trong chỉ đạo làm việc; **không tìm thấy file trong repo hoặc session Library**, vì vậy chưa đọc được và chưa thể trích trang/slide. Ghi chú lịch sử trước đây gán quy tắc vệ sinh 6.000đ/người/tháng, thu một lần/năm, nhưng cần mở slide gốc để xác nhận chính xác.
+- Báo cáo khóa trước được nhắc là **báo cáo nhóm 9** trong trao đổi lập kế hoạch 30/11/2026; không có tên file, đường dẫn, nội dung attachment hay trang trích dẫn khả dụng trong repo/Library. Nhận xét ở mục 2.4 chỉ dựa trên ghi chú lịch sử, không được xem là đã kiểm chứng bản gốc.
+
+## 9. Kết luận và phần còn lại
+
+M1 đã xác định hợp đồng ban đầu cho stack, login/session/role, error envelope, tiêu chí nghiệm thu, cách làm Scrum và kế hoạch tích hợp. Đây là đặc tả/giả định có chủ đích cho nền M1; **không có nghĩa code, test, MySQL deployment hay module M2–M5 đã hoàn thành**. Sau khi hiện thực, cập nhật mục 7 bằng lệnh và kết quả thật; cập nhật trạng thái từng tiêu chí tại mục 4 và test tại mục 6. Nhóm cần xác nhận stack/role nghiệp vụ, cung cấp slide/báo cáo gốc nếu cần trích dẫn trang, và chốt đơn giá trước khi M3 đóng công thức.

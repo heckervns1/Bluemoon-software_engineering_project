@@ -1,7 +1,7 @@
 # Báo cáo cá nhân M1 – Khung ứng dụng, xác thực và tích hợp
 
 > **Người thực hiện:** ____________________  |  **Vai trò nhóm:** Nhóm trưởng; đang kiêm Product Owner (PO) và Scrum Master (SM) theo quyết định của nhóm
-> **Cập nhật:** 01/12/2026  |  **Trạng thái:** Đã hiện thực nền M1 trên nhánh `m1-app-auth-integration`; 9 kiểm thử backend, lint và build frontend đạt. MySQL thật và tích hợp M2–M5 chưa xác nhận.
+> **Cập nhật:** 01/12/2026  |  **Trạng thái:** Đã hiện thực nền M1 trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration), commit [`5f96794`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/5f96794); 9 kiểm thử backend, lint và build frontend đạt. MySQL thật và tích hợp M2–M5 chưa xác nhận.
 
 ## 1. Mục tiêu, phân công và phạm vi
 
@@ -238,8 +238,8 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 
 | Thời điểm | Lệnh / môi trường | Kết quả thật | Commit / evidence |
 |---|---|---|---|
-| 01/12/2026 | `cd backend && ./mvnw test -q` · Java 17 · H2 + Flyway | Đạt: 9/9 test; auth/session, role, CSRF, Problem Detail validation/conflict, tạo/liệt kê tài khoản không lộ password/hash và password policy. MySQL chưa chạy. | `backend/target/surefire-reports/`; nhánh `m1-app-auth-integration` |
-| 01/12/2026 | `cd frontend && npm run lint && npm run build` · Node/npm tại workspace | Đạt: oxlint và TypeScript/Vite production build. | Build tạo `frontend/dist/` (ignored); nhánh `m1-app-auth-integration` |
+| 01/12/2026 | `cd backend && ./mvnw test -q` · Java 17 · H2 + Flyway | Đạt: 9/9 test; auth/session, role, CSRF, Problem Detail validation/conflict, tạo/liệt kê tài khoản không lộ password/hash và password policy. MySQL chưa chạy. | `backend/target/surefire-reports/`; commit code [`5f96794`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/5f96794) |
+| 01/12/2026 | `cd frontend && npm run lint && npm run build` · Node/npm tại workspace | Đạt: oxlint và TypeScript/Vite production build. | Build tạo `frontend/dist/` (ignored); commit code [`5f96794`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/5f96794) |
 
 ### Open risks / blockers
 

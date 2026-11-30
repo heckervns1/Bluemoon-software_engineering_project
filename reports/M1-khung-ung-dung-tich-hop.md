@@ -1,7 +1,7 @@
 # Báo cáo cá nhân M1 – Khung ứng dụng, xác thực và tích hợp
 
 > **Người thực hiện:** ____________________  |  **Vai trò nhóm:** Nhóm trưởng; đang kiêm Product Owner (PO) và Scrum Master (SM) theo quyết định của nhóm
-> **Cập nhật:** 01/12/2026  |  **Trạng thái:** Đặc tả M1 đang được hiện thực; kết quả kiểm thử sẽ được cập nhật sau khi chạy.
+> **Cập nhật:** 01/12/2026  |  **Trạng thái:** Đã hiện thực nền M1 trên nhánh `m1-app-auth-integration`; 9 kiểm thử backend, lint và build frontend đạt. MySQL thật và tích hợp M2–M5 chưa xác nhận.
 
 ## 1. Mục tiêu, phân công và phạm vi
 
@@ -97,11 +97,11 @@ Trình duyệt React
 
 ```http
 POST /api/v1/auth/login
-Content-Type: application/json
+Content-Type: application/x-www-form-urlencoded
 X-XSRF-TOKEN: <token lấy từ endpoint CSRF>
 Cookie: XSRF-TOKEN=<cookie>
 
-{"username":"<tai-khoan>","password":"<nhap-bang-secret-manager>"}
+username=<tai-khoan>&password=<nhap-bang-secret-manager>
 ```
 
 ```json
@@ -143,16 +143,16 @@ M2–M5 giữ cùng cấu trúc, thống nhất `code` trước khi tích hợp;
 
 Các tiêu chí dưới đây nối nhu cầu → yêu cầu → kiểm chứng. Trước khi code/test xong, trạng thái phải là **Chưa chạy/Chưa xác nhận**; chỉ cập nhật Pass khi có test/log thực tế.
 
-| ID | Yêu cầu / user story | Tiêu chí nghiệm thu | Bằng chứng dự kiến |
+| ID | Yêu cầu / user story | Tiêu chí nghiệm thu | Bằng chứng / trạng thái |
 |---|---|---|---|
-| AC-01 | Với vai trò Developer, tôi muốn khởi chạy ứng dụng từ README để cả nhóm có môi trường tích hợp thống nhất. | Lệnh cài/build/run được ghi rõ; build sạch trên môi trường yêu cầu; không cần secret commit. | Maven wrapper, npm build/test, hướng dẫn README |
-| AC-02 | Với vai trò ADMIN/ACCOUNTANT, tôi muốn đăng nhập an toàn để dùng đúng phần được phép. | Tài khoản chỉ có từ bootstrap/env hoặc tạo bởi ADMIN; mật khẩu không lưu plaintext; login đúng tạo phiên; sai thông tin trả `401` chung. | Auth integration tests; không ghi mật khẩu vào fixture/log |
-| AC-03 | Với vai trò người dùng, tôi muốn xem phiên và đăng xuất để biết ai đang dùng hệ thống và kết thúc phiên. | `/auth/me` trả username/role, không trả password/hash; logout hủy phiên; request tiếp theo không xác thực trả `401`. | MockMvc/session test |
-| AC-04 | Với vai trò kế toán, tôi chỉ muốn dùng API nghiệp vụ chứ không quản trị tài khoản. | `/admin/**` trả `403` cho `ACCOUNTANT`; ADMIN được phép qua security filter; API nghiệp vụ vẫn bắt buộc login. | Role authorization integration tests |
-| AC-05 | Với vai trò API client, tôi muốn lỗi cùng format để giao diện hiển thị nhất quán. | Auth/validation/not-found/conflict có status và Problem Detail/code đúng; không lộ stack trace/secret. | MockMvc contract tests |
-| AC-06 | Với vai trò ứng dụng SPA, tôi muốn request thay đổi dữ liệu chống CSRF. | Endpoint CSRF cấp token; request ghi thiếu/sai token bị từ chối; request đúng token qua security filter. | CSRF integration tests |
-| AC-07 | Với vai trò M2–M5, tôi muốn hợp đồng ổn định để phát triển song song. | Endpoint/role/request/response/error được review trước nối UI; mock ghi rõ là mock; không đánh dấu module chưa có là tích hợp. | API matrix, review log, integration checklist |
-| AC-08 | Với vai trò nhóm Scrum, tôi muốn biết hoàn thành dựa trên DoD chứ không theo cảm giác. | Task chỉ `Done` khi tích hợp, tiêu chí đạt, test chạy, review xong, tài liệu khớp. | Taskboard/review/test evidence |
+| AC-01 | Với vai trò Developer, tôi muốn khởi chạy ứng dụng từ README để cả nhóm có môi trường tích hợp thống nhất. | Lệnh cài/build/run được ghi rõ; build sạch trên môi trường yêu cầu; không cần secret commit. | Maven test và frontend lint/build đạt trên workspace; clean checkout và profile MySQL chưa xác nhận |
+| AC-02 | Với vai trò ADMIN/ACCOUNTANT, tôi muốn đăng nhập an toàn để dùng đúng phần được phép. | Tài khoản chỉ có từ bootstrap/env hoặc tạo bởi ADMIN; mật khẩu không lưu plaintext; login đúng tạo phiên; sai thông tin trả `401` chung. | Đạt trong MockMvc; bootstrap không có credential mặc định |
+| AC-03 | Với vai trò người dùng, tôi muốn xem phiên và đăng xuất để biết ai đang dùng hệ thống và kết thúc phiên. | `/auth/me` trả username/role, không trả password/hash; logout hủy phiên; request tiếp theo không xác thực trả `401`. | Đạt trong MockMvc/session test |
+| AC-04 | Với vai trò kế toán, tôi chỉ muốn dùng API nghiệp vụ chứ không quản trị tài khoản. | `/admin/**` trả `403` cho `ACCOUNTANT`; ADMIN được phép qua security filter; API nghiệp vụ vẫn bắt buộc login. | Đạt cho quyền `/admin/users`; API nghiệp vụ M2–M5 chưa có |
+| AC-05 | Với vai trò API client, tôi muốn lỗi cùng format để giao diện hiển thị nhất quán. | Auth/validation/not-found/conflict có status và Problem Detail/code đúng; không lộ stack trace/secret. | Đạt cho lỗi auth và validation đã kiểm thử; not-found/conflict chưa có test chuyên biệt |
+| AC-06 | Với vai trò ứng dụng SPA, tôi muốn request thay đổi dữ liệu chống CSRF. | Endpoint CSRF cấp token; request ghi thiếu/sai token bị từ chối; request đúng token qua security filter. | Đạt trong MockMvc cho POST quản trị và logout |
+| AC-07 | Với vai trò M2–M5, tôi muốn hợp đồng ổn định để phát triển song song. | Endpoint/role/request/response/error được review trước nối UI; mock ghi rõ là mock; không đánh dấu module chưa có là tích hợp. | Contract M1 được ghi lại; review với owners M2–M5 còn chờ |
+| AC-08 | Với vai trò nhóm Scrum, tôi muốn biết hoàn thành dựa trên DoD chứ không theo cảm giác. | Task chỉ `Done` khi tích hợp, tiêu chí đạt, test chạy, review xong, tài liệu khớp. | Chưa xác nhận review nhóm/DoD liên module |
 
 ## 5. Quy trình Agile/Scrum áp dụng trong 10 ngày
 
@@ -197,14 +197,14 @@ Một task/story chỉ `Done` khi: code đã review và tích hợp; tiêu chí 
 
 | ID | Kịch bản | Kỳ vọng | Trạng thái hiện tại |
 |---|---|---|---|
-| INT-01 | Lấy CSRF token rồi login với user hợp lệ | `200`, phiên tạo, body chỉ có thông tin an toàn | Chưa chạy |
-| INT-02 | Login sai username/password | `401`, cùng thông báo an toàn, không tiết lộ tài khoản tồn tại | Chưa chạy |
-| INT-03 | Gọi `/auth/me` khi chưa đăng nhập/đã đăng nhập | Lần đầu `401`; sau login trả username và role | Chưa chạy |
-| INT-04 | ACCOUNTANT gọi `/admin/users` | `403`; không nhận dữ liệu quản trị | Chưa chạy |
-| INT-05 | ADMIN tạo/liệt kê ACCOUNTANT | `201`/`200`; username duy nhất; response không chứa password/hash | Chưa chạy |
-| INT-06 | Gọi thao tác POST thiếu CSRF hoặc logout | Request bị từ chối/phiên bị hủy theo contract | Chưa chạy |
-| INT-07 | Request body sai/field sai | `400 application/problem+json`, `code` và field error ổn định | Chưa chạy |
-| INT-08 | Chạy build/test trên repo sạch | Các lệnh trong README chạy được từ clean checkout | Chưa chạy |
+| INT-01 | Lấy CSRF token rồi login với user hợp lệ | `200`, phiên tạo, body chỉ có thông tin an toàn | Đạt |
+| INT-02 | Login sai username/password | `401`, cùng thông báo an toàn, không tiết lộ tài khoản tồn tại | Đạt |
+| INT-03 | Gọi `/auth/me` khi chưa đăng nhập/đã đăng nhập | Lần đầu `401`; sau login trả username và role | Đạt |
+| INT-04 | ACCOUNTANT gọi `/admin/users` | `403`; không nhận dữ liệu quản trị | Đạt |
+| INT-05 | ADMIN tạo và liệt kê ACCOUNTANT | `201`/`200`; response không chứa password/hash | Đạt |
+| INT-06 | Gọi thao tác POST thiếu CSRF hoặc logout | Request bị từ chối/phiên bị hủy theo contract | Đạt |
+| INT-07 | Request field sai | `400 application/problem+json`, `code` và field error ổn định | Đạt; malformed JSON chưa có test chuyên biệt |
+| INT-08 | Chạy build/test trên repo sạch | Các lệnh trong README chạy được từ clean checkout | Chưa chạy clean checkout; Maven test và frontend lint/build đạt trên workspace |
 
 ### 6.3 Phụ thuộc và tích hợp liên module
 
@@ -223,7 +223,7 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 
 | Ngày | Công việc và bằng chứng | Trạng thái / việc tiếp theo |
 |---|---|---|
-| 01/12/2026 | Kiểm tra `origin/main`, README, report M1 và toàn bộ cây source; xác nhận repo trước đó chỉ có tài liệu, chưa có app code. Tra cứu lịch sử lập kế hoạch 30/11 và xác định stack draft Spring Boot + React + MySQL. Đọc Scrum Guide, Agile Manifesto, tài liệu Spring Boot/Security, RFC 9457 và OWASP; viết M1 requirement/API/auth/process/test contract. | Đặc tả và báo cáo đang được đưa lên `main`; code/auth/test chưa tuyên bố hoàn tất. Slides/báo cáo mẫu gốc chưa tìm thấy trong repo/Library, ghi rõ giới hạn nguồn ở mục 8. |
+| 01/12/2026 | Kiểm tra `origin/main`, README, report M1 và toàn bộ cây source; xác nhận repo ban đầu chỉ có tài liệu. Tra cứu lịch sử lập kế hoạch 30/11 và xác định stack draft Spring Boot + React + MySQL. Đối chiếu Scrum Guide, Agile Manifesto, tài liệu chính thức Spring/OWASP và RFC 9457; ghi giới hạn không truy cập được slide/báo cáo mẫu. Tạo scaffold backend/frontend, đăng nhập session, role ADMIN/ACCOUNTANT, CSRF, Problem Detail, bootstrap admin qua env, migration người dùng và shell UI đăng nhập. Thêm test MockMvc cho auth/role/CSRF/validation và kiểm tra policy password. | `cd backend && ./mvnw test -q`: 9 test đạt trên H2; `cd frontend && npm run lint && npm run build`: đạt. API login thực tế dùng `application/x-www-form-urlencoded`, không phải JSON. MySQL thật, clean checkout và M2–M5 chưa kiểm chứng; giữ stack/đơn giá chờ nhóm xác nhận. |
 | 02/12/2026 |  |  |
 | 03/12/2026 |  |  |
 | 04/12/2026 |  |  |
@@ -238,7 +238,8 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 
 | Thời điểm | Lệnh / môi trường | Kết quả thật | Commit / evidence |
 |---|---|---|---|
-| Chưa chạy |  |  |  |
+| 01/12/2026 | `cd backend && ./mvnw test -q` · Java 17 · H2 + Flyway | Đạt: 9/9 test; auth/session, role, CSRF, Problem Detail validation, tạo/liệt kê tài khoản không lộ password/hash và password policy. MySQL chưa chạy. | `backend/target/surefire-reports/`; nhánh `m1-app-auth-integration` |
+| 01/12/2026 | `cd frontend && npm run lint && npm run build` · Node/npm tại workspace | Đạt: oxlint và TypeScript/Vite production build. | Build tạo `frontend/dist/` (ignored); nhánh `m1-app-auth-integration` |
 
 ### Open risks / blockers
 
@@ -263,7 +264,7 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 7. **Spring Framework – Error Responses:** https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html — hỗ trợ `ProblemDetail` theo RFC 9457 và `application/problem+json`.
 8. **OWASP REST Security Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html — HTTPS cho credential/session/token; kiểm tra quyền ở từng endpoint; validate input và không đưa secret vào URL.
 9. **OWASP Authentication Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html — lỗi login nên tránh tiết lộ username có tồn tại; kiểm soát rủi ro đăng nhập.
-10. **Spring Initializr:** https://start.spring.io/ — metadata được truy vấn ngày 01/12/2026 trả bản ổn định `4.2.0.RELEASE`, Java mặc định 17; dùng làm cơ sở scaffold nếu môi trường tương thích.
+10. **Spring Initializr:** https://start.spring.io/ — metadata được truy vấn ngày 01/12/2026; scaffold ban đầu tạo tọa độ Maven `4.2.0.RELEASE` không resolve được từ Maven Central. Đã sửa POM sang `4.2.0`, xác minh tải dependency và chạy test thành công với Java 17.
 
 **Slide và báo cáo mẫu yêu cầu đối chiếu**
 
@@ -272,4 +273,4 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 
 ## 9. Kết luận và phần còn lại
 
-M1 đã xác định hợp đồng ban đầu cho stack, login/session/role, error envelope, tiêu chí nghiệm thu, cách làm Scrum và kế hoạch tích hợp. Đây là đặc tả/giả định có chủ đích cho nền M1; **không có nghĩa code, test, MySQL deployment hay module M2–M5 đã hoàn thành**. Sau khi hiện thực, cập nhật mục 7 bằng lệnh và kết quả thật; cập nhật trạng thái từng tiêu chí tại mục 4 và test tại mục 6. Nhóm cần xác nhận stack/role nghiệp vụ, cung cấp slide/báo cáo gốc nếu cần trích dẫn trang, và chốt đơn giá trước khi M3 đóng công thức.
+M1 đã có scaffold Spring Boot/React, đăng nhập session, phân quyền nền, CSRF, hợp đồng lỗi, bootstrap admin cấu hình qua môi trường, hướng dẫn chạy và bộ test nền. Backend có 9 test đạt trên H2; frontend lint/build đạt. **Chưa xác nhận MySQL thật, clean checkout, review chéo, hay API/UI M2–M5**, do đó chưa tuyên bố tích hợp end-to-end/hoàn tất toàn bộ Sprint Goal. Nhóm vẫn cần xác nhận stack/quyền nghiệp vụ, cung cấp slide/báo cáo gốc nếu cần trích dẫn trang, và chốt đơn giá trước khi M3 đóng công thức.

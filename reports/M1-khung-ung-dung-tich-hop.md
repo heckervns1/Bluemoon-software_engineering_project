@@ -149,7 +149,7 @@ Các tiêu chí dưới đây nối nhu cầu → yêu cầu → kiểm chứng.
 | AC-02 | Với vai trò ADMIN/ACCOUNTANT, tôi muốn đăng nhập an toàn để dùng đúng phần được phép. | Tài khoản chỉ có từ bootstrap/env hoặc tạo bởi ADMIN; mật khẩu không lưu plaintext; login đúng tạo phiên; sai thông tin trả `401` chung. | Đạt trong MockMvc; bootstrap không có credential mặc định |
 | AC-03 | Với vai trò người dùng, tôi muốn xem phiên và đăng xuất để biết ai đang dùng hệ thống và kết thúc phiên. | `/auth/me` trả username/role, không trả password/hash; logout hủy phiên; request tiếp theo không xác thực trả `401`. | Đạt trong MockMvc/session test |
 | AC-04 | Với vai trò kế toán, tôi chỉ muốn dùng API nghiệp vụ chứ không quản trị tài khoản. | `/admin/**` trả `403` cho `ACCOUNTANT`; ADMIN được phép qua security filter; API nghiệp vụ vẫn bắt buộc login. | Đạt cho quyền `/admin/users`; API nghiệp vụ M2–M5 chưa có |
-| AC-05 | Với vai trò API client, tôi muốn lỗi cùng format để giao diện hiển thị nhất quán. | Auth/validation/not-found/conflict có status và Problem Detail/code đúng; không lộ stack trace/secret. | Đạt cho lỗi auth và validation đã kiểm thử; not-found/conflict chưa có test chuyên biệt |
+| AC-05 | Với vai trò API client, tôi muốn lỗi cùng format để giao diện hiển thị nhất quán. | Auth/validation/not-found/conflict có status và Problem Detail/code đúng; không lộ stack trace/secret. | Đạt cho lỗi auth, validation và conflict đã kiểm thử; not-found chưa có test chuyên biệt |
 | AC-06 | Với vai trò ứng dụng SPA, tôi muốn request thay đổi dữ liệu chống CSRF. | Endpoint CSRF cấp token; request ghi thiếu/sai token bị từ chối; request đúng token qua security filter. | Đạt trong MockMvc cho POST quản trị và logout |
 | AC-07 | Với vai trò M2–M5, tôi muốn hợp đồng ổn định để phát triển song song. | Endpoint/role/request/response/error được review trước nối UI; mock ghi rõ là mock; không đánh dấu module chưa có là tích hợp. | Contract M1 được ghi lại; review với owners M2–M5 còn chờ |
 | AC-08 | Với vai trò nhóm Scrum, tôi muốn biết hoàn thành dựa trên DoD chứ không theo cảm giác. | Task chỉ `Done` khi tích hợp, tiêu chí đạt, test chạy, review xong, tài liệu khớp. | Chưa xác nhận review nhóm/DoD liên module |
@@ -201,7 +201,7 @@ Một task/story chỉ `Done` khi: code đã review và tích hợp; tiêu chí 
 | INT-02 | Login sai username/password | `401`, cùng thông báo an toàn, không tiết lộ tài khoản tồn tại | Đạt |
 | INT-03 | Gọi `/auth/me` khi chưa đăng nhập/đã đăng nhập | Lần đầu `401`; sau login trả username và role | Đạt |
 | INT-04 | ACCOUNTANT gọi `/admin/users` | `403`; không nhận dữ liệu quản trị | Đạt |
-| INT-05 | ADMIN tạo và liệt kê ACCOUNTANT | `201`/`200`; response không chứa password/hash | Đạt |
+| INT-05 | ADMIN tạo/liệt kê ACCOUNTANT; tạo trùng username | `201`/`200`; response không chứa password/hash; trùng trả `409` | Đạt |
 | INT-06 | Gọi thao tác POST thiếu CSRF hoặc logout | Request bị từ chối/phiên bị hủy theo contract | Đạt |
 | INT-07 | Request field sai | `400 application/problem+json`, `code` và field error ổn định | Đạt; malformed JSON chưa có test chuyên biệt |
 | INT-08 | Chạy build/test trên repo sạch | Các lệnh trong README chạy được từ clean checkout | Chưa chạy clean checkout; Maven test và frontend lint/build đạt trên workspace |
@@ -238,7 +238,7 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 
 | Thời điểm | Lệnh / môi trường | Kết quả thật | Commit / evidence |
 |---|---|---|---|
-| 01/12/2026 | `cd backend && ./mvnw test -q` · Java 17 · H2 + Flyway | Đạt: 9/9 test; auth/session, role, CSRF, Problem Detail validation, tạo/liệt kê tài khoản không lộ password/hash và password policy. MySQL chưa chạy. | `backend/target/surefire-reports/`; nhánh `m1-app-auth-integration` |
+| 01/12/2026 | `cd backend && ./mvnw test -q` · Java 17 · H2 + Flyway | Đạt: 9/9 test; auth/session, role, CSRF, Problem Detail validation/conflict, tạo/liệt kê tài khoản không lộ password/hash và password policy. MySQL chưa chạy. | `backend/target/surefire-reports/`; nhánh `m1-app-auth-integration` |
 | 01/12/2026 | `cd frontend && npm run lint && npm run build` · Node/npm tại workspace | Đạt: oxlint và TypeScript/Vite production build. | Build tạo `frontend/dist/` (ignored); nhánh `m1-app-auth-integration` |
 
 ### Open risks / blockers

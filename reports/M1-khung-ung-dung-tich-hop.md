@@ -42,17 +42,33 @@ Mọi API `/api/v1/**` yêu cầu xác thực, trừ endpoint đăng nhập và 
 | Stack | Spring Boot backend, React + TypeScript frontend, MySQL cho môi trường triển khai; Java 17 có sẵn tại workspace. Dùng H2 riêng cho phát triển/kiểm thử cục bộ nếu MySQL chưa chạy. | Chọn để dựng nền dựa trên bản nháp trước đây; nhóm cần xác nhận người phụ trách có thể chạy stack |
 | Xác thực | Phiên server-side qua cookie và CSRF cho SPA cùng origin; không lưu mật khẩu/token trong `localStorage`. | Quyết định kỹ thuật M1; kiểm thử trong ứng dụng |
 | Cấp tài khoản đầu tiên | Không có tài khoản/mật khẩu mặc định trong source. Tài khoản quản trị ban đầu chỉ tạo khi biến môi trường bootstrap được cấu hình; quản trị viên tạo tài khoản kế toán sau khi đăng nhập. | Cần nhóm cấu hình secret ngoài Git |
-| Phí vệ sinh | Ghi chú lập kế hoạch trước đây nêu 6.000đ/người/tháng và thu một lần/năm; chưa có bản slide để kiểm tra trực tiếp công thức/trang. | Chưa xác minh nguồn gốc; M3/PO phải kiểm tra slide và chốt |
+| Phí vệ sinh | Slide bài thực hành nêu 6.000đ/người/tháng, thu một lần/năm; khoản đóng góp tự nguyện không có mức bắt buộc. Đây là yêu cầu của bài thực hành, không tự động xác nhận các đơn giá mở rộng trong kế hoạch nhóm. | Đã đối chiếu trực tiếp: `IT3180_Pr05_Prj-C6-P1_final.pdf`, slide 6. PO/M3 xác nhận cách áp dụng vào phạm vi Blue Moon hiện tại |
 | Phí diện tích, xe, điện/nước | Có trong phạm vi bản kế hoạch mở rộng; đơn giá nêu trong bản nháp chỉ là giả định demo, không coi là giá chính thức. | PO/nhóm xác nhận trước khi M3 mã hóa |
 | Cổng cư dân, QR, cổng thanh toán | Không nằm trong nền M1; không giả định đã tích hợp. | Ngoài phạm vi hiện tại/chưa quyết định |
 
-### 2.4 Phân tích kinh nghiệm từ tài liệu trước
+### 2.4 Đối chiếu slide môn học với deliverable M1
 
-Trao đổi lập kế hoạch ngày 30/11/2026 ghi nhận báo cáo khóa trước (được nhắc là “nhóm 9”) có bố cục SRS/use case/ERD/giao diện/kiểm thử, nhưng lộ trình 10 tuần và một số khoản phí theo diện tích không khớp ngay với mục tiêu MVP 10 ngày. Tài liệu mẫu thực tế không có trong repo hay Library của session; do đó nhận xét này là **ghi chú thứ cấp từ lịch sử trao đổi**, không phải kết quả đã đọc/đối chiếu báo cáo gốc. Không trích hoặc sao chép câu chữ/mức phí từ mẫu.
+Các slide là căn cứ môn học; chúng không quyết định mọi chi tiết mở rộng trong kế hoạch hiện tại. M1 chịu trách nhiệm nền ứng dụng, xác thực, hợp đồng lỗi và kiểm thử tích hợp, không thay thế SRS đầy đủ hay deliverable nghiệp vụ của M2–M5.
 
-**Cách tận dụng có kiểm soát:** giữ cấu trúc bằng chứng rõ (yêu cầu → thiết kế → code → test), mỗi thành viên sở hữu module và phần báo cáo/test liên quan, review chéo, công việc bị chặn nêu rõ phụ thuộc; cho UI dùng mock có nhãn trong lúc API chưa sẵn sàng.
+| Nguồn / vị trí | Yêu cầu hoặc phương pháp được nêu | Đối chiếu với M1 và phần còn lại |
+|---|---|---|
+| `IT3180_Pr05_Prj-C6-P1_final.pdf`, slide 6 | Bài thực hành nêu phí vệ sinh 6.000đ/người/tháng, thu một lần/năm; tiền đóng góp tự nguyện không có mức quy định. | Đã cập nhật thành căn cứ bài thực hành ở §2.3. Đây không phải căn cứ cho phí theo m², xe, điện/nước hoặc cho một chu kỳ thu khác; PO/M3 cần xác nhận quy tắc áp dụng trước khi khóa công thức. |
+| Cùng tài liệu, slides 15–18 | Khung SRS yêu cầu mô tả mục tiêu/phạm vi, bối cảnh, người dùng, chức năng và yêu cầu liên quan. | Báo cáo M1 ghi mục tiêu, actor/quyền, giả định, API contract, acceptance criteria và kiểm thử. Đây chỉ là lát cắt M1, không tuyên bố thay thế SRS toàn sản phẩm; yêu cầu/domain của M2–M5 cần owner tương ứng bổ sung. |
+| `IT3180_Pr06_Prj-C6-P2_final.pdf`, slides 8–10, 14–18, 20 | Từ actor/use case đến đặc tả, luồng chính/ngoại lệ, hậu điều kiện; activity diagram thể hiện luồng với swimlane và nhánh quyết định. | M1 có luồng đăng nhập, quyền và API trong bảng contract/acceptance; chưa có bộ UML đầy đủ cho toàn sản phẩm. Các luồng phí, căn hộ, cư dân và thanh toán thuộc owner M2–M5; nếu nộp sơ đồ, phải khớp với API và test thực tế. |
 
-**Điểm cần tránh:** bê nguyên roadmap 10 tuần sang sprint 10 ngày; để phạm vi/đơn giá/stack còn giả định nhưng viết như đã chốt; để taskboard lẫn lộn `Ready/To Do`, `Doing/In Progress`, hoặc dùng `Review` vừa làm trạng thái vừa làm sự kiện Scrum; biến vai SM thành quản lý giao việc/buổi báo cáo; tuyên bố tích hợp khi module/API chưa tồn tại. Đây là bài học từ lịch sử lập kế hoạch và giới hạn quan sát được, không phải đánh giá trực tiếp tài liệu mẫu.
+### 2.5 Đối chiếu báo cáo nhóm và sản phẩm mẫu đã đọc trực tiếp
+
+Các file dưới đây được mở/đọc trực tiếp ngày 01/12/2026. Đây là ví dụ tham khảo về cách trình bày hoặc phạm vi của nhóm khác, không phải đặc tả có thẩm quyền cho Blue Moon hiện tại. Không đưa file PDF/DOCX vào repo; ghi tên file và số trang/đề mục để người đọc có thể truy nguyên tại bộ tài liệu gốc.
+
+| Tài liệu / vị trí cụ thể | Điểm hữu ích và giới hạn áp dụng |
+|---|---|
+| `BaoCaoAssignmentNhom9.docx`, §3.1.5 tr.20; §3.3.1–3.3.4 tr.26–28; §3.5.1–3.5.5 tr.37–41 | Có phân công, DoD, roadmap, mục tiêu Sprint và backlog/board, hữu ích để buộc mỗi đầu việc có owner và bằng chứng nghiệm thu. Đây là báo cáo bài tập về quy trình của nhóm 9, không phải đề bài sản phẩm; các mức 10.000đ/m² và 7.000đ/m² ở §3.1.5 là giả định của họ, không phải yêu cầu slide. Mô hình 10 tuần/5 Sprint không thể bê nguyên vào kế hoạch 10 ngày. |
+| `[studocu.com] - BÁO CÁO BÀI TẬP LỚN MÔN NHẬP MÔN CÔNG NGHỆ PHẦN MỀM - BLUEMOON.pdf`, tr.7, 13, 59, 62 | Phân công vai trò và risk plan giúp làm rõ ownership/rủi ro; phần test nêu các loại kiểm thử và ví dụ nhánh tính phí. Tận dụng cách tách test theo mục tiêu, nhưng không nhập đơn giá, phạm vi hay kết quả test của báo cáo đó vào M1. |
+| `[studocu.com] - Báo cáo BTL KTPM - Hệ thống Quản lý và Thu phí Chung cư Blue Moon.pdf`, tr.3–4, 56–63 | Mục lục có liên kết lỗi “Error! Bookmark not defined”, trong khi các bảng test nằm ở phần sau. Bài học là kiểm tra mục lục/link sau khi biên tập và kiểm tra tài liệu cuối; bảng test được báo cáo không tự chứng minh có thể tái chạy trong repo này. |
+| `[studocu.com] - Báo cáo Bài Tập Lớn IT3180 - Phần Mềm Quản Lý Chung Cư BlueMoon.pdf`, tr.46, 83–84, 97–98 | Có mô tả kiến trúc 3 tầng, ca kiểm thử đăng nhập và tổng kết 22 kịch bản E2E; đây là gợi ý tốt để nối kiến trúc với test case. Phạm vi cổng cư dân/thanh toán trực tuyến rộng hơn M1; số liệu/kết quả trong mẫu không phải kết quả đã chạy của repo hiện tại. |
+| `[studocu.com] - Quản Lý Thu Phí Chung Cư BlueMoon - Nhóm 4 - Môn BTL 149468.pdf`, tr.118–125 | Bảng test có cả trạng thái `FAIL`. Ghi nhận lỗi/thất bại rõ ràng hữu ích hơn báo cáo chỉ có kết quả xanh; tuy nhiên mọi lỗi còn mở phải có owner và không được đánh dấu nghiệm thu xong. Không sao chép kết quả/đơn giá của nhóm khác. |
+
+**Áp dụng vào M1:** duy trì chuỗi yêu cầu → tiêu chí nghiệm thu → endpoint/implementation → test; ghi rõ môi trường và lệnh chạy; giữ thất bại/blocker trong log cho tới khi giải quyết; kiểm tra liên kết/tài liệu trước khi publish. Báo cáo nhóm 9 mô tả Daily Scrum theo ba câu hỏi và phân vai PO/SM riêng (§3.3); đó là cách làm của nhóm ấy, không phải bắt buộc theo Scrum Guide. Nhóm hiện tại đang để một người kiêm PO+SM; đây là quyết định tổ chức nội bộ, không biến Daily Scrum thành buổi báo cáo cho người này. Theo Scrum Guide, Developers dùng Daily Scrum để kiểm tra tiến độ hướng tới Sprint Goal và điều chỉnh kế hoạch; format thuộc quyền Developers.
 
 ## 3. Kiến trúc và hợp đồng API M1
 
@@ -223,7 +239,7 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 
 | Ngày | Công việc và bằng chứng | Trạng thái / việc tiếp theo |
 |---|---|---|
-| 01/12/2026 | Kiểm tra `origin/main`, README, report M1 và toàn bộ cây source; xác nhận repo ban đầu chỉ có tài liệu. Tra cứu lịch sử lập kế hoạch 30/11 và xác định stack draft Spring Boot + React + MySQL. Đối chiếu Scrum Guide, Agile Manifesto, tài liệu chính thức Spring/OWASP và RFC 9457; ghi giới hạn không truy cập được slide/báo cáo mẫu. Tạo scaffold backend/frontend, đăng nhập session, role ADMIN/ACCOUNTANT, CSRF, Problem Detail, bootstrap admin qua env, migration người dùng và shell UI đăng nhập. Thêm test MockMvc cho auth/role/CSRF/validation và kiểm tra policy password. | `cd backend && ./mvnw test -q`: 9 test đạt trên H2; `cd frontend && npm run lint && npm run build`: đạt. API login thực tế dùng `application/x-www-form-urlencoded`, không phải JSON. MySQL thật, clean checkout và M2–M5 chưa kiểm chứng; giữ stack/đơn giá chờ nhóm xác nhận. |
+| 01/12/2026 | Kiểm tra `origin/main`, README, report M1 và toàn bộ cây source; xác nhận repo ban đầu chỉ có tài liệu. Tra cứu lịch sử lập kế hoạch 30/11 và xác định stack draft Spring Boot + React + MySQL. Đối chiếu Scrum Guide, Agile Manifesto, tài liệu chính thức Spring/OWASP và RFC 9457. Đọc trực tiếp hai slide môn học, `BaoCaoAssignmentNhom9.docx` và bốn báo cáo sản phẩm mẫu; ghi nhận vị trí slide/trang, tách yêu cầu đề bài khỏi giả định từng nhóm. Tạo scaffold backend/frontend, đăng nhập session, role ADMIN/ACCOUNTANT, CSRF, Problem Detail, bootstrap admin qua env, migration người dùng và shell UI đăng nhập. Thêm test MockMvc cho auth/role/CSRF/validation và kiểm tra policy password. | `cd backend && ./mvnw test -q`: 9 test đạt trên H2; `cd frontend && npm run lint && npm run build`: đạt. API login thực tế dùng `application/x-www-form-urlencoded`, không phải JSON. MySQL thật, clean checkout và M2–M5 chưa kiểm chứng; giữ stack và các đơn giá mở rộng chờ nhóm xác nhận. |
 | 02/12/2026 |  |  |
 | 03/12/2026 |  |  |
 | 04/12/2026 |  |  |
@@ -245,32 +261,33 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 
 | Rủi ro hoặc quyết định | Tác động | Owner / cách xử lý | Trạng thái |
 |---|---|---|---|
-| Slide nguồn chưa có trong repo/Library; chưa thể xác minh số trang và toàn bộ quy tắc nghiệp vụ | SRS/công thức phí có thể lệch đề chính thức | PO lấy file môn học, xác nhận trang/slide và cập nhật M3 | Blocked – chờ tài liệu |
-| Báo cáo khóa trước chỉ được nhắc trong lịch sử, không có tên file/trang/link để mở | Không thể xác thực nhận xét/đối chiếu mẫu | Nhóm cung cấp file nếu muốn review trực tiếp; không dùng nội dung thứ cấp làm nguồn chính | Blocked – chờ tài liệu |
-| Đơn giá demo/stack cần nhóm xác nhận | Có thể sai dữ liệu demo hoặc không chạy trên máy thành viên | PO chốt rule; owner thử setup trước mốc T02 | Open |
+| Kế hoạch nhóm mở rộng đề bài sang phí theo diện tích/xe/điện-nước; chỉ phí vệ sinh 6.000đ/người/tháng thu một lần/năm và đóng góp tự nguyện không định mức được đối chiếu trong slide | M3 có thể hiện thực mức phí/chu kỳ thu không đúng với phạm vi PO chọn | PO xác nhận phạm vi theo slide; M3 ghi nguồn và kiểm thử công thức sau khi chốt | Open – đã có nguồn, chờ quyết định phạm vi |
+| Stack Spring Boot/React/MySQL là giả định triển khai của bản nháp; tariff mở rộng trong tài liệu cũ không được xác nhận bởi slide | Thành viên có thể không chạy được môi trường hoặc dùng nhầm mức phí demo như quyết định thật | PO/nhóm xác nhận stack; M3 không mã hóa tariff mở rộng trước khi được duyệt | Open |
 | MySQL chưa có trong môi trường hiện tại | Chưa test driver/migration MySQL thật | Dùng H2 cho test; cần chạy MySQL profile trước demo | Open |
 | M2–M5 chưa có API/UI để tích hợp | Không thể xác nhận end-to-end | Mỗi owner chốt contract và bàn giao theo taskboard; M1 chạy regression khi đủ module | Blocked – phụ thuộc T04–T07 |
+| Chưa có rate limit/lockout cho đăng nhập | Không có biện pháp giảm tốc độ thử mật khẩu trong phạm vi M1 hiện tại | M1/nhóm đánh giá yêu cầu triển khai phù hợp trước khi đưa môi trường thật ra Internet; giữ thông báo đăng nhập chung để không lộ tài khoản | Open – cần quyết định trước production |
 
 ## 8. Tài liệu tham khảo và khả năng truy cập
 
-**Nguồn phương pháp/stack/security đã mở và đối chiếu ngày 01/12/2026**
+**Nguồn web phương pháp/stack/security đã đối chiếu ngày 01/12/2026**
 
-1. **The Scrum Guide 2020**, Ken Schwaber & Jeff Sutherland: https://scrumguides.org/scrum-guide.html — mục *Scrum Team*, *Accountabilities*, *Daily Scrum*, *Sprint Review*, *Sprint Retrospective*, *Sprint Backlog*. Căn cứ để phân biệt Daily Scrum của Developers với họp báo cáo, cũng như phân biệt role/accountability và board tùy biến.
-2. **Manifesto for Agile Software Development:** https://agilemanifesto.org/ — các giá trị về working software, collaboration và responding to change; dùng làm nguyên tắc, không xem Agile là danh sách nghi thức.
-3. **Spring Boot System Requirements:** https://docs.spring.io/spring-boot/system-requirements.html — tài liệu hiện nêu Spring Boot 4.2.0 yêu cầu ít nhất Java 17; Java 17 có trên workspace. Mốc version/cấu hình thực tế sẽ được ghi lại sau khi scaffold.
-4. **Spring Boot – Testing Spring Boot Applications:** https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html — `@SpringBootTest`/MockMvc để kiểm thử Spring context và HTTP filter mà không cần server ngoài.
-5. **Spring Security – PasswordEncoder:** https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/password-encoder.html — dùng PasswordEncoder một chiều; không lưu plaintext.
-6. **Spring Security – CSRF:** https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html — CSRF bảo vệ unsafe methods; cookie/header token là lựa chọn cho JavaScript SPA; không tắt CSRF chỉ để làm API dễ gọi.
-7. **Spring Framework – Error Responses:** https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html — hỗ trợ `ProblemDetail` theo RFC 9457 và `application/problem+json`.
-8. **OWASP REST Security Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html — HTTPS cho credential/session/token; kiểm tra quyền ở từng endpoint; validate input và không đưa secret vào URL.
-9. **OWASP Authentication Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html — lỗi login nên tránh tiết lộ username có tồn tại; kiểm soát rủi ro đăng nhập.
+1. **The Scrum Guide 2020**, Ken Schwaber & Jeff Sutherland: https://scrumguides.org/scrum-guide.html — trang chính thức đã mở; đối chiếu *Scrum Team*, *Accountabilities*, *Daily Scrum*, *Sprint Review*, *Sprint Retrospective*, *Sprint Backlog*. Căn cứ để phân biệt Daily Scrum của Developers với họp báo cáo, cũng như phân biệt role/accountability và board tùy biến.
+2. **Manifesto for Agile Software Development:** https://agilemanifesto.org/ — trang chính thức đã mở; các giá trị về working software, collaboration và responding to change dùng làm nguyên tắc, không xem Agile là danh sách nghi thức.
+3. **Spring Boot System Requirements:** https://docs.spring.io/spring-boot/system-requirements.html — trang chính thức đã mở; nêu Spring Boot 4.2.0 yêu cầu ít nhất Java 17; Java 17 có trên workspace. Mốc version/cấu hình thực tế sẽ được ghi lại sau khi scaffold.
+4. **Spring Boot – Testing Spring Boot Applications:** https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html — trang chính thức đã mở; `@SpringBootTest`/MockMvc để kiểm thử Spring context và HTTP filter mà không cần server ngoài.
+5. **Spring Security – PasswordEncoder:** https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/password-encoder.html — nội dung được xác nhận từ kết quả tìm kiếm trang chính thức khi tải trực tiếp gặp lỗi kết nối; dùng PasswordEncoder một chiều, không lưu plaintext.
+6. **Spring Security – CSRF:** https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html — trang chính thức đã mở; CSRF bảo vệ unsafe methods, cookie/header token là lựa chọn cho JavaScript SPA; không tắt CSRF chỉ để làm API dễ gọi.
+7. **Spring Framework – Error Responses:** https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html — nội dung trang chính thức được xác nhận qua tìm kiếm khi tải trực tiếp gặp lỗi kết nối; Spring `ProblemDetail` hỗ trợ RFC 9457 và `application/problem+json`.
+8. **OWASP REST Security Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html — trang chính thức đã mở; HTTPS cho credential/session/token, kiểm tra quyền ở từng endpoint, validate input và không đưa secret vào URL.
+9. **OWASP Authentication Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html — nội dung được xác nhận từ kết quả tìm kiếm trang chính thức khi tải trực tiếp gặp lỗi kết nối; lỗi login nên tránh tiết lộ username có tồn tại và cần kiểm soát rủi ro đăng nhập.
 10. **Spring Initializr:** https://start.spring.io/ — metadata được truy vấn ngày 01/12/2026; scaffold ban đầu tạo tọa độ Maven `4.2.0.RELEASE` không resolve được từ Maven Central. Đã sửa POM sang `4.2.0`, xác minh tải dependency và chạy test thành công với Java 17.
+11. **RFC 9457 – Problem Details for HTTP APIs:** https://www.rfc-editor.org/rfc/rfc9457.html — nội dung chuẩn IETF được xác nhận qua kết quả tìm kiếm trang chính thức; chuẩn hóa representation lỗi HTTP, không dùng `detail` để lộ thông tin triển khai/secret.
 
-**Slide và báo cáo mẫu yêu cầu đối chiếu**
+**Slide và báo cáo mẫu đã đọc trực tiếp ngày 01/12/2026**
 
-- `IT3180_Pr05_Prj-C6-P1_final.pdf` và `IT3180_Pr06_Prj-C6-P2_final.pdf`: tên file được cung cấp trong chỉ đạo làm việc; **không tìm thấy file trong repo hoặc session Library**, vì vậy chưa đọc được và chưa thể trích trang/slide. Ghi chú lịch sử trước đây gán quy tắc vệ sinh 6.000đ/người/tháng, thu một lần/năm, nhưng cần mở slide gốc để xác nhận chính xác.
-- Báo cáo khóa trước được nhắc là **báo cáo nhóm 9** trong trao đổi lập kế hoạch 30/11/2026; không có tên file, đường dẫn, nội dung attachment hay trang trích dẫn khả dụng trong repo/Library. Nhận xét ở mục 2.4 chỉ dựa trên ghi chú lịch sử, không được xem là đã kiểm chứng bản gốc.
+- `IT3180_Pr05_Prj-C6-P1_final.pdf` (slides 6, 15–18) và `IT3180_Pr06_Prj-C6-P2_final.pdf` (slides 8–10, 14–18, 20): trích dẫn chi tiết và ranh giới áp dụng ở §2.4.
+- `BaoCaoAssignmentNhom9.docx` (§3.1.5 tr.20; §3.3.1–3.3.4 tr.26–28; §3.5.1–3.5.5 tr.37–41) cùng bốn báo cáo sản phẩm mẫu: tên file/vị trí và bài học cụ thể ở §2.5. Đây là nguồn ngoại vi được xem để tham khảo; các file gốc không được sao chép vào repo.
 
 ## 9. Kết luận và phần còn lại
 
-M1 đã có scaffold Spring Boot/React, đăng nhập session, phân quyền nền, CSRF, hợp đồng lỗi, bootstrap admin cấu hình qua môi trường, hướng dẫn chạy và bộ test nền. Backend có 9 test đạt trên H2; frontend lint/build đạt. **Chưa xác nhận MySQL thật, clean checkout, review chéo, hay API/UI M2–M5**, do đó chưa tuyên bố tích hợp end-to-end/hoàn tất toàn bộ Sprint Goal. Nhóm vẫn cần xác nhận stack/quyền nghiệp vụ, cung cấp slide/báo cáo gốc nếu cần trích dẫn trang, và chốt đơn giá trước khi M3 đóng công thức.
+M1 đã có scaffold Spring Boot/React, đăng nhập session, phân quyền nền, CSRF, hợp đồng lỗi, bootstrap admin cấu hình qua môi trường, hướng dẫn chạy và bộ test nền. Backend có 9 test đạt trên H2; frontend lint/build đạt. **Chưa xác nhận MySQL thật, clean checkout, review chéo, hay API/UI M2–M5**, do đó chưa tuyên bố tích hợp end-to-end/hoàn tất toàn bộ Sprint Goal. Slide xác nhận mức phí vệ sinh của bài thực hành, nhưng PO/M3 vẫn cần xác nhận áp dụng vào phạm vi hiện tại; phí diện tích/xe/điện-nước và stack tiếp tục là nội dung chờ nhóm chốt. Nguồn mẫu được đọc trực tiếp nhưng không thay cho đề bài hoặc kiểm thử có thể tái chạy.

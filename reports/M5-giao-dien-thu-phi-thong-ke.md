@@ -1,6 +1,6 @@
 # Báo cáo cá nhân M5 – Giao diện khoản thu, thanh toán và thống kê
 
-> **Người thực hiện:** ____________________  |  **Module:** UI khoản thu, thanh toán, công nợ và thống kê
+> **Người thực hiện:** Nguyễn Thị Minh Ngọc  |  **Module:** UI khoản thu, thanh toán, công nợ và thống kê
 > Chỉ cập nhật file M5 của bạn. Ghi kết quả kiểm thử thực tế; không tạo số liệu demo như kết quả thật và không đưa thông tin tài khoản/thanh toán thật vào báo cáo.
 
 ## 1. Mục tiêu và phạm vi

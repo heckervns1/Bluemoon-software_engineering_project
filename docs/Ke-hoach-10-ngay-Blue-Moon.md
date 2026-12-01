@@ -117,6 +117,8 @@ flowchart LR
 
 Backlog refinement diễn ra liên tục khi nhóm làm rõ yêu cầu; Scrum Guide không quy định đây là sự kiện bắt buộc riêng. Tham khảo: [The Scrum Guide 2020](https://scrumguides.org/scrum-guide.html).
 
+**Mẫu dùng chung:** ghi người tham dự, nội dung phối hợp cần thiết, task ID, blocker/phụ thuộc và hành động có owner/hạn trong [nhật ký Daily Scrum 15 phút](Daily-Scrum.md). Đây là ghi chú ngắn để Developers tự điều chỉnh kế hoạch, không phải báo cáo lần lượt cho SM/trưởng nhóm; báo cáo chi tiết vẫn nằm trong từng file M1–M5.
+
 ## 5. Mốc 10 ngày
 
 | Ngày | Mốc cần đạt | Bằng chứng/đầu ra |

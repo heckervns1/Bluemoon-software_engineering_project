@@ -37,7 +37,7 @@ Mỗi người nhận **một module code + một phần báo cáo/kiểm thử 
 | M1 – Nhóm trưởng | 202416859 | Trương Đỗ Quốc Anh | Khung ứng dụng, đăng nhập/phân quyền; tích hợp và xử lý lỗi liên module                                         | Chốt API/tiêu chí nghiệm thu; quy trình; kiểm thử tích hợp               | 06/12       |
 | M2                   | ---       | ---                     | Database + API căn hộ, cư dân, xe và chỉ số điện/nước                                                              | ERD; đặc tả quản lý cư dân/xe; test API dữ liệu                          | 05/12       |
 | M3                   | 202417049 | Phạm Quỳnh Trang      | Engine tính phí, tạo công nợ và API ghi nhận thanh toán: theo người, diện tích, xe, điện/nước và đóng góp | Quy tắc/tình huống tính phí; use case/activity; test công thức và số dư | 05/12       |
-| M4                   | ---       | ---                     | UI căn hộ/cư dân/xe và nhập chỉ số điện/nước; nối API M2                                                         | Thiết kế giao diện và ảnh màn hình; test luồng quản lý                  | 06/12       |
+| M4                   | 202416849       | Nguyễn Vũ Quỳnh Anh                     | UI căn hộ/cư dân/xe và nhập chỉ số điện/nước; nối API M2                                                         | Thiết kế giao diện và ảnh màn hình; test luồng quản lý                  | 06/12       |
 | M5                   | 202416993 | Nguyễn Thị Minh Ngọc | UI khoản thu, thanh toán, công nợ và thống kê; nối API M3                                                             | Test case thanh toán/thống kê; kết quả test và ảnh demo                    | 06/12       |
 
 **Nguyên tắc:** Mỗi module có một owner, tuy nhiên mọi người review chéo, M1 điều phối và tích hợp.

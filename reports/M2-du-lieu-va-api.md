@@ -1,14 +1,14 @@
 # Báo cáo cá nhân M2 – Cơ sở dữ liệu và API quản lý dữ liệu
 
-> **Người thực hiện:** ____________________  |  **Module:** Database và API căn hộ, cư dân, xe, chỉ số điện/nước
+> **Người thực hiện:** Lê Quốc Vững  |  **Module:** Database và API căn hộ, cư dân, xe, chỉ số điện/nước
 > Chỉ cập nhật file M2 của bạn. Ghi đúng trạng thái thực tế; chưa có thì ghi “Chưa thực hiện/Chưa xác nhận”. Không đưa dữ liệu cư dân thật vào ảnh/log báo cáo.
 
 ## 1. Mục tiêu và phạm vi
 
 - **Mục tiêu:** cung cấp mô hình dữ liệu và API nhất quán cho các thông tin căn hộ, cư dân/nhân khẩu, xe đăng ký và chỉ số điện/nước.
 - **Phạm vi được giao:** schema/database; CRUD/API dữ liệu; xác thực dữ liệu; kiểm thử API; phối hợp hợp đồng với M1, M3 và M4.
-- **Ngoài phạm vi hoặc chưa xác nhận:** __________________________________________________
-- **Stack/cơ sở dữ liệu được nhóm xác nhận:** ____________________ (nếu chưa chốt, ghi rõ).
+- **Ngoài phạm vi hoặc chưa xác nhận:**  Chưa xác nhận 
+- **Stack/cơ sở dữ liệu được nhóm xác nhận:** Chưa xác nhận  (nếu chưa chốt, ghi rõ).
 
 ## 2. Đầu việc và nội dung cần cập nhật
 

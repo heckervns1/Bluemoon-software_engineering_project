@@ -38,7 +38,7 @@
 | Ngày | Việc đã làm / trạng thái | Kết quả hoặc bằng chứng thực tế | Việc tiếp theo / blocker |
 |---|---|---|---|
 | 01/12 |  |  |  |
-| 02/12 |  |  |  |
+| 02/12 | Thảo luận và chốt phương án làm việc  | đã chốt thành công Công nghệ sử dụng | Xây dựng database (đang chờ T03) |
 | 03/12 |  |  |  |
 | 04/12 |  |  |  |
 | 05/12 |  |  |  |

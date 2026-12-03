@@ -11,19 +11,21 @@
 - **Kế toán:** tạo đợt thu, ghi nhận thanh toán, tra cứu công nợ và thống kê.
 - **Cư dân/chủ căn hộ:** bên liên quan và người nộp phí; không phải tác nhân trực tiếp nếu bản đầu không có tài khoản/cổng cư dân.
 
-**Lưu ý về giả định:** slide môn học nêu phí vệ sinh 6.000đ/người/tháng, thu một lần/năm. Các mức mở rộng trong kế hoạch là giả định demo, không phải biểu phí chính thức. Báo cáo M1 ghi PO xác nhận mức demo ngày 02/12/2026, trong khi rà soát T03 ngày 03/12 không tìm thấy xác nhận cho các mức mở rộng; cần đối chiếu lại với PO trước khi coi đây là quyết định thống nhất. Công nghệ/stack vẫn cần nhóm xác nhận.
+**Quyết định PO T03 ngày 03/12/2026:** phí vệ sinh 6.000đ/người/tháng, thu gộp 72.000đ/người/năm; người chuyển đến tính đủ năm ở đợt chạy ngày 28, người chuyển đi tính ngay, không prorata và không thu trùng cùng người trong một năm tính phí. Một QR duy nhất, phải chuyển đúng số dư, không trả thiếu/thừa/một phần; xác nhận tiền do kế toán thực hiện thủ công. Các mức dịch vụ/quản lý/xe bên dưới được chấp thuận làm giá demo, không phải biểu phí chính thức. Điện/nước tính theo lượng tiêu thụ × đơn giá cấu hình đúng đơn vị. Một người có thể sở hữu nhiều căn hộ, quan hệ sở hữu tách khỏi cư trú. MVP chỉ cần index cơ bản, không đặt SLA hay benchmark hiệu năng.
 
 ## 1. Phạm vi MVP
 
 Lấy slide làm quy trình và yêu cầu nền, đồng thời đưa các khoản thu bổ sung trong bản nháp Blue Moon vào web app:
-- Quản lý căn hộ, cư dân/nhân khẩu và xe đăng ký; đăng nhập, phân quyền cơ bản cho Ban quản trị/kế toán.
+- Quản lý căn hộ, chủ sở hữu, cư dân/nhân khẩu và xe đăng ký; đăng nhập, phân quyền cơ bản cho Ban quản trị/kế toán. Một người có thể sở hữu nhiều căn hộ; chủ sở hữu không mặc định là cư dân.
 - Tạo khoản thu định kỳ, đợt đóng góp và ghi nhận thanh toán theo căn hộ.
-- **Phí nền theo slide môn học:** vệ sinh 6.000đ/người/tháng, thu một lần mỗi năm (tương đương 72.000đ/người/năm nếu đủ 12 tháng). Ngày chốt nhân khẩu trong năm còn cần PO xác nhận.
-- **Mức mở rộng:** dịch vụ 10.000đ/m²/tháng; quản lý 7.000đ/m²/tháng; xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/xe/tháng. Báo cáo M1 ghi PO xác nhận các mức demo ngày 02/12; rà soát T03 ngày 03/12 không thấy xác nhận này trong tài liệu đã kiểm tra, nên cần đối chiếu trước khi dùng làm quy tắc nghiệp vụ.
-- Điện/nước: không đặt một mức cố định trong kế hoạch; đơn giá phải cấu hình theo biểu giá áp dụng cho từng kỳ ghi chỉ số.
+- Phí vệ sinh: 72.000đ/người/năm, tính đủ năm khi chuyển đến/chuyển đi, không prorata; người mới đến được xét ở đợt chạy ngày 28, người chuyển đi tính ngay, chặn thu trùng theo người/năm tính phí. Ngày ranh giới năm tính phí còn cần chốt.
+- **Giá demo được PO duyệt cho MVP:** dịch vụ 10.000đ/m²/tháng; quản lý 7.000đ/m²/tháng; xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/xe/tháng. Không phải biểu phí chính thức.
+- Điện/nước: (chỉ số mới − chỉ số trước) × đơn giá cấu hình có đơn vị tương ứng; mức đơn giá cụ thể vẫn là cấu hình/demo, không mặc định là biểu phí chính thức.
+- Thanh toán qua một mã QR duy nhất và phải chuyển đúng số dư; không trả thiếu/thừa/một phần. Kế toán xác nhận thủ công; không có tự động đối soát ngân hàng trong MVP.
+- Không đặt SLA hiệu năng cho MVP; tạo index cơ bản cho bộ lọc/join thường dùng, không xem đây là kết quả benchmark.
 - Đóng góp tự nguyện; tra cứu đã nộp/còn thiếu, lịch sử thanh toán và thống kê tổng thu.
 
-**Cần chốt lại:** đơn giá; cách tính/thu phí vệ sinh; có làm QR hiển thị hướng dẫn/mã tĩnh không (hoặc chờ đến cuối nếu còn thời gian); có tích hợp cổng thanh toán không; stack/công nghệ. Không coi QR hay cổng thanh toán là đã tích hợp nếu nhóm chưa xác nhận và kiểm thử.
+**Còn mở:** ngày bắt đầu/kết thúc năm tính phí; QR đích/tài khoản và cách ghi tham chiếu; một lần chuyển QR thanh toán một hay nhiều khoản; quy trình/quyền đảo giao dịch; đồng sở hữu và giới hạn hộ active/căn hộ; ID cư dân/biển số duy nhất; biểu giá/đơn vị điện nước; stack/công nghệ. Không tuyên bố tự động đối soát.
 
 ## 2. Bảng đăng ký người nhận việc
 
@@ -32,8 +34,8 @@ Mỗi người nhận **một module code + một phần báo cáo/kiểm thử 
 | Mã | Tên người nhận | Module code chính | Phần báo cáo/kiểm thử | Hạn module |
 |---|---|---|---|---|
 | M1 – Nhóm trưởng | --- | Khung ứng dụng, đăng nhập/phân quyền; tích hợp và xử lý lỗi liên module | Chốt API/tiêu chí nghiệm thu; quy trình; kiểm thử tích hợp | 06/12 |
-| M2 | --- | Database + API căn hộ, cư dân, xe và chỉ số điện/nước | ERD; đặc tả quản lý cư dân/xe; test API dữ liệu | 05/12 |
-| M3 | --- | Engine tính phí, tạo công nợ và API ghi nhận thanh toán: theo người, diện tích, xe, điện/nước và đóng góp | Quy tắc/tình huống tính phí; use case/activity; test công thức và số dư | 05/12 |
+| M2 | --- | Database + API căn hộ, chủ sở hữu, cư dân, xe và chỉ số điện/nước | ERD; đặc tả quản lý cư dân/xe; test API dữ liệu | 05/12 |
+| M3 | --- | Engine tính phí, tạo công nợ và ghi nhận thanh toán chính xác qua QR: theo người, diện tích, xe, điện/nước và đóng góp | Quy tắc/tình huống tính phí; use case/activity; test công thức, chống trùng và số dư | 05/12 |
 | M4 | --- | UI căn hộ/cư dân/xe và nhập chỉ số điện/nước; nối API M2 | Thiết kế giao diện và ảnh màn hình; test luồng quản lý | 06/12 |
 | M5 | --- | UI khoản thu, thanh toán, công nợ và thống kê; nối API M3 | Test case thanh toán/thống kê; kết quả test và ảnh demo | 06/12 |
 
@@ -62,7 +64,7 @@ Scrum không quy định tên cột taskboard. Nhóm thống nhất dùng một 
 
 | ID  | Task                                                                                  | Owner                    | Trạng thái | Chờ task nào     | Hạn  |
 | --- | ------------------------------------------------------------------------------------- | ------------------------ | ------------ | ------------------ | ----- |
-| T01 | Chốt loại khoản thu, công thức và đơn giá demo | M1 + cả nhóm | In Progress — xác minh yêu cầu nền; chờ duyệt đơn giá mở rộng | — | 01/12 |
+| T01 | Chốt loại khoản thu, công thức và đơn giá demo | M1 + cả nhóm | In Progress — giá demo và rule chính đã chốt; còn năm tính phí, QR/multi-charge, biểu giá tiện ích và cardinality dữ liệu | — | 01/12 |
 | T02 | Khởi tạo app, auth/role và API contract ban đầu                                  | M1                       | Done         | —                 | 02/12 |
 | T03 | Chốt SRS, schema/ERD và wireframe                                                   | M1–M5                   | In Progress — đã có bản nháp; chờ review/quyết định | — | 02/12 |
 | T04 | Database + API căn hộ/cư dân/xe/chỉ số điện nước                            | M2                       | Blocked      | T03                | 05/12 |
@@ -99,7 +101,8 @@ flowchart LR
 
 - Đã tạo [SRS](T03-SRS-Blue-Moon.md), [ERD khái niệm](ERD-Blue-Moon.md) và [wireframe low-fidelity](Wireframe-MVP-Blue-Moon.md); liên kết được thêm vào README.
 - Đối chiếu được slide môn học: PDF p.6–7 nêu nghiệp vụ hộ/người, phí vệ sinh và đóng góp; PDF p.15–18 nêu cấu trúc SRS; slide Phần 2 PDF p.8–10, 15–18, 20 trình bày tác nhân/use case/luồng. Bốn báo cáo Blue Moon mẫu được xem đúng các trang trích dẫn tại SRS §9; chỉ dùng để rút kinh nghiệm, không lấy giá hoặc test của nhóm khác.
-- SRS/ERD/wireframe là bản nháp thiết kế, chưa có module nghiệp vụ triển khai hoặc test thực tế. T01 vẫn `In Progress`: phí vệ sinh nền được xác minh từ slide, còn các mức mở rộng trong kế hoạch chưa được PO/nhóm xác nhận. Ngày chốt nhân khẩu, biểu giá điện/nước, thanh toán một phần/thừa, vòng đời hộ và ngưỡng hiệu năng cũng còn chờ quyết định.
+- PO xác nhận: phí vệ sinh 6.000đ/người/tháng thu gộp 72.000đ/năm, đủ năm khi chuyển đến/chuyển đi, không prorata; người mới đến tính ở đợt ngày 28, chuyển đi tính ngay, tối đa một lần/người/năm tính phí. Đơn giá demo diện tích/xe được chấp thuận; điện/nước tính theo lượng tiêu thụ × đơn giá cấu hình; chỉ một QR và chuyển chính xác số dư, kế toán xác nhận thủ công; một người có thể sở hữu nhiều căn; chỉ cần index cơ bản, không đặt SLA.
+- Các điểm còn mở gồm ranh giới năm tính phí, đích/tài khoản QR và xử lý một QR cho nhiều khoản, quy trình đảo/điều chỉnh và quyền, đồng sở hữu/cardinality hộ, định danh/biển số duy nhất, biểu giá điện/nước cụ thể và xác nhận stack. SRS/ERD/wireframe là bản thiết kế; module nghiệp vụ và các kiểm thử chưa triển khai/chạy.
 
 ## 4. Cách nhóm áp dụng Agile/Scrum
 ### Vai trò

@@ -2,7 +2,7 @@
 
 **Phiên bản:** Bản nháp T03, 03/12/2026
 
-**Trạng thái:** Đủ cấu trúc để nhóm review; các quyết định ghi ở §10 chưa được coi là đã chốt.
+**Trạng thái:** Bản nháp cập nhật theo quyết định PO ngày 03/12/2026; các điểm còn mở được liệt kê ở §10.
 **Tài liệu liên quan:** [ERD và mô hình dữ liệu](ERD-Blue-Moon.md) · [Wireframe MVP](Wireframe-MVP-Blue-Moon.md) · [Kế hoạch 10 ngày](Ke-hoach-10-ngay-Blue-Moon.md)
 
 ## 1. Mục đích và quy ước
@@ -13,21 +13,23 @@ Tài liệu mô tả yêu cầu có thể kiểm chứng cho MVP quản lý căn
 
 Hệ thống thay thế việc lưu rời rạc thông tin hộ/cư dân và theo dõi tiền thu bằng sổ hoặc bảng tính. Phạm vi vận hành dự kiến là một khu chung cư Blue Moon; người dùng nội bộ quản lý dữ liệu căn hộ, lập khoản phải thu, ghi nhận tiền đã nhận và tra cứu tổng thu/số dư.
 
-Tài liệu môn học mô tả **hệ thống quản lý hộ khẩu/nhân khẩu và thu phí ở tổ dân phố**, không phải đặc tả sẵn của chung cư. SRS này giữ nghiệp vụ nền có thể áp dụng (quản lý hộ/người, thu bắt buộc và đóng góp, thống kê/tra cứu), rồi biểu diễn đối tượng bằng căn hộ/hộ cư trú. Các phí diện tích, phương tiện và tiện ích là phần mở rộng theo kế hoạch dự án, cần được PO/nhóm xác nhận trước khi tính tiền.
+Tài liệu môn học mô tả **hệ thống quản lý hộ khẩu/nhân khẩu và thu phí ở tổ dân phố**, không phải đặc tả sẵn của chung cư. SRS này giữ nghiệp vụ nền có thể áp dụng (quản lý hộ/người, thu bắt buộc và đóng góp, thống kê/tra cứu), rồi biểu diễn đối tượng bằng căn hộ/hộ cư trú. PO xác nhận các mức diện tích/phương tiện là giá demo để dùng trong MVP, không phải biểu phí chính thức. Tiện ích tính theo mức tiêu thụ và đơn giá cấu hình tương ứng; mức giá cụ thể vẫn là dữ liệu cấu hình.
 
 ### 2.1 Trong phạm vi MVP
 
 - Đăng nhập và đăng xuất tài khoản nội bộ; quyền `ADMIN` và `ACCOUNTANT` theo nền M1.
 - Quản lý căn hộ, hộ cư trú, cư dân và phương tiện đăng ký.
+- Quản lý quan hệ sở hữu căn hộ tách biệt với quan hệ cư trú; một người có thể sở hữu nhiều căn hộ.
 - Ghi chỉ số điện/nước theo căn hộ và kỳ.
 - Khai báo loại khoản thu, đơn giá có hiệu lực theo thời gian; lập kỳ thu và tạo khoản phải thu cho hộ.
-- Ghi nhận khoản tiền thực thu, tra cứu công nợ/lịch sử, xem tổng hợp theo kỳ và loại thu.
+- Hiển thị một mã QR thanh toán; yêu cầu chuyển đúng số tiền còn phải nộp. Kế toán xác nhận thủ công việc đã nhận tiền; không tự động đối soát ngân hàng.
+- Tra cứu công nợ/lịch sử và xem tổng hợp theo kỳ, loại thu.
 - Lưu dữ liệu demo giả lập; kiểm tra hợp lệ phía máy chủ và hiển thị lỗi nhất quán.
 
 ### 2.2 Ngoài phạm vi MVP
 
 - Tài khoản/cổng tự phục vụ cư dân, thông báo SMS/email, ứng dụng di động.
-- Tích hợp ngân hàng, cổng thanh toán, QR thanh toán hoặc tự động đối soát.
+- Tích hợp API ngân hàng/cổng thanh toán, tự động đối soát và cổng tự phục vụ cư dân. MVP chỉ thiết kế một mã QR chuyển khoản và xác nhận thủ công, chưa tích hợp kiểm tra giao dịch tự động.
 - Tự động tính thuế, hóa đơn điện tử, kế toán tổng hợp, phân hệ bảo trì/tài sản.
 - Biểu giá điện/nước bậc thang, thu hồi công nợ tự động và các chính sách pháp lý/chung cư chưa được cung cấp.
 
@@ -45,8 +47,8 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 
 1. Quản trị viên/kế toán đăng nhập.
 2. Nhân viên cập nhật căn hộ, hộ cư trú, cư dân, phương tiện và chỉ số đo trong kỳ.
-3. Kế toán cấu hình/chọn loại thu và kỳ; hệ thống lấy dữ liệu nguồn thích hợp, tính số phải thu và lưu số lượng, đơn giá, số tiền tại thời điểm lập.
-4. Kế toán ghi nhận giao dịch tiền đã nhận, liên kết giao dịch với một hay nhiều khoản phải thu theo chính sách được duyệt.
+3. Kế toán cấu hình/chọn loại thu và kỳ; hệ thống lấy dữ liệu nguồn thích hợp, tính số phải thu và lưu số lượng, đơn giá, số tiền tại thời điểm lập. Với phí vệ sinh năm, phí của người chuyển đi được lập ngay; người mới đến được đưa vào đợt chạy ngày 28. Mỗi người chỉ chịu một khoản vệ sinh năm cho mỗi năm tính phí, không tính prorata.
+4. Người nộp chuyển đúng số dư phải thanh toán qua mã QR duy nhất được cấu hình. Kế toán kiểm tra và xác nhận thủ công tiền đã nhận; hệ thống chỉ ghi nhận giao dịch đúng số tiền.
 5. Hệ thống cập nhật số đã phân bổ/số dư, tra cứu lịch sử và tổng hợp số hộ đã nộp/tổng tiền theo kỳ hoặc khoản thu.
 
 ## 5. Yêu cầu chức năng
@@ -55,14 +57,14 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 |---|---|---|
 | FR-01 | Người dùng nội bộ đăng nhập/đăng xuất; giao diện truy vấn phiên hiện tại qua contract xác thực M1. | Must |
 | FR-02 | Hệ thống từ chối truy cập chưa xác thực và kiểm tra quyền theo vai trò ở server; `ACCOUNTANT` không được gọi API quản trị tài khoản. | Must |
-| FR-03 | `ADMIN` quản lý hồ sơ căn hộ gồm mã, tầng, diện tích sử dụng và trạng thái; mã căn hộ không trùng. | Must |
-| FR-04 | Người dùng được phép quản lý hộ cư trú, thông tin cư dân và thời gian cư trú; hỗ trợ tra cứu theo căn hộ/hộ. | Must |
+| FR-03 | `ADMIN` quản lý hồ sơ căn hộ gồm mã, tầng, diện tích sử dụng và trạng thái; mã căn hộ không trùng. Quan hệ sở hữu được lưu riêng với quan hệ cư trú; một người có thể sở hữu nhiều căn hộ. | Must |
+| FR-04 | Người dùng được phép quản lý hộ cư trú, thông tin cư dân và thời gian cư trú; hỗ trợ tra cứu theo căn hộ/hộ. Việc chuyển đến/chuyển đi không làm mất lịch sử hoặc tạo khoản vệ sinh năm trùng cho cùng người. | Must |
 | FR-05 | Người dùng được phép đăng ký, cập nhật và ngừng theo dõi phương tiện của hộ; biển số/loại xe phải hợp lệ và không đăng ký trùng theo chính sách nhóm. | Must nếu thu phí xe được duyệt |
-| FR-06 | Kế toán/người được phân quyền ghi nhận chỉ số điện/nước cho căn hộ, loại tiện ích và kỳ; chỉ số hiện tại không nhỏ hơn chỉ số trước. | Must nếu thu tiện ích trong demo |
+| FR-06 | Kế toán/người được phân quyền ghi nhận chỉ số điện/nước cho căn hộ, loại tiện ích và kỳ; chỉ số hiện tại không nhỏ hơn chỉ số trước. Số tiền = (chỉ số mới − chỉ số trước) × đơn giá cấu hình có đơn vị tương ứng. | Must nếu thu tiện ích trong demo |
 | FR-07 | `ADMIN`/người được phân quyền khai báo loại thu và đơn giá theo đơn vị cùng khoảng hiệu lực; thay đổi đơn giá không được làm đổi khoản phải thu đã lập. | Must |
 | FR-08 | Kế toán tạo kỳ thu với tên, loại thu, ngày bắt đầu/kết thúc và trạng thái; hệ thống từ chối kỳ không hợp lệ hoặc tạo trùng theo khóa nghiệp vụ đã thống nhất. | Must |
 | FR-09 | Kế toán lập khoản phải thu cho hộ; hệ thống xác định dữ liệu đầu vào theo phương pháp tính, lưu lượng tính/đơn giá áp dụng/số tiền và báo lỗi khi thiếu dữ liệu. | Must |
-| FR-10 | Kế toán ghi nhận khoản tiền đã nhận với số tiền, thời điểm, người ghi nhận và phương thức; lưu phân bổ tới khoản phải thu mà không vượt quy tắc phân bổ đã duyệt. | Must |
+| FR-10 | Hệ thống hiển thị một mã QR chuyển khoản duy nhất và số dư chính xác cần trả. Kế toán chỉ ghi nhận sau khi xác nhận thủ công đã nhận đúng số tiền; từ chối thanh toán một phần, thừa hoặc qua phương thức khác. | Must |
 | FR-11 | Người dùng được quyền xem khoản phải thu, số đã phân bổ, số còn lại và lịch sử thanh toán theo hộ/kỳ/loại thu. | Must |
 | FR-12 | Kế toán xem tổng tiền đã thu, số hộ đã nộp và chi tiết khoản đã nộp theo kỳ/đợt thu. | Must |
 | FR-13 | Các thao tác ghi dữ liệu kiểm tra đầu vào ở server, trả lỗi theo `application/problem+json` và mã lỗi contract M1; không trả thông tin nội bộ nhạy cảm. | Must |
@@ -77,20 +79,21 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 | NFR-03 — Riêng tư | Chỉ thu thập trường cá nhân cần cho nghiệp vụ; không đưa thông tin cư dân thật vào fixture, ảnh, log hoặc báo cáo công khai. | Review schema, test data và log. |
 | NFR-04 — Tính dễ sử dụng | Biểu mẫu có nhãn, đơn vị, xác nhận thao tác tạo kỳ/ghi tiền; hiển thị trạng thái tải, rỗng, lỗi và thành công. | Review wireframe và kiểm thử luồng người dùng. |
 | NFR-05 — Khả năng tương thích | API nghiệp vụ dùng JSON tại `/api/v1`; đăng nhập theo contract M1 dùng form-urlencoded, session/CSRF và lỗi Problem Details; ngày dùng ISO 8601, tiền VND số nguyên. | Contract test giữa client/API. |
-| NFR-06 — Hiệu năng | Mục tiêu thời gian phản hồi và quy mô dữ liệu chưa được nhóm chốt; không công bố cam kết hiệu năng trước khi có ngưỡng và phép đo. | **Chờ xác nhận** ngưỡng, môi trường và dữ liệu tải. |
+| NFR-06 — Hiệu năng | Không đặt SLA/thời gian phản hồi hay benchmark định lượng cho MVP bài tập vì chưa có người dùng vận hành. Tạo các index cơ bản trên cột lọc/join thường dùng; đây là tối ưu truy vấn cơ bản, không phải bằng chứng hiệu năng đã đo. | Review cấu trúc index; không tuyên bố đã benchmark. |
 
 ## 7. Quy tắc nghiệp vụ
 
 | ID | Quy tắc |
 |---|---|
-| BR-01 | Slide Project môn học ghi khoản vệ sinh bắt buộc ở mức 6.000 VND/người/tháng và thu một lần mỗi năm. Mức tính năm tương đương 12 × mức tháng × số nhân khẩu; nhóm cần chốt ngày chụp số nhân khẩu làm căn cứ cho kỳ. |
+| BR-01 | Phí vệ sinh là 6.000 VND/người/tháng, thu gộp một lần mỗi năm: 72.000 VND/người/năm. Người chuyển đến được đưa vào đợt chạy ngày 28; người chuyển đi bị tính ngay. Không prorata: mỗi người chịu đủ phí năm, nhưng chỉ tối đa một lần cho mỗi năm tính phí dù chuyển hộ/căn hộ. Ngày bắt đầu/kết thúc của năm tính phí vẫn cần PO/nhóm quy định. |
 | BR-02 | Khoản đóng góp theo đợt không có định mức cố định chung; số phải thu theo hộ cần nhập hoặc cấu hình theo quyết định riêng của đợt. |
-| BR-03 | Khoản phí theo diện tích, phương tiện, điện/nước là mở rộng MVP. Không mã hóa mức demo trong chương trình; chỉ dùng biểu giá có trạng thái được PO/nhóm xác nhận và thời hạn hiệu lực phù hợp. |
+| BR-03 | Giá demo đã được PO xác nhận ngày 03/12: dịch vụ 10.000 VND/m²/tháng; quản lý 7.000 VND/m²/tháng; xe máy 70.000 VND/xe/tháng; ô tô 1.200.000 VND/xe/tháng. Đây chỉ là giá demo, không phải biểu phí chính thức; lưu dưới dạng cấu hình có hiệu lực, không hard-code. |
 | BR-04 | Đơn giá được snapshot vào khoản phải thu; thay đổi biểu giá chỉ ảnh hưởng kỳ/chứng từ tạo sau đó, trừ khi có thao tác điều chỉnh được phê duyệt và lưu dấu vết. |
-| BR-05 | Điện/nước tính theo chênh lệch chỉ số không âm nhân đơn giá phù hợp kỳ; cách xử lý biểu giá nhiều bậc/đổi công-tơ chờ xác nhận. |
-| BR-06 | Số dư là số phải thu trừ số đã phân bổ; trạng thái “đã nộp/một phần/còn thiếu” được xác định từ dữ liệu phân bổ, không nhập tay độc lập. Chính sách cho phép trả một phần, tiền thừa và thứ tự phân bổ cần nhóm duyệt. |
-| BR-07 | Phân biệt “kỳ thu” với “giao dịch thanh toán”; nhiều khoản phải thu có thể thuộc một kỳ và một khoản thanh toán có thể được phân bổ theo chính sách đã chốt. |
-| BR-08 | Không xóa cứng giao dịch tài chính đã ghi nhận; nếu cần sửa/hủy phải có quy trình điều chỉnh, quyền và dấu vết. Quy trình cụ thể cần chốt trước khi triển khai thanh toán thực. |
+| BR-05 | Điện/nước tính theo `(chỉ số mới − chỉ số trước) × đơn giá cấu hình`, với đơn vị đo và đơn giá phải khớp (ví dụ kWh hoặc m³). Giá trị đơn giá vẫn là cấu hình/demo, không mặc định là biểu giá chính thức. |
+| BR-06 | Thanh toán chỉ qua một QR đã cấu hình và phải khớp chính xác số dư yêu cầu. Không chấp nhận trả thiếu, trả thừa hay trả một phần; kế toán xác nhận thủ công, không có tự động đối soát ngân hàng trong MVP. |
+| BR-07 | Một kỳ thu có thể có nhiều khoản phải thu. Cách một lần chuyển QR có thể thanh toán một hay nhiều khoản phải thu chưa được PO chốt; không giả định trước khi cấu hình luồng. |
+| BR-08 | Không xóa cứng giao dịch tài chính đã ghi nhận; nếu cần sửa/hủy, đề xuất dùng bút toán đảo/điều chỉnh có audit log. Quyền và quy trình cụ thể chưa được PO xác nhận. |
+| BR-09 | Quan hệ sở hữu căn hộ độc lập với hộ cư trú; một người có thể sở hữu nhiều căn hộ. Quy tắc đồng sở hữu và cardinality hộ active/căn hộ vẫn là giả định cần review. |
 
 ## 8. Use case và tiêu chí chấp nhận
 
@@ -98,7 +101,7 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 
 - **Tác nhân chính:** Kế toán.
 - **Tiền điều kiện:** Đã đăng nhập và có quyền; kỳ thu tồn tại; loại thu, biểu giá và dữ liệu nguồn đã được duyệt.
-- **Luồng chính:** Chọn kỳ/loại thu → hệ thống hiển thị căn hộ/hộ đủ điều kiện và dữ liệu tính → kế toán xem trước tổng → xác nhận lập → hệ thống lưu từng khoản với quantity/rate/amount snapshot → hiển thị kết quả và tổng.
+- **Luồng chính:** Chọn kỳ/loại thu → hệ thống hiển thị căn hộ/hộ đủ điều kiện và dữ liệu tính → với phí vệ sinh, áp dụng quy tắc năm và chống trùng theo người/năm tính phí → kế toán xem trước tổng → xác nhận lập → hệ thống lưu quantity/rate/amount snapshot → hiển thị kết quả.
 - **Luồng thay thế/lỗi:** Thiếu biểu giá hoặc chỉ số/hồ sơ → không tạo khoản cho đối tượng lỗi, nêu rõ lý do; kỳ đã lập → từ chối tạo trùng hoặc yêu cầu quy trình điều chỉnh; quyền thiếu → 403.
 - **Hậu điều kiện:** Có thể truy vấn danh sách khoản phải thu và giá trị snapshot; thao tác lặp không nhân đôi khoản thu.
 
@@ -106,9 +109,9 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 
 - **Tác nhân chính:** Kế toán.
 - **Tiền điều kiện:** Đã đăng nhập; hộ và khoản phải thu tồn tại; người dùng có quyền ghi nhận.
-- **Luồng chính:** Tra cứu hộ/khoản phải thu → nhập số tiền/thời điểm/phương thức → chọn phân bổ → xác nhận → hệ thống lưu giao dịch và allocation trong một lần nguyên tử → cập nhật số đã nộp/số dư → hiển thị biên nhận nội bộ.
-- **Luồng thay thế/lỗi:** Số tiền không hợp lệ hoặc phân bổ vượt giới hạn/chính sách → từ chối toàn bộ và giữ nguyên số dư; xung đột đồng thời → trả lỗi có thể nhận biết, yêu cầu tải lại.
-- **Hậu điều kiện:** Lịch sử giao dịch và số dư có thể đối chiếu. Không có tích hợp ngân hàng/cổng thanh toán trong MVP.
+- **Luồng chính:** Tra cứu khoản phải thu → hệ thống hiển thị QR duy nhất và đúng số tiền còn phải trả → người nộp chuyển khoản → kế toán kiểm tra và xác nhận thủ công → hệ thống ghi nhận giao dịch và cập nhật số dư → hiển thị biên nhận nội bộ.
+- **Luồng thay thế/lỗi:** Số tiền chuyển không bằng số dư chính xác hoặc phương thức không phải QR được chỉ định → không xác nhận giao dịch và giữ nguyên số dư; xung đột đồng thời → trả lỗi có thể nhận biết, yêu cầu tải lại.
+- **Hậu điều kiện:** Lịch sử giao dịch và số dư có thể đối chiếu. Không có tích hợp ngân hàng/đối soát tự động trong MVP.
 
 ### UC-03 — Quản lý căn hộ và cư dân
 
@@ -124,12 +127,15 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 |---|---|
 | AC-01 | Người chưa đăng nhập không xem được màn hình/API nghiệp vụ; quyền được kiểm tra tại server. |
 | AC-02 | Tạo căn hộ có mã hợp lệ thành công; mã trùng bị từ chối với lỗi rõ ràng. |
-| AC-03 | Tạo khoản vệ sinh năm cho hộ dùng đúng số nhân khẩu tại thời điểm căn cứ × mức tháng × 12; đầu vào và tổng khớp. |
+| AC-03 | Phí vệ sinh là 72.000 VND/người cho đủ năm; người mới đến được đưa vào đợt ngày 28, người chuyển đi bị tính ngay, không prorata. Một người không bị tính hai lần trong cùng năm tính phí dù chuyển hộ/căn hộ. |
 | AC-04 | Thay đổi đơn giá sau khi lập không thay đổi khoản cũ; kỳ mới chỉ dùng rate hợp lệ cho ngày áp dụng. |
-| AC-05 | Ghi nhận giao dịch hợp lệ cập nhật allocations và số dư nhất quán; giao dịch sai không làm thay đổi dữ liệu. |
+| AC-05 | Chỉ một QR được hiển thị; giao dịch chỉ được xác nhận thủ công khi số chuyển đúng chính xác số dư, không thiếu/thừa/một phần. Giao dịch sai không làm đổi số dư. |
 | AC-06 | Báo cáo theo kỳ thể hiện đúng tổng đã nhận, số hộ có thanh toán và chi tiết theo hộ/loại thu. |
 | AC-07 | Không tạo khoản trùng khi gửi lại yêu cầu lập kỳ; API trả lỗi theo contract M1. |
-| AC-08 | Không có màn hình/luồng QR, ngân hàng hay portal cư dân được mô tả như tính năng đã triển khai. |
+| AC-08 | QR được mô tả là một kênh chuyển khoản với xác nhận thủ công; không tuyên bố tích hợp ngân hàng/đối soát tự động hoặc portal cư dân. |
+| AC-09 | Tính tiêu thụ điện/nước theo chênh lệch chỉ số nhân đơn giá cùng đơn vị; thiếu chỉ số/đơn giá thì không lập khoản phải thu. |
+| AC-10 | Một người có thể liên kết sở hữu với nhiều căn hộ; sở hữu không tự động tạo quan hệ cư trú/hộ. |
+| AC-11 | Chỉ có index cơ bản cho các truy vấn lọc/join thường gặp; báo cáo không nêu benchmark hay SLA chưa đo. |
 
 ## 9. Truy vết yêu cầu và căn cứ
 
@@ -154,12 +160,12 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 
 ## 10. Quyết định còn chờ PO/nhóm
 
-1. Xác nhận các mức diện tích/xe trong kế hoạch hiện có là **giá demo được phép dùng** hay chỉ là ví dụ; đây không phải biểu phí chính thức. Các giá hiện xuất hiện trong kế hoạch là dịch vụ 10.000 VND/m²/tháng, quản lý 7.000 VND/m²/tháng, xe máy 70.000 VND/xe/tháng và ô tô 1.200.000 VND/xe/tháng.
-2. Xác nhận thu phí vệ sinh dựa trên số cư dân tại ngày nào của kỳ; cách xử lý người chuyển đến/chuyển đi trong năm.
-3. Chốt kỳ thu của phí diện tích/xe; kiểu biểu giá điện/nước, đơn vị, thời điểm chốt chỉ số và xử lý đổi công-tơ.
-4. Chốt quy tắc thanh toán một phần, trả thừa, hủy/điều chỉnh giao dịch và thứ tự phân bổ.
-5. Chốt giới hạn một hộ đang hoạt động trên một căn hộ, định danh/biển số duy nhất và lưu lịch sử chuyển hộ.
-6. Chốt ngưỡng hiệu năng và bộ dữ liệu kiểm thử; hiện chưa có phép đo/target được nhóm phê duyệt.
+1. Chốt ngày bắt đầu/kết thúc của năm tính phí vệ sinh; quy tắc đợt ngày 28 và tính ngay khi chuyển đi đã xác nhận nhưng mốc năm chưa được nêu.
+2. Chốt QR đích/tài khoản, cách ghi reference và xử lý chuyển sai số tiền; xác nhận thủ công là phạm vi MVP, không có xác minh tự động.
+3. Chốt liệu một lần chuyển QR có thể tất toán nhiều khoản phải thu hay chỉ một; màn hình cần thể hiện tổng tiền khớp đúng.
+4. Chốt quy trình và quyền đảo/điều chỉnh giao dịch sai cùng audit log; đây hiện là đề xuất an toàn.
+5. Chốt quy tắc đồng sở hữu, cardinality hộ active/căn hộ, và tính duy nhất của ID cư dân/biển số; đây là giả định chưa được PO duyệt.
+6. Chốt đơn giá/biểu giá điện nước theo kỳ và cách xử lý nhiều bậc/đổi công-tơ; các mức demo diện tích/xe đã được xác nhận cho MVP, không phải biểu phí chính thức.
 7. Review API nghiệp vụ và quyền endpoint giữa M2–M5 với contract M1 trước khi coi schema hoặc luồng là hợp đồng tích hợp cuối cùng.
 
-**Trạng thái thực tế ngày 03/12/2026:** SRS, ERD khái niệm và wireframe bản nháp đã được viết; chưa xác nhận các quyết định liệt kê trên, chưa triển khai module nghiệp vụ và chưa chạy kiểm thử cho các màn hình/luồng này.
+**Cập nhật quyết định PO ngày 03/12/2026:** phí vệ sinh 72.000 VND/người/năm, tính đủ năm khi chuyển đến/chuyển đi và không thu trùng trong cùng năm tính phí; một QR duy nhất với số tiền phải chuyển chính xác; giá demo diện tích/xe được dùng; điện/nước theo lượng tiêu thụ × đơn giá; một người có thể sở hữu nhiều căn hộ; chỉ cần index cơ bản, không đặt SLA hiệu năng. Các điểm còn mở nằm ở §10. Các tài liệu vẫn là thiết kế; module nghiệp vụ chưa triển khai và các AC chưa được kiểm thử.

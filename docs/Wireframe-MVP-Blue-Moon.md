@@ -1,6 +1,6 @@
 # Wireframe low-fidelity — Blue Moon MVP
 
-**Phiên bản:** Bản nháp T03, 03/12/2026
+**Phiên bản:** Bản nháp T03, cập nhật quyết định PO 03/12/2026
 
 **Lưu ý:** Đây là bố cục chức năng để M4/M5 review, **không phải giao diện đã cài đặt**. Tên menu, trường và dữ liệu đều là bản nháp; dùng dữ liệu giả lập, không nhập thông tin cư dân thật.
 
@@ -72,17 +72,19 @@ Hiển thị “—/chưa có dữ liệu” khi chưa tích hợp; không tạo
 Căn hộ & cư dân                                      [Thêm căn hộ] [Thêm cư dân]
 [Tìm mã căn/họ tên...] [Tòa ▾] [Trạng thái ▾] [Lọc]
 
-| Mã căn | Tầng | Diện tích | Hộ hiện tại | Số cư dân | Trạng thái | [Chi tiết] |
+| Mã căn | Tầng | Diện tích | Chủ sở hữu | Hộ hiện tại | Số cư dân | Trạng thái | [Chi tiết] |
 |--------|------|-----------|-------------|-----------|------------|------------|
 
 Chi tiết căn hộ (panel/modal)
 | Mã căn [________] | Tòa/tầng [____] | Diện tích m² [____] |
+| Chủ sở hữu [Tìm/chọn người…] [+] (một người có thể sở hữu nhiều căn) |
 | Hộ cư trú [________] | Từ ngày [____] | Đến ngày [____]   |
 | Cư dân: [Tên hiển thị] [Quan hệ] [Bắt đầu] [Kết thúc] [+] |
 |                                      [Hủy] [Lưu thay đổi]  |
 ```
 
 Validation hiển thị tại trường; xác nhận trước khi ngừng liên kết; không xóa cứng hồ sơ gắn khoản thu lịch sử.
+Liên kết chủ sở hữu tách biệt với thành viên hộ cư trú; đồng sở hữu và giới hạn hộ active/căn hộ cần PO/nhóm chốt.
 
 ## 5. Khoản thu, biểu giá và lập kỳ
 
@@ -97,13 +99,14 @@ Tạo kỳ thu
 | Từ ngày [____]             Đến ngày [____]                 |
 | Biểu giá [Chọn rate đang hiệu lực ▾] (mức/đơn vị/hiệu lực) |
 | Nguồn tính [Số người/diện tích/xe/chỉ số/nhập theo hộ]     |
+| Vệ sinh năm: 72.000đ/người, không prorata; người mới đến ở đợt ngày 28 |
 | [Xem trước danh sách + tổng] [Hủy] [Lưu nháp]              |
 
 Xem trước: Hộ | Quantity | Đơn vị giá | Thành tiền | Cảnh báo dữ liệu
                                       [Xác nhận lập khoản phải thu]
 ```
 
-Trạng thái trước khi xác nhận: thiếu biểu giá/chỉ số → không thể lập; khi lập lại phải chống trùng. Số tiền cuối do server tính và được lưu snapshot. Biểu giá mặc định trống cho đến khi nhóm xác nhận.
+Giá demo được PO xác nhận cho MVP: dịch vụ 10.000đ/m²/tháng, quản lý 7.000đ/m²/tháng, xe máy 70.000đ/xe/tháng, ô tô 1.200.000đ/xe/tháng; không phải biểu phí chính thức. Điện/nước tính theo lượng tiêu thụ × đơn giá có cùng đơn vị, đơn giá là cấu hình theo kỳ. Thiếu biểu giá/chỉ số → không thể lập. Khi chuyển đi, lập phí vệ sinh đủ năm ngay; kiểm tra người đó chưa bị thu trong cùng năm. Số tiền do server tính và lưu snapshot.
 
 ## 6. Ghi nhận thanh toán
 
@@ -114,15 +117,17 @@ Thanh toán                                                [Ghi nhận tiền]
 Khoản phải thu của hộ được chọn
 | Khoản thu | Kỳ | Phải thu | Đã phân bổ | Còn lại | [Chọn phân bổ] |
 
-Ghi nhận tiền đã nhận
-| Hộ [readonly] | Số tiền nhận VND [________] | Ngày giờ [________] |
-| Phương thức [Tiền mặt/Khác ▾] | Tham chiếu/ghi chú [___________] |
-| Phân bổ: [Khoản thu ▾] [Số tiền phân bổ VND ____] [+ khoản khác]   |
-| Tổng phân bổ [____] • Chênh lệch chưa phân bổ [____]              |
-|                          [Hủy] [Xem lại] [Xác nhận ghi nhận]       |
+Thanh toán qua QR duy nhất
+| Hộ/khoản phải thu [readonly] | Số dư chính xác [____ VND]      |
+|                     +-------------------------+                    |
+|                     | QR chuyển khoản duy nhất|                    |
+|                     | Quét và chuyển đúng số  |                    |
+|                     +-------------------------+                    |
+| Tham chiếu giao dịch [___________] (nếu có)                         |
+| Kế toán: [Xác nhận đã nhận đúng số tiền] [Từ chối]                  |
 ```
 
-Không hiển thị nút QR/cổng thanh toán. Hành vi phần tiền chưa phân bổ/thu thừa chưa chốt: yêu cầu người dùng sửa hoặc dừng xác nhận cho đến khi PO duyệt chính sách.
+Chỉ cho phép một kênh QR; không có lựa chọn tiền mặt/khác, trả một phần hay trả thừa. Kế toán xác nhận thủ công sau khi kiểm tra đã nhận đúng số dư; wireframe không hàm ý ngân hàng tự đối soát. QR đích/tài khoản, cách xử lý chuyển sai số tiền và một lần chuyển xử lý nhiều khoản phải thu vẫn cần cấu hình/PO chốt. Chỉnh sửa/hủy sau xác nhận phải theo bút toán đảo/điều chỉnh có audit log; quy trình, quyền là đề xuất chờ duyệt.
 
 ## 7. Công nợ và báo cáo
 

@@ -74,3 +74,5 @@ npm run build
 - Điểm vào: `GET /api/v1/auth/csrf`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`; API quản trị: `/api/v1/admin/users`.
 
 Xem contract, acceptance criteria, Scrum process, test matrix, blocker và nguồn tham khảo tại [báo cáo M1](reports/M1-khung-ung-dung-tich-hop.md).
+
+<!-- Ghi chú thử nghiệm push M1. -->

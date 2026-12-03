@@ -16,16 +16,21 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "app_users")
+@Table(name = "app_users", uniqueConstraints = @UniqueConstraint(
+		name = AppUser.USERNAME_UNIQUE_CONSTRAINT,
+		columnNames = "username"))
 public class AppUser implements UserDetails {
+
+	public static final String USERNAME_UNIQUE_CONSTRAINT = "uk_app_users_username";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(nullable = false, unique = true, length = 60)
+	@Column(nullable = false, length = 60)
 	private String username;
 
 	@Column(name = "password_hash", nullable = false, length = 100)

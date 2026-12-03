@@ -4,6 +4,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,12 +38,36 @@ public class AppUserService {
 			throw new UsernameAlreadyExistsException();
 		}
 		validatePasswordBytes(request.password());
-		return users.save(new AppUser(username, passwordEncoder.encode(request.password()), AppRole.ACCOUNTANT));
+		return saveAccount(new AppUser(username, passwordEncoder.encode(request.password()), AppRole.ACCOUNTANT));
 	}
 
 	public AppUser createBootstrapAdmin(String username, String password) {
 		validatePasswordBytes(password);
-		return users.save(new AppUser(normalizeUsername(username), passwordEncoder.encode(password), AppRole.ADMIN));
+		return saveAccount(new AppUser(normalizeUsername(username), passwordEncoder.encode(password), AppRole.ADMIN));
+	}
+
+	private AppUser saveAccount(AppUser user) {
+		try {
+			return users.saveAndFlush(user);
+		} catch (DataIntegrityViolationException exception) {
+			if (isUsernameUniqueConstraintViolation(exception)) {
+				throw new UsernameAlreadyExistsException();
+			}
+			throw exception;
+		}
+	}
+
+	private boolean isUsernameUniqueConstraintViolation(Throwable exception) {
+		for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+			if (cause instanceof ConstraintViolationException constraintViolation) {
+				String constraintName = constraintViolation.getConstraintName();
+				if (constraintName != null && constraintName.toLowerCase(Locale.ROOT)
+						.contains(AppUser.USERNAME_UNIQUE_CONSTRAINT.toLowerCase(Locale.ROOT))) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	public static String normalizeUsername(String username) {

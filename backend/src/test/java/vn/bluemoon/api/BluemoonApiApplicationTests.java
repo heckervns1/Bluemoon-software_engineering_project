@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -13,11 +14,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Locale;
+
+import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -187,6 +192,22 @@ class BluemoonApiApplicationTests {
 				() -> AppUserService.validatePasswordBytes("mật".repeat(25)));
 	}
 
+	@Test
+	void usernameUniqueConstraintUsesTheNameHandledByTheService() {
+		users.saveAndFlush(new AppUser("duplicate-check", "encoded-password", AppRole.ADMIN));
+
+		DataIntegrityViolationException exception = assertThrows(
+				DataIntegrityViolationException.class,
+				() -> users.saveAndFlush(new AppUser("duplicate-check", "encoded-password", AppRole.ADMIN)));
+		ConstraintViolationException constraintViolation = findConstraintViolation(exception);
+
+		assertNotNull(constraintViolation, "The database exception should expose its violated constraint.");
+		assertTrue(constraintViolation.getConstraintName()
+						.toLowerCase(Locale.ROOT)
+						.contains(AppUser.USERNAME_UNIQUE_CONSTRAINT),
+				"The database exception should identify the username constraint.");
+	}
+
 	private MockHttpSession loginAs(String username) throws Exception {
 		MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
 						.with(validCsrf())
@@ -195,6 +216,15 @@ class BluemoonApiApplicationTests {
 				.andExpect(status().isOk())
 				.andReturn();
 		return (MockHttpSession) result.getRequest().getSession(false);
+	}
+
+	private ConstraintViolationException findConstraintViolation(Throwable exception) {
+		for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+			if (cause instanceof ConstraintViolationException constraintViolation) {
+				return constraintViolation;
+			}
+		}
+		return null;
 	}
 
 	private RequestPostProcessor validCsrf() throws Exception {

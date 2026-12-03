@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import vn.bluemoon.api.common.ApiConfigurationException;
+import vn.bluemoon.api.common.UsernameAlreadyExistsException;
 
 @Component
 public class BootstrapAdmin implements ApplicationRunner {
@@ -40,9 +41,27 @@ public class BootstrapAdmin implements ApplicationRunner {
 			throw new ApiConfigurationException("Both bootstrap admin environment variables must be configured together.");
 		}
 		String normalizedUsername = AppUserService.normalizeUsername(username);
-		if (!users.existsByUsername(normalizedUsername)) {
+		AppUser existingUser = users.findByUsername(normalizedUsername).orElse(null);
+		if (existingUser != null) {
+			ensureAdminAccount(existingUser);
+			LOGGER.info("Bootstrap ADMIN account already exists; keeping existing credentials.");
+			return;
+		}
+		try {
 			appUserService.createBootstrapAdmin(normalizedUsername, password);
 			LOGGER.info("Created initial ADMIN account from environment configuration.");
+		} catch (UsernameAlreadyExistsException exception) {
+			AppUser concurrentlyCreatedUser = users.findByUsername(normalizedUsername)
+					.orElseThrow(() -> new ApiConfigurationException(
+							"Bootstrap admin account conflicted during creation but could not be found."));
+			ensureAdminAccount(concurrentlyCreatedUser);
+			LOGGER.info("Bootstrap ADMIN account was created concurrently; keeping existing credentials.");
+		}
+	}
+
+	private void ensureAdminAccount(AppUser user) {
+		if (user.getRole() != AppRole.ADMIN) {
+			throw new ApiConfigurationException("Configured bootstrap username belongs to a non-admin account.");
 		}
 	}
 }

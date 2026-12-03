@@ -1,7 +1,7 @@
 # Báo cáo cá nhân M1 – Khung ứng dụng, xác thực và tích hợp
 
-> **Người thực hiện:** ____________________  |  **Vai trò nhóm:** Nhóm trưởng; đang kiêm Product Owner (PO) và Scrum Master (SM) theo quyết định của nhóm
-> **Cập nhật:** 01/12/2026  |  **Trạng thái:** Đã hiện thực nền M1 trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration), commit [`5f96794`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/5f96794); 9 kiểm thử backend, lint và build frontend đạt. MySQL thật và tích hợp M2–M5 chưa xác nhận.
+> **Người thực hiện:** Trương Đỗ Quốc Anh  |  **Vai trò nhóm:** Nhóm trưởng; đang kiêm Product Owner (PO) và Scrum Master (SM) theo quyết định của nhóm
+> **Cập nhật:** 03/12/2026  |  **Trạng thái:** Nền M1 và sửa lỗi xử lý xung đột username đã được kiểm thử và push trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration); 14 kiểm thử backend đạt trên H2. T02 hoàn tất trên branch; tích hợp end-to-end M2–M5 và kiểm thử MySQL thật còn để ở các task tích hợp/triển khai.
 
 ## 1. Mục tiêu, phân công và phạm vi
 
@@ -42,8 +42,8 @@ Mọi API `/api/v1/**` yêu cầu xác thực, trừ endpoint đăng nhập và 
 | Stack | Spring Boot backend, React + TypeScript frontend, MySQL cho môi trường triển khai; Java 17 có sẵn tại workspace. Dùng H2 riêng cho phát triển/kiểm thử cục bộ nếu MySQL chưa chạy. | Chọn để dựng nền dựa trên bản nháp trước đây; nhóm cần xác nhận người phụ trách có thể chạy stack |
 | Xác thực | Phiên server-side qua cookie và CSRF cho SPA cùng origin; không lưu mật khẩu/token trong `localStorage`. | Quyết định kỹ thuật M1; kiểm thử trong ứng dụng |
 | Cấp tài khoản đầu tiên | Không có tài khoản/mật khẩu mặc định trong source. Tài khoản quản trị ban đầu chỉ tạo khi biến môi trường bootstrap được cấu hình; quản trị viên tạo tài khoản kế toán sau khi đăng nhập. | Cần nhóm cấu hình secret ngoài Git |
-| Phí vệ sinh | Ghi chú lập kế hoạch trước đây nêu 6.000đ/người/tháng và thu một lần/năm; chưa có bản slide để kiểm tra trực tiếp công thức/trang. | Chưa xác minh nguồn gốc; M3/PO phải kiểm tra slide và chốt |
-| Phí diện tích, xe, điện/nước | Có trong phạm vi bản kế hoạch mở rộng; đơn giá nêu trong bản nháp chỉ là giả định demo, không coi là giá chính thức. | PO/nhóm xác nhận trước khi M3 mã hóa |
+| Đơn giá demo nhóm chốt ngày 02/12/2026 | Vệ sinh 6.000đ/người/tháng, thu gộp năm (72.000đ/người/năm); dịch vụ 10.000đ/m²/tháng; quản lý 7.000đ/m²/tháng; xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/xe/tháng. Đây là mức demo, không phải biểu phí chính thức. | PO xác nhận dùng cho demo và test; M3 hiện thực theo mức này |
+| Điện/nước | Không chốt số tiền cố định; dùng biểu giá cấu hình theo kỳ ghi chỉ số. | Cách tính/cấu hình đã chốt; chờ biểu giá cụ thể cho kỳ cần tính |
 | Cổng cư dân, QR, cổng thanh toán | Không nằm trong nền M1; không giả định đã tích hợp. | Ngoài phạm vi hiện tại/chưa quyết định |
 
 ### 2.4 Phân tích kinh nghiệm từ tài liệu trước
@@ -223,9 +223,9 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 
 | Ngày | Công việc và bằng chứng | Trạng thái / việc tiếp theo |
 |---|---|---|
-| 01/12/2026 | Kiểm tra `origin/main`, README, report M1 và toàn bộ cây source; xác nhận repo ban đầu chỉ có tài liệu. Tra cứu lịch sử lập kế hoạch 30/11 và xác định stack draft Spring Boot + React + MySQL. Đối chiếu Scrum Guide, Agile Manifesto, tài liệu chính thức Spring/OWASP và RFC 9457; ghi giới hạn không truy cập được slide/báo cáo mẫu. Tạo scaffold backend/frontend, đăng nhập session, role ADMIN/ACCOUNTANT, CSRF, Problem Detail, bootstrap admin qua env, migration người dùng và shell UI đăng nhập. Thêm test MockMvc cho auth/role/CSRF/validation và kiểm tra policy password. | `cd backend && ./mvnw test -q`: 9 test đạt trên H2; `cd frontend && npm run lint && npm run build`: đạt. API login thực tế dùng `application/x-www-form-urlencoded`, không phải JSON. MySQL thật, clean checkout và M2–M5 chưa kiểm chứng; giữ stack/đơn giá chờ nhóm xác nhận. |
-| 02/12/2026 |  |  |
-| 03/12/2026 |  |  |
+| 01/12/2026 | Kiểm tra `origin/main`, README, report M1 và toàn bộ cây source; xác nhận repo ban đầu chỉ có tài liệu. Chọn stack dự thảo Spring Boot + React + MySQL để dựng nền; đối chiếu tài liệu Scrum, Spring/OWASP và RFC 9457. Tạo scaffold, đăng nhập session, role ADMIN/ACCOUNTANT, CSRF, Problem Detail, bootstrap admin qua env, migration người dùng và shell UI đăng nhập; thêm test auth/role/CSRF/validation/password policy. | `cd backend && ./mvnw test -q`: 9 test đạt trên H2; `cd frontend && npm run lint && npm run build`: đạt. MySQL thật, clean checkout và tích hợp M2–M5 chưa xác nhận. |
+| 02/12/2026 | PO chốt các mức phí được ghi ở §2.3 làm đơn giá demo; điện/nước dùng biểu giá cấu hình theo kỳ, chưa hard-code mức cố định. | T01 hoàn tất. Các mức không được mô tả là biểu phí chính thức; điện/nước cần biểu giá cụ thể trước khi tính tiền. |
+| 03/12/2026 | Sửa race condition khi tạo tài khoản: flush để phát hiện unique conflict trong service transaction, chỉ ánh xạ đúng constraint username thành conflict; bootstrap xử lý khi instance khác tạo ADMIN đồng thời và từ chối username đang thuộc ACCOUNTANT. Thêm unit/integration tests cho duplicate, lỗi constraint khác, tên constraint H2 và bootstrap cạnh tranh. Push branch M1 sau review và kiểm thử. | `./backend/mvnw -f backend/pom.xml test -q`: 14/14 test đạt trên H2. `cd frontend && npm ci && npm run lint && npm run build`: đạt. T02 hoàn tất trên branch; MySQL thật và tích hợp end-to-end M2–M5 chưa xác nhận. |
 | 04/12/2026 |  |  |
 | 05/12/2026 |  |  |
 | 06/12/2026 |  |  |
@@ -240,6 +240,8 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 |---|---|---|---|
 | 01/12/2026 | `cd backend && ./mvnw test -q` · Java 17 · H2 + Flyway | Đạt: 9/9 test; auth/session, role, CSRF, Problem Detail validation/conflict, tạo/liệt kê tài khoản không lộ password/hash và password policy. MySQL chưa chạy. | `backend/target/surefire-reports/`; commit code [`5f96794`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/5f96794) |
 | 01/12/2026 | `cd frontend && npm run lint && npm run build` · Node/npm tại workspace | Đạt: oxlint và TypeScript/Vite production build. | Build tạo `frontend/dist/` (ignored); commit code [`5f96794`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/5f96794) |
+| 03/12/2026 | `./backend/mvnw -f backend/pom.xml test -q` · Java 17 · H2 + Flyway | Đạt: 14/14 test. Thêm kiểm tra dịch unique username khi insert cạnh tranh, không đổi constraint khác thành conflict, xác nhận tên constraint thực tế H2 và xử lý bootstrap đồng thời/username sai role. | `backend/target/surefire-reports/`; thay đổi hiện trên working tree của branch M1 |
+| 03/12/2026 | `cd frontend && npm ci && npm run lint && npm run build` · Node/npm | Đạt: oxlint, TypeScript check và Vite production build. | Build tạo `frontend/dist/` (ignored); không thay đổi source frontend |
 
 ### Open risks / blockers
 
@@ -247,8 +249,9 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 |---|---|---|---|
 | Slide nguồn chưa có trong repo/Library; chưa thể xác minh số trang và toàn bộ quy tắc nghiệp vụ | SRS/công thức phí có thể lệch đề chính thức | PO lấy file môn học, xác nhận trang/slide và cập nhật M3 | Blocked – chờ tài liệu |
 | Báo cáo khóa trước chỉ được nhắc trong lịch sử, không có tên file/trang/link để mở | Không thể xác thực nhận xét/đối chiếu mẫu | Nhóm cung cấp file nếu muốn review trực tiếp; không dùng nội dung thứ cấp làm nguồn chính | Blocked – chờ tài liệu |
-| Đơn giá demo/stack cần nhóm xác nhận | Có thể sai dữ liệu demo hoặc không chạy trên máy thành viên | PO chốt rule; owner thử setup trước mốc T02 | Open |
+| Stack Spring Boot/React/MySQL cần các owner xác nhận có thể chạy trên máy mình | Thành viên có thể bị chặn khi tích hợp | PO/nhóm xác nhận stack; owner thử setup | Open |
 | MySQL chưa có trong môi trường hiện tại | Chưa test driver/migration MySQL thật | Dùng H2 cho test; cần chạy MySQL profile trước demo | Open |
+| Tạo username đồng thời có thể vi phạm unique constraint; bootstrap admin có thể gặp cùng race | API có thể trả 500; một instance có thể fail startup | Flush insert, chỉ ánh xạ constraint username thành conflict; bootstrap đọc lại tài khoản thắng race và kiểm tra role | Đã sửa, 14 test H2 đạt; MySQL cần xác minh |
 | M2–M5 chưa có API/UI để tích hợp | Không thể xác nhận end-to-end | Mỗi owner chốt contract và bàn giao theo taskboard; M1 chạy regression khi đủ module | Blocked – phụ thuộc T04–T07 |
 
 ## 8. Tài liệu tham khảo và khả năng truy cập
@@ -273,4 +276,4 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 
 ## 9. Kết luận và phần còn lại
 
-M1 đã có scaffold Spring Boot/React, đăng nhập session, phân quyền nền, CSRF, hợp đồng lỗi, bootstrap admin cấu hình qua môi trường, hướng dẫn chạy và bộ test nền. Backend có 9 test đạt trên H2; frontend lint/build đạt. **Chưa xác nhận MySQL thật, clean checkout, review chéo, hay API/UI M2–M5**, do đó chưa tuyên bố tích hợp end-to-end/hoàn tất toàn bộ Sprint Goal. Nhóm vẫn cần xác nhận stack/quyền nghiệp vụ, cung cấp slide/báo cáo gốc nếu cần trích dẫn trang, và chốt đơn giá trước khi M3 đóng công thức.
+M1 có scaffold Spring Boot/React, đăng nhập session, phân quyền, CSRF, hợp đồng lỗi, bootstrap admin qua môi trường và test nền. Ngày 03/12 đã sửa race khi tạo username: insert được flush sớm, chỉ constraint username được trả thành conflict; bootstrap nhận biết ADMIN được instance khác tạo và không khởi động với username đang thuộc ACCOUNTANT. Backend đạt 14/14 test trên H2, frontend lint/build đạt; branch M1 đã push. **T02 hoàn tất trên branch**; tích hợp end-to-end M2–M5 và xác minh MySQL thật là các việc riêng còn lại, không được tính là hoàn tất Sprint Goal. Đơn giá demo đã được PO chốt; điện/nước cấu hình theo kỳ và chờ biểu giá cụ thể. Stack còn cần nhóm xác nhận; các slide nguồn được nhắc trong ghi chú vẫn chưa có để đối chiếu trực tiếp.

@@ -11,21 +11,11 @@
 - **Kế toán:** tạo đợt thu, ghi nhận thanh toán, tra cứu công nợ và thống kê.
 - **Cư dân/chủ căn hộ:** bên liên quan và người nộp phí; không phải tác nhân trực tiếp nếu bản đầu không có tài khoản/cổng cư dân.
 
-**Quyết định PO T03 ngày 03/12/2026:** phí vệ sinh 6.000đ/người/tháng, thu gộp 72.000đ/người/năm; người chuyển đến tính đủ năm ở đợt chạy ngày 28, người chuyển đi tính ngay, không prorata và không thu trùng cùng người trong một năm tính phí. Một QR duy nhất, phải chuyển đúng số dư, không trả thiếu/thừa/một phần; xác nhận tiền do kế toán thực hiện thủ công. Các mức dịch vụ/quản lý/xe bên dưới được chấp thuận làm giá demo, không phải biểu phí chính thức. Điện/nước tính theo lượng tiêu thụ × đơn giá cấu hình đúng đơn vị. Một người có thể sở hữu nhiều căn hộ, quan hệ sở hữu tách khỏi cư trú. MVP chỉ cần index cơ bản, không đặt SLA hay benchmark hiệu năng.
+**Quyết định PO T03 ngày 03/12/2026:** các quy tắc đã xác nhận được ghi tại [SRS §7](T03-SRS-Blue-Moon.md#7-quy-tắc-nghiệp-vụ); cấu hình cần thiết được tóm tắt tại [SRS §2.2](T03-SRS-Blue-Moon.md#22-ngoài-phạm-vi-mvp).
 
 ## 1. Phạm vi MVP
 
-Lấy slide làm quy trình và yêu cầu nền, đồng thời đưa các khoản thu bổ sung trong bản nháp Blue Moon vào web app:
-- Quản lý căn hộ, chủ sở hữu, cư dân/nhân khẩu và xe đăng ký; đăng nhập, phân quyền cơ bản cho Ban quản trị/kế toán. Một người có thể sở hữu nhiều căn hộ; chủ sở hữu không mặc định là cư dân.
-- Tạo khoản thu định kỳ, đợt đóng góp và ghi nhận thanh toán theo căn hộ.
-- Phí vệ sinh: 72.000đ/người/năm, tính đủ năm khi chuyển đến/chuyển đi, không prorata; người mới đến được xét ở đợt chạy ngày 28, người chuyển đi tính ngay, chặn thu trùng theo người/năm tính phí. Ngày ranh giới năm tính phí còn cần chốt.
-- **Giá demo được PO duyệt cho MVP:** dịch vụ 10.000đ/m²/tháng; quản lý 7.000đ/m²/tháng; xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/xe/tháng. Không phải biểu phí chính thức.
-- Điện/nước: (chỉ số mới − chỉ số trước) × đơn giá cấu hình có đơn vị tương ứng; mức đơn giá cụ thể vẫn là cấu hình/demo, không mặc định là biểu phí chính thức.
-- Thanh toán qua một mã QR duy nhất và phải chuyển đúng số dư; không trả thiếu/thừa/một phần. Kế toán xác nhận thủ công; không có tự động đối soát ngân hàng trong MVP.
-- Không đặt SLA hiệu năng cho MVP; tạo index cơ bản cho bộ lọc/join thường dùng, không xem đây là kết quả benchmark.
-- Đóng góp tự nguyện; tra cứu đã nộp/còn thiếu, lịch sử thanh toán và thống kê tổng thu.
-
-**Còn mở:** ngày bắt đầu/kết thúc năm tính phí; QR đích/tài khoản và cách ghi tham chiếu; một lần chuyển QR thanh toán một hay nhiều khoản; quy trình/quyền đảo giao dịch; đồng sở hữu và giới hạn hộ active/căn hộ; ID cư dân/biển số duy nhất; biểu giá/đơn vị điện nước; stack/công nghệ. Không tuyên bố tự động đối soát.
+Lấy slide làm yêu cầu nền; MVP quản lý căn hộ/chủ sở hữu/hộ cư trú/cư dân/xe, chỉ số tiện ích, khoản thu, thanh toán và báo cáo. Một người có thể sở hữu nhiều căn hộ; quan hệ sở hữu độc lập với cư trú. Quy tắc tính phí, QR và hiệu năng theo [SRS §7](T03-SRS-Blue-Moon.md#7-quy-tắc-nghiệp-vụ). Cấu hình vận hành chưa có giá trị cụ thể được ghi tại [SRS §2.2](T03-SRS-Blue-Moon.md#22-ngoài-phạm-vi-mvp).
 
 ## 2. Bảng đăng ký người nhận việc
 
@@ -41,32 +31,12 @@ Mỗi người nhận **một module code + một phần báo cáo/kiểm thử 
 
 **Nguyên tắc:** Mỗi module có một owner, tuy nhiên mọi người review chéo, M1 điều phối và tích hợp.
 
-### Cập nhật báo cáo cá nhân
-
-Mỗi thành viên mở và chỉ chỉnh sửa file báo cáo mang mã thành viên của mình trong thư mục `reports/`. Giữ tên thành viên trống cho đến khi nhóm phân công; cập nhật tiến độ theo ngày, chỉ ghi kết quả đã làm và bằng chứng thực tế. Với nội dung chưa thực hiện, để trạng thái chưa làm/chưa xác nhận; không điền kết quả, ảnh, đơn giá hay quyết định công nghệ giả định. Dùng liên kết dưới đây để mở đúng file:
-
-- [Báo cáo M1 – Khung ứng dụng, xác thực và tích hợp](../reports/M1-khung-ung-dung-tich-hop.md)
-- [Báo cáo M2 – Cơ sở dữ liệu và API quản lý dữ liệu](../reports/M2-du-lieu-va-api.md)
-- [Báo cáo M3 – Tính phí, công nợ và thanh toán](../reports/M3-tinh-phi-cong-no-thanh-toan.md)
-- [Báo cáo M4 – Giao diện quản lý căn hộ, cư dân, xe và chỉ số](../reports/M4-giao-dien-quan-ly.md)
-- [Báo cáo M5 – Giao diện khoản thu, thanh toán và thống kê](../reports/M5-giao-dien-thu-phi-thong-ke.md)
-
 ## 3. Taskboard
-
-Scrum không quy định tên cột taskboard. Nhóm thống nhất dùng một bộ trạng thái xuyên suốt:
-- **To Do:** chưa bắt đầu và không bị chặn; có thể làm ngay. Ví dụ: T02.
-- **In Progress:** đã bắt đầu, đang được thực hiện. Ví dụ: T01.
-- **Blocked:** chưa thể tiếp tục; phải ghi mã việc/quyết định đang chờ và người giúp gỡ vướng. Ví dụ: T04 chờ T03 chốt schema/API.
-- **Done:** đạt Definition of Done, đã tích hợp, kiểm thử và review. Ví dụ: T02.
-
-`Ready` tương đương `To Do` trong bảng này. Không dùng `Doing` song song với `In Progress`. `Review` không phải trạng thái bắt buộc của Scrum; nhóm có thể dùng thêm cột đó nếu muốn, nhưng bản này coi review là bước trước khi chuyển sang `Done`. **Sprint Review** là sự kiện Scrum, khác với cột `Review`.
-
-
 | ID  | Task                                                                                  | Owner                    | Trạng thái | Chờ task nào     | Hạn  |
 | --- | ------------------------------------------------------------------------------------- | ------------------------ | ------------ | ------------------ | ----- |
-| T01 | Chốt loại khoản thu, công thức và đơn giá demo | M1 + cả nhóm | In Progress — giá demo và rule chính đã chốt; còn năm tính phí, QR/multi-charge, biểu giá tiện ích và cardinality dữ liệu | — | 01/12 |
+| T01 | Chốt loại khoản thu, công thức và đơn giá demo | M1 + cả nhóm | In Progress — quy tắc tại SRS §7; cấu hình tại §2.2 | — | 01/12 |
 | T02 | Khởi tạo app, auth/role và API contract ban đầu                                  | M1                       | Done         | —                 | 02/12 |
-| T03 | Chốt SRS, schema/ERD và wireframe                                                   | M1–M5                   | In Progress — đã có bản nháp; chờ review/quyết định | — | 02/12 |
+| T03 | Chốt SRS, schema/ERD và wireframe                                                   | M1–M5                   | In Progress — bản nháp hoàn tất, chờ review nhóm | — | 02/12 |
 | T04 | Database + API căn hộ/cư dân/xe/chỉ số điện nước                            | M2                       | Blocked      | T03                | 05/12 |
 | T05 | Engine tính khoản thu, tạo công nợ và API ghi nhận thanh toán                 | M3                       | Blocked      | T03                | 05/12 |
 | T06 | UI quản lý căn hộ/cư dân/xe và nhập chỉ số (ban đầu dùng dữ liệu mẫu) | M4                       | Blocked      | T03                | 06/12 |
@@ -76,58 +46,7 @@ Scrum không quy định tên cột taskboard. Nhóm thống nhất dùng một 
 | T10 | Hoàn thiện báo cáo bằng sơ đồ, ảnh và kết quả test                        | Cả nhóm; M1 biên tập | Blocked      | T03, T08, T09      | 09/12 |
 | T11 | Demo, đóng gói source và nộp                                                     | M1 + cả nhóm           | Blocked      | T09, T10           | 10/12 |
 
-```mermaid
-flowchart LR
-  T01["T01 Chốt rule"] --> T03["T03 SRS + schema + wireframe"]
-  T02["T02 Khung app/auth"] --> T06["T06 UI quản lý"]
-  T02 --> T07["T07 UI khoản thu"]
-  T03 --> T04["T04 API cư dân/xe/điện nước"]
-  T03 --> T05["T05 Engine tính phí"]
-  T04 --> T08["T08 Tích hợp demo"]
-  T05 --> T08
-  T06 --> T08
-  T07 --> T08
-  T08 --> T09["T09 Kiểm thử"]
-  T03 --> T10["T10 Hoàn thiện báo cáo"]
-  T08 --> T10
-  T09 --> T10
-  T09 --> T11["T11 Nộp"]
-  T10 --> T11
-```
-
-**Quy tắc chuyển trạng thái:** `Blocked` → `To Do` khi tất cả việc đang chờ đã `Done`; `To Do` → `In Progress` khi nhóm bắt đầu; chỉ chuyển sang `Done` khi thỏa Definition of Done.
-
-### Nhật ký T03 — 03/12/2026
-
-- Đã tạo [SRS](T03-SRS-Blue-Moon.md), [ERD khái niệm](ERD-Blue-Moon.md) và [wireframe low-fidelity](Wireframe-MVP-Blue-Moon.md); liên kết được thêm vào README.
-- Đối chiếu được slide môn học: PDF p.6–7 nêu nghiệp vụ hộ/người, phí vệ sinh và đóng góp; PDF p.15–18 nêu cấu trúc SRS; slide Phần 2 PDF p.8–10, 15–18, 20 trình bày tác nhân/use case/luồng. Bốn báo cáo Blue Moon mẫu được xem đúng các trang trích dẫn tại SRS §9; chỉ dùng để rút kinh nghiệm, không lấy giá hoặc test của nhóm khác.
-- PO xác nhận: phí vệ sinh 6.000đ/người/tháng thu gộp 72.000đ/năm, đủ năm khi chuyển đến/chuyển đi, không prorata; người mới đến tính ở đợt ngày 28, chuyển đi tính ngay, tối đa một lần/người/năm tính phí. Đơn giá demo diện tích/xe được chấp thuận; điện/nước tính theo lượng tiêu thụ × đơn giá cấu hình; chỉ một QR và chuyển chính xác số dư, kế toán xác nhận thủ công; một người có thể sở hữu nhiều căn; chỉ cần index cơ bản, không đặt SLA.
-- Các điểm còn mở gồm ranh giới năm tính phí, đích/tài khoản QR và xử lý một QR cho nhiều khoản, quy trình đảo/điều chỉnh và quyền, đồng sở hữu/cardinality hộ, định danh/biển số duy nhất, biểu giá điện/nước cụ thể và xác nhận stack. SRS/ERD/wireframe là bản thiết kế; module nghiệp vụ và các kiểm thử chưa triển khai/chạy.
-
-## 4. Cách nhóm áp dụng Agile/Scrum
-### Vai trò
-- **Product Owner (PO):** sắp xếp Product Backlog theo giá trị và làm rõ tiêu chí.
-- **Scrum Master (SM):** một thành viên giúp nhóm hiểu và thực hành Scrum, hỗ trợ gỡ blocker.
-- **Developers:** thành viên tạo ra sản phẩm code, thiết kế, kiểm thử và tài liệu cần để có một Increment dùng được. Nhóm tự thống nhất ai nhận module nào; người làm PO/SM vẫn có thể đóng góp code phù hợp năng lực.
-
-### Sản phẩm và mục tiêu
-- **Product Goal:** hoàn thành web app Blue Moon có thể demo các luồng quản lý cư dân và thu phí.
-- **Product Backlog:** danh sách yêu cầu/user story được sắp thứ tự ưu tiên; đây là danh sách sống, có thể được làm rõ và sắp lại trong quá trình làm.
-- **Sprint Goal:** trong 10 ngày tạo được bản web app chạy được, minh họa quản lý căn hộ/cư dân, tính các khoản thu trong phạm vi, ghi nhận thanh toán và xem công nợ/thống kê.
-- **Sprint Backlog:** các hạng mục được nhóm chọn cho Sprint Goal cùng kế hoạch và task thực hiện. Developers tự lập, cập nhật kế hoạch; không cần khóa mọi chi tiết task từ đầu.
-- **Definition of Done:** code tích hợp chạy được; tiêu chí nghiệm thu chính đạt; có kiểm thử; được review; báo cáo/sơ đồ khớp với sản phẩm demo.
-
-“Khóa phạm vi” ở đây nghĩa là thống nhất **mục tiêu và MVP của Sprint**, không phải đóng băng toàn bộ Product Backlog. Trong Sprint, Sprint Goal giữ ổn định; nếu phát hiện thêm việc, nhóm trao đổi với PO để điều chỉnh phạm vi mà không làm hỏng Sprint Goal.
-
-### Sự kiện trong Sprint
-1. **Sprint Planning – 01/12:** xác định vì sao Sprint có giá trị, chọn Sprint Goal, chọn user story ưu tiên và lập kế hoạch đủ để bắt đầu.
-2. **Daily Scrum – mỗi ngày làm việc, tối đa 15 phút:** Developers xem tiến độ hướng tới Sprint Goal và điều chỉnh kế hoạch trong Sprint Backlog.
-3. **Sprint Review – 10/12:** demo Increment cho nhóm/bên liên quan, xem kết quả so với mục tiêu và quyết định backlog cần điều chỉnh gì.
-4. **Sprint Retrospective – sau Sprint Review:** nhìn lại cách phối hợp/chất lượng và chọn một hoặc hai cải tiến cụ thể.
-
-Backlog refinement diễn ra liên tục khi nhóm làm rõ yêu cầu; Scrum Guide không quy định đây là sự kiện bắt buộc riêng. Tham khảo: [The Scrum Guide 2020](https://scrumguides.org/scrum-guide.html).
-
-## 5. Mốc 10 ngày
+## 4. Mốc 10 ngày
 
 | Ngày | Mốc cần đạt | Bằng chứng/đầu ra |
 |---|---|---|
@@ -141,22 +60,3 @@ Backlog refinement diễn ra liên tục khi nhóm làm rõ yêu cầu; Scrum Gu
 | 08/12 | Kiểm thử hồi quy, chụp ảnh, hoàn thành bản nháp báo cáo | Báo cáo có sơ đồ, ảnh và kết quả test |
 | 09/12 | Đóng băng tính năng; review chéo code và báo cáo | Bản gần cuối, chỉ còn lỗi nghiêm trọng |
 | 10/12 | Sprint Review demo Increment; Retrospective; kiểm tra README, đóng gói và nộp | Source, báo cáo, dữ liệu demo và ghi nhận cải tiến |
-
-## 6. Khung báo cáo chung
-
-1. **Giới thiệu đề tài:** vấn đề, mục tiêu, phạm vi, bên liên quan.
-2. **Quy trình phát triển:** các bước phân tích → thiết kế → xây dựng → kiểm thử → bảo trì; cách nhóm theo dõi công việc trong 10 ngày.
-3. **Đặc tả yêu cầu (SRS):** tác nhân, chức năng, yêu cầu phi chức năng, quy tắc nghiệp vụ và tiêu chí chấp nhận.
-4. **Phân tích/thiết kế:** Use Case tổng quan, đặc tả use case chính, Activity Diagram, ERD, kiến trúc và giao diện.
-5. **Hiện thực:** công nghệ, cấu trúc source, các màn hình và luồng chạy được.
-6. **Kiểm thử:** test case, kết quả, lỗi đã sửa và giới hạn còn lại.
-7. **Kết luận:** kết quả, phần chưa làm, hướng phát triển; tài liệu tham khảo/phụ lục.
-
-Nếu đề chính thức yêu cầu phần **AI trong vòng đời phần mềm/Scrum**, giữ phần đó trong báo cáo hiện có nhưng cập nhật số liệu và roadmap cho khớp tiến độ 10 ngày.
-
-## 7. Quy ước làm việc
-
-- Dùng một taskboard thống nhất: **To Do / In Progress / Blocked / Done**; task bị chặn luôn ghi rõ đang chờ ID nào và ai gỡ vướng.
-- Daily Scrum tối đa 15 phút mỗi ngày làm việc để Developers kiểm tra Sprint Goal và điều chỉnh kế hoạch.
-- Thống nhất schema/API trước khi làm sâu; Developers tự phối hợp, review chéo và tích hợp liên tục.
-- Một task chỉ chuyển sang Done khi đáp ứng Definition of Done; một story chưa đạt DoD không được tính là Increment hoàn thành.

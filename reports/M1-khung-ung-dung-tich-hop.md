@@ -1,7 +1,7 @@
 # Báo cáo cá nhân M1 – Khung ứng dụng, xác thực và tích hợp
 
-> **Người thực hiện:** Trương Đỗ Quốc Anh  |  **Vai trò nhóm:** Nhóm trưởng; đang kiêm Product Owner (PO) và Scrum Master (SM) theo quyết định của nhóm
-> **Cập nhật:** 03/12/2026  |  **Trạng thái:** Nền M1 và sửa lỗi xử lý xung đột username đã được kiểm thử và push trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration); 14 kiểm thử backend đạt trên H2. T02 hoàn tất trên branch; tích hợp end-to-end M2–M5 và kiểm thử MySQL thật còn để ở các task tích hợp/triển khai.
+> **Người thực hiện:** Trương Đỗ Quốc Anh
+> **Cập nhật:** 03/12/2026  |  **Trạng thái:** Nền M1 và sửa lỗi xử lý xung đột username đã được kiểm thử và push trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration); 14 kiểm thử backend đạt trên H2. Tích hợp end-to-end M2–M5 và kiểm thử MySQL thật chưa xác minh.
 
 ## 1. Mục tiêu, phân công và phạm vi
 
@@ -12,10 +12,9 @@
 - Khởi tạo và ghi lại cách chạy ứng dụng; thống nhất cấu hình môi trường và nền tảng backend/frontend.
 - Thiết lập đăng nhập, phiên làm việc và vai trò `ADMIN`/`ACCOUNTANT`; bảo vệ API từ phía server.
 - Định nghĩa API contract chung, xác thực đầu vào và định dạng lỗi dùng thống nhất.
-- Chốt tiêu chí nghiệm thu với nhóm; giữ taskboard, hỗ trợ tháo gỡ phụ thuộc và tích hợp module.
-- Thiết lập kiểm thử API/tích hợp; chỉ báo module đã tích hợp khi có bằng chứng chạy thật.
+- Thiết lập kiểm thử API/tích hợp; xác minh contract khi các module bàn giao.
 
-**Không thuộc phần M1:** CRUD căn hộ/cư dân/xe/chỉ số (M2), nghiệp vụ tính phí/công nợ/thanh toán (M3), màn hình quản lý (M4), màn hình khoản thu/thống kê (M5). Trong trạng thái repo được khảo sát ngày 01/12/2026, các module này **chưa có trong source**, vì vậy không được tính là đã tích hợp.
+**Không thuộc phần M1:** CRUD căn hộ/cư dân/xe/chỉ số (M2), nghiệp vụ tính phí/công nợ/thanh toán (M3), giao diện quản lý (M4) và khoản thu/thống kê (M5). Các module này chưa tích hợp vào nền M1.
 
 ## 2. Bối cảnh, người dùng và quy tắc phạm vi
 
@@ -35,50 +34,14 @@ MVP theo kế hoạch nhóm có quản lý căn hộ/cư dân, xe và chỉ số
 
 Mọi API `/api/v1/**` yêu cầu xác thực, trừ endpoint đăng nhập và lấy CSRF token. `ADMIN` có quyền rộng hơn nhưng không thay thế kiểm tra quyền theo từng endpoint; M2–M5 phải khai báo quyền nghiệp vụ của từng API trước khi tích hợp. M1 không coi việc ẩn nút trên giao diện là kiểm soát truy cập.
 
-### 2.3 Giả định, quyết định và nội dung chờ xác nhận
+### 2.3 Cấu hình kỹ thuật
 
-| Hạng mục | Quyết định/giả định cho lần hiện thực M1 | Trạng thái |
+| Hạng mục | Quyết định M1 | Ghi chú |
 |---|---|---|
-| Stack | Spring Boot backend, React + TypeScript frontend, MySQL cho môi trường triển khai; Java 17 có sẵn tại workspace. Dùng H2 riêng cho phát triển/kiểm thử cục bộ nếu MySQL chưa chạy. | Chọn để dựng nền dựa trên bản nháp trước đây; nhóm cần xác nhận người phụ trách có thể chạy stack |
+| Stack | Spring Boot backend, React + TypeScript frontend, MySQL cho môi trường triển khai; Java 17 có sẵn tại workspace. Dùng H2 riêng cho phát triển/kiểm thử cục bộ nếu MySQL chưa chạy. | MySQL deployment profile chưa xác minh |
 | Xác thực | Phiên server-side qua cookie và CSRF cho SPA cùng origin; không lưu mật khẩu/token trong `localStorage`. | Quyết định kỹ thuật M1; kiểm thử trong ứng dụng |
 | Cấp tài khoản đầu tiên | Không có tài khoản/mật khẩu mặc định trong source. Tài khoản quản trị ban đầu chỉ tạo khi biến môi trường bootstrap được cấu hình; quản trị viên tạo tài khoản kế toán sau khi đăng nhập. | Cần nhóm cấu hình secret ngoài Git |
-| Đơn giá demo PO xác nhận ngày 03/12/2026 | Vệ sinh 6.000đ/người/tháng, thu gộp năm (72.000đ/người/năm); dịch vụ 10.000đ/m²/tháng; quản lý 7.000đ/m²/tháng; xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/xe/tháng. Mức diện tích/xe là giá demo, không phải biểu phí chính thức. | Dùng cho MVP/demo; M3 cần cấu hình, không hard-code |
-| Phí vệ sinh khi chuyển hộ/căn | Thu đủ 72.000đ/người/năm, không prorata; người mới đến đưa vào đợt ngày 28, người chuyển đi tính ngay; tối đa một lần/người/năm tính phí. | Đã xác nhận PO T03 ngày 03/12; ranh giới năm tính phí cần chốt |
-| Điện/nước | (Chỉ số mới − chỉ số trước) × đơn giá cấu hình cùng đơn vị; không coi giá là biểu phí chính thức. | Công thức đã xác nhận; đơn giá/đơn vị cụ thể cấu hình theo kỳ |
-| Thanh toán T03 | Một mã QR duy nhất; phải chuyển đúng số dư, không thiếu/thừa/một phần; kế toán xác nhận thủ công, không có tự động đối soát. | Đã xác nhận PO T03 ngày 03/12; đích QR, reference, chuyển sai số tiền và thanh toán nhiều khoản/QR còn mở; không thuộc nền auth M1 |
-| Quyền sở hữu căn hộ | Một người có thể sở hữu nhiều căn hộ; chủ sở hữu tách biệt với cư dân/hộ đang ở. | Đã xác nhận PO T03 ngày 03/12; đồng sở hữu/cardinality hộ còn mở |
-| Hiệu năng MVP | Không cần SLA định lượng; dùng index cơ bản cho bộ lọc/join thường gặp. Không xem index là bằng chứng benchmark. | Đã xác nhận PO T03 ngày 03/12 |
-
-### 2.4 Phân tích kinh nghiệm từ tài liệu trước
-
-Trao đổi lập kế hoạch ngày 30/11/2026 ghi nhận báo cáo khóa trước (được nhắc là “nhóm 9”) có bố cục SRS/use case/ERD/giao diện/kiểm thử, nhưng lộ trình 10 tuần và một số khoản phí theo diện tích không khớp ngay với mục tiêu MVP 10 ngày. Tài liệu mẫu thực tế không có trong repo hay Library của session; do đó nhận xét này là **ghi chú thứ cấp từ lịch sử trao đổi**, không phải kết quả đã đọc/đối chiếu báo cáo gốc. Không trích hoặc sao chép câu chữ/mức phí từ mẫu.
-
-**Cách tận dụng có kiểm soát:** giữ cấu trúc bằng chứng rõ (yêu cầu → thiết kế → code → test), mỗi thành viên sở hữu module và phần báo cáo/test liên quan, review chéo, công việc bị chặn nêu rõ phụ thuộc; cho UI dùng mock có nhãn trong lúc API chưa sẵn sàng.
-
-**Điểm cần tránh:** bê nguyên roadmap 10 tuần sang sprint 10 ngày; để phạm vi/đơn giá/stack còn giả định nhưng viết như đã chốt; để taskboard lẫn lộn `Ready/To Do`, `Doing/In Progress`, hoặc dùng `Review` vừa làm trạng thái vừa làm sự kiện Scrum; biến vai SM thành quản lý giao việc/buổi báo cáo; tuyên bố tích hợp khi module/API chưa tồn tại. Đây là bài học từ lịch sử lập kế hoạch và giới hạn quan sát được, không phải đánh giá trực tiếp tài liệu mẫu.
-Các trang slide được trích dưới đây đã được đối chiếu trực tiếp ngày 03/12/2026 từ file nguồn trên máy; file gốc vẫn không nằm trong repo/Library. Slide không mặc nhiên quyết định mọi chi tiết mở rộng trong kế hoạch hiện tại. M1 chịu trách nhiệm nền ứng dụng, xác thực, hợp đồng lỗi và kiểm thử tích hợp, không thay thế SRS đầy đủ hay deliverable nghiệp vụ của M2–M5.
-
-
-| Nguồn / vị trí                                           | Yêu cầu hoặc phương pháp được nêu                                                                                                                 | Đối chiếu với M1 và phần còn lại                                                                                                                                                                                                                              |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `IT3180_Pr05_Prj-C6-P1_final.pdf`, PDF p.6–7 | Phần 6 nêu 6.000đ/nhân khẩu/tháng, thu phí vệ sinh mỗi năm một lần; đóng góp không có định mức; thống kê tổng tiền, số hộ nộp và chi tiết. Phần 7 nêu hai luồng quản lý hộ/người và thu phí/đóng góp. | Đây là quy trình/định mức nền của bài tập. Mức diện tích/xe trong kế hoạch là mở rộng riêng, cần PO/nhóm xác nhận. |
-| Cùng tài liệu, PDF p.15–18 | SRS có mục đích/phạm vi/thuật ngữ/tài liệu tham khảo, tổng quan/quy trình, chức năng, phi chức năng/ràng buộc; cần xác định tác nhân/use case/luồng. | Đã dùng làm cấu trúc cho [SRS T03](../docs/T03-SRS-Blue-Moon.md); tài liệu M1 không thay thế SRS toàn sản phẩm. |
-| `IT3180_Pr06_Prj-C6-P2_final.pdf`, PDF p.8–10, 15–18, 20 | Kế toán là tác nhân thu phí; use case gồm đăng nhập, quản lý khoản thu/đợt thu, thống kê/tra cứu; đặc tả minh họa luồng chính/thay thế/hậu điều kiện và swimlane kế toán/hệ thống. | Đã dùng làm tham chiếu cho use case/luồng; không coi sơ đồ ví dụ là quy định công nghệ hoặc chính sách thanh toán Blue Moon. |
-
-### 2.5 Báo cáo nhóm và sản phẩm mẫu được nhắc trong ghi chú
-
-Các trang/đoạn được trích dưới đây đã được đọc trực tiếp ngày 03/12/2026 từ file ngoài repo. Đây là ví dụ tham khảo, không phải nguồn yêu cầu hoặc bằng chứng đã đọc toàn bộ tài liệu; không dùng nội dung/đơn giá/kết quả của nhóm khác làm đặc tả Blue Moon.
-
-
-| Tài liệu / vị trí cụ thể                                                                                                             | Điểm hữu ích và giới hạn áp dụng                                                                                                                                                                                                                                                                                                                                                                                               |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BaoCaoAssignmentNhom9.docx`, §3.1.5; §3.3.1–3.3.4; §3.5.1–3.5.5 | Có phân công, DoD, roadmap, mục tiêu Sprint và backlog/board, hữu ích để buộc mỗi đầu việc có owner và bằng chứng nghiệm thu. Đây là báo cáo bài tập về quy trình của nhóm 9, không phải đề bài sản phẩm; các mức 10.000đ/m² và 7.000đ/m² ở §3.1.5 là giả định của họ, không phải yêu cầu slide. Mô hình 10 tuần/5 Sprint không thể bê nguyên vào kế hoạch 10 ngày. |
-| `[studocu.com] - BÁO CÁO BÀI TẬP LỚN MÔN NHẬP MÔN CÔNG NGHỆ PHẦN MỀM - BLUEMOON.pdf`, tr.7, 13, 59, 62 | Phân công vai trò và risk plan giúp làm rõ ownership/rủi ro; phần test nêu các loại kiểm thử và ví dụ nhánh tính phí. Tận dụng cách tách test theo mục tiêu, nhưng không nhập đơn giá, phạm vi hay kết quả test của báo cáo đó vào M1.                                                                                                                                                         |
-| `[studocu.com] - Báo cáo BTL KTPM - Hệ thống Quản lý và Thu phí Chung cư Blue Moon.pdf`, tr.3–4, 56–63             | Mục lục có liên kết lỗi “Error! Bookmark not defined”, trong khi các bảng test nằm ở phần sau. Bài học là kiểm tra mục lục/link sau khi biên tập và kiểm tra tài liệu cuối; bảng test được báo cáo không tự chứng minh có thể tái chạy trong repo này.                                                                                                                                          |
-| `[studocu.com] - Báo cáo Bài Tập Lớn IT3180 - Phần Mềm Quản Lý Chung Cư BlueMoon.pdf`, tr.46, 83–84, 97–98   | Có mô tả kiến trúc 3 tầng, ca kiểm thử đăng nhập và tổng kết 22 kịch bản E2E; đây là gợi ý tốt để nối kiến trúc với test case. Phạm vi cổng cư dân/thanh toán trực tuyến rộng hơn M1; số liệu/kết quả trong mẫu không phải kết quả đã chạy của repo hiện tại.                                                                                                                       |
-| `[studocu.com] - Quản Lý Thu Phí Chung Cư BlueMoon - Nhóm 4 - Môn BTL 149468.pdf`, tr.118–125                                 | Bảng test có cả trạng thái`FAIL`. Ghi nhận lỗi/thất bại rõ ràng hữu ích hơn báo cáo chỉ có kết quả xanh; tuy nhiên mọi lỗi còn mở phải có owner và không được đánh dấu nghiệm thu xong. Không sao chép kết quả/đơn giá của nhóm khác.                                                                                                                                                     |
-
-**Áp dụng vào M1:** duy trì chuỗi yêu cầu → tiêu chí nghiệm thu → endpoint/implementation → test; ghi rõ môi trường và lệnh chạy; giữ thất bại/blocker trong log cho tới khi giải quyết; kiểm tra liên kết/tài liệu trước khi publish. Báo cáo nhóm 9 mô tả Daily Scrum theo ba câu hỏi và phân vai PO/SM riêng (§3.3); đó là cách làm của nhóm ấy, không phải bắt buộc theo Scrum Guide. Nhóm hiện tại đang để một người kiêm PO+SM; đây là quyết định tổ chức nội bộ, không biến Daily Scrum thành buổi báo cáo cho người này. Theo Scrum Guide, Developers dùng Daily Scrum để kiểm tra tiến độ hướng tới Sprint Goal và điều chỉnh kế hoạch; format thuộc quyền Developers.
+| Quy tắc T03 | Xem [SRS §§2.2 và 7](../docs/T03-SRS-Blue-Moon.md); module nghiệp vụ T03 không thuộc phạm vi triển khai M1. | SRS là nguồn chuẩn của các quy tắc. |
 
 ## 3. Kiến trúc và hợp đồng API M1
 
@@ -177,41 +140,10 @@ Các tiêu chí dưới đây nối nhu cầu → yêu cầu → kiểm chứng.
 | AC-04 | Với vai trò kế toán, tôi chỉ muốn dùng API nghiệp vụ chứ không quản trị tài khoản. | `/admin/**` trả `403` cho `ACCOUNTANT`; ADMIN được phép qua security filter; API nghiệp vụ vẫn bắt buộc login. | Đạt cho quyền `/admin/users`; API nghiệp vụ M2–M5 chưa có |
 | AC-05 | Với vai trò API client, tôi muốn lỗi cùng format để giao diện hiển thị nhất quán. | Auth/validation/not-found/conflict có status và Problem Detail/code đúng; không lộ stack trace/secret. | Đạt cho lỗi auth, validation và conflict đã kiểm thử; not-found chưa có test chuyên biệt |
 | AC-06 | Với vai trò ứng dụng SPA, tôi muốn request thay đổi dữ liệu chống CSRF. | Endpoint CSRF cấp token; request ghi thiếu/sai token bị từ chối; request đúng token qua security filter. | Đạt trong MockMvc cho POST quản trị và logout |
-| AC-07 | Với vai trò M2–M5, tôi muốn hợp đồng ổn định để phát triển song song. | Endpoint/role/request/response/error được review trước nối UI; mock ghi rõ là mock; không đánh dấu module chưa có là tích hợp. | Contract M1 được ghi lại; review với owners M2–M5 còn chờ |
-| AC-08 | Với vai trò nhóm Scrum, tôi muốn biết hoàn thành dựa trên DoD chứ không theo cảm giác. | Task chỉ `Done` khi tích hợp, tiêu chí đạt, test chạy, review xong, tài liệu khớp. | Chưa xác nhận review nhóm/DoD liên module |
+| AC-07 | Với vai trò M2–M5, tôi muốn hợp đồng ổn định để phát triển song song. | Endpoint/role/request/response/error được ghi rõ; mock được phân biệt với API thật. | Contract M1 được ghi lại; module nghiệp vụ chưa tích hợp |
+## 5. Kiểm thử và trạng thái tích hợp
 
-## 5. Quy trình Agile/Scrum áp dụng trong 10 ngày
-
-### 5.1 Mục tiêu và trách nhiệm
-
-- **Sprint Goal:** tạo web app Blue Moon có thể minh họa luồng quản lý dữ liệu và thu phí trong phạm vi đã chốt, có xác thực/phân quyền, tính/ghi nhận khoản thu và xem công nợ/thống kê.
-- **PO:** người dùng đang kiêm PO; tiếp tục làm rõ yêu cầu và thứ tự Product Backlog, không xem việc sắp xếp backlog ban đầu là “xong PO”.
-- **SM:** người dùng đồng thời kiêm SM; hỗ trợ nhóm hiểu Scrum, giữ sự kiện/timebox, khơi thông trở ngại và giúp nhóm tự quản lý. SM không phải quản lý giao việc hoặc người nhận báo cáo cá nhân.
-- **Developers:** cả 5 thành viên cùng chịu trách nhiệm tạo Increment; tự lập/cập nhật Sprint Backlog, nhận/review việc và bảo đảm DoD. M1 là owner nền/tích hợp nhưng không làm thay các owner M2–M5.
-
-PO và SM là hai accountabilities riêng trong Scrum; nhóm nhỏ này giao cả hai cho cùng một người theo quyết định hiện tại. Để giảm xung đột vai trò, thành viên khác có thể luân phiên hỗ trợ điều phối Daily Scrum/Retrospective; quyền quyết định ưu tiên vẫn thuộc PO và Developers tự quản lý cách làm.
-
-### 5.2 Sự kiện và taskboard
-
-| Sự kiện | Cách áp dụng | Phân biệt với quy ước nhóm |
-|---|---|---|
-| Sprint Planning – 01/12 | Thống nhất giá trị, Sprint Goal, backlog ưu tiên và kế hoạch đủ để bắt đầu | Developers lập Sprint Backlog; PO làm rõ/ordering |
-| Daily Scrum – mỗi ngày làm việc nhóm | Tối đa 15 phút; Developers kiểm tra tiến độ tới Sprint Goal và điều chỉnh kế hoạch | **Không** phải buổi báo cáo cho M1. PO/SM tham gia với tư cách Developer nếu trực tiếp làm Sprint Backlog |
-| Sprint Review – 10/12 | Demo Increment, trao đổi với stakeholder và điều chỉnh hướng Product Backlog | Là sự kiện inspect/adapt sản phẩm, không phải chỉ đọc báo cáo |
-| Sprint Retrospective – sau Review | Nhìn lại chất lượng/cách phối hợp, chọn cải tiến cụ thể có người theo dõi | Không gộp thành đánh giá cá nhân |
-| Refinement | Làm rõ, chia nhỏ, ước lượng/sắp lại backlog khi cần | Scrum Guide không quy định đây là event bắt buộc riêng |
-
-Taskboard nhóm chọn `To Do` / `In Progress` / `Blocked` / `Done`. Đây là quy ước hiển thị công việc, **không** phải các cột Scrum bắt buộc; tránh dùng đồng thời `Ready`, `Doing`, `Review` làm status tương đương. Task `Blocked` phải nêu dependency, người hỗ trợ và bước gỡ tiếp theo. Sprint Goal ổn định; phạm vi task có thể thương lượng lại với PO mà không gây nguy hiểm cho Sprint Goal.
-
-**Nhịp cập nhật nhóm:** mỗi owner cập nhật taskboard/log khi có thay đổi đáng kể hoặc blocker; Daily Scrum dùng board làm căn cứ để Developers tự điều chỉnh. Nhật ký 01–10/12 trong báo cáo là bằng chứng quá trình của nhóm, không phải một quy định bắt buộc thêm của Scrum.
-
-### 5.3 Definition of Done
-
-Một task/story chỉ `Done` khi: code đã review và tích hợp; tiêu chí nghiệm thu đạt; kiểm thử liên quan chạy và có kết quả; lỗi ưu tiên cao được xử lý/ghi nhận; docs/API contract khớp implementation; không còn secret/dữ liệu thật trong source. Task chỉ chạy với mock phải ghi rõ mock và không tính là luồng demo end-to-end.
-
-## 6. Thiết kế kiểm thử và trạng thái tích hợp
-
-### 6.1 Chiến lược
+### 5.1 Chiến lược
 
 1. **Unit:** service validation, bootstrap account, mapping authority, formatter/error mapping.
 2. **Web/security integration:** MockMvc qua Spring Security filter với H2; login/session, CSRF, 401/403, role và Problem Detail.
@@ -219,7 +151,7 @@ Một task/story chỉ `Done` khi: code đã review và tích hợp; tiêu chí 
 4. **Build smoke:** backend Maven wrapper test/package và frontend install/build/test.
 5. **Sau khi M2–M5 sẵn sàng:** test API-to-UI từng luồng trước, sau đó luồng end-to-end và regression; ghi version/commit của module liên quan.
 
-### 6.2 Kịch bản tích hợp M1
+### 5.2 Kịch bản tích hợp M1
 
 | ID | Kịch bản | Kỳ vọng | Trạng thái hiện tại |
 |---|---|---|---|
@@ -232,75 +164,43 @@ Một task/story chỉ `Done` khi: code đã review và tích hợp; tiêu chí 
 | INT-07 | Request field sai | `400 application/problem+json`, `code` và field error ổn định | Đạt; malformed JSON chưa có test chuyên biệt |
 | INT-08 | Chạy build/test trên repo sạch | Các lệnh trong README chạy được từ clean checkout | Chưa chạy clean checkout; Maven test và frontend lint/build đạt trên workspace |
 
-### 6.3 Phụ thuộc và tích hợp liên module
+### 5.3 Phụ thuộc và tích hợp liên module
 
-| Module | Bàn giao cần chốt với M1 | Trạng thái repo ngày 01/12 |
+| Module | Tích hợp hiện tại |
 |---|---|---|
-| M2 | Schema/API căn hộ, cư dân, xe, chỉ số; status/error/role của endpoint | Chưa có source; chưa tích hợp |
-| M3 | API khoản thu/công nợ/thanh toán; yêu cầu chống tạo trùng và quyền cập nhật | Chưa có source; chưa tích hợp |
-| M4 | Cùng-origin API client, hợp đồng CRUD và xử lý 401/403/Problem Detail | Chưa có source; chưa tích hợp |
-| M5 | API thu tiền/công nợ/thống kê; trạng thái thanh toán và contract lỗi | Chưa có source; chưa tích hợp |
+| M2 | Chưa tích hợp vào nền M1 |
+| M3 | Chưa tích hợp vào nền M1 |
+| M4 | Chưa tích hợp vào nền M1 |
+| M5 | Chưa tích hợp vào nền M1 |
 
 M1 cung cấp DTO/contract và khung kiểm thử; mỗi owner vẫn phải bổ sung test cho module mình. Không tạo success-shaped mock hoặc ghi “đã nối API” khi chưa có endpoint thực. Mock phía UI phải đặt ở adapter rõ ràng để thay bằng API thật, không trộn dữ liệu mẫu vào service production.
 
-## 7. Nhật ký công việc M1
+## 6. Kiểm thử hiện tại
 
-Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngày tương lai để trống. Không ghi kết quả test trước khi chạy.
-
-| Ngày | Công việc và bằng chứng | Trạng thái / việc tiếp theo |
+| Kiểm tra | Lệnh / môi trường | Kết quả |
 |---|---|---|
-| 01/12/2026 | Kiểm tra `origin/main`, README, report M1 và toàn bộ cây source; xác nhận repo ban đầu chỉ có tài liệu. Chọn stack dự thảo Spring Boot + React + MySQL để dựng nền; đối chiếu tài liệu Scrum, Spring/OWASP và RFC 9457. Tạo scaffold, đăng nhập session, role ADMIN/ACCOUNTANT, CSRF, Problem Detail, bootstrap admin qua env, migration người dùng và shell UI đăng nhập; thêm test auth/role/CSRF/validation/password policy. | `cd backend && ./mvnw test -q`: 9 test đạt trên H2; `cd frontend && npm run lint && npm run build`: đạt. MySQL thật, clean checkout và tích hợp M2–M5 chưa xác nhận. |
-| 02/12/2026 | PO chốt các mức phí được ghi ở §2.3 làm đơn giá demo; điện/nước dùng biểu giá cấu hình theo kỳ, chưa hard-code mức cố định. | T01 hoàn tất. Các mức không được mô tả là biểu phí chính thức; điện/nước cần biểu giá cụ thể trước khi tính tiền. |
-| 03/12/2026 | Sửa race condition khi tạo tài khoản: flush để phát hiện unique conflict trong service transaction, chỉ ánh xạ đúng constraint username thành conflict; bootstrap xử lý khi instance khác tạo ADMIN đồng thời và từ chối username đang thuộc ACCOUNTANT. Thêm unit/integration tests cho duplicate, lỗi constraint khác, tên constraint H2 và bootstrap cạnh tranh. Ghi nhận quyết định PO T03 về phí năm khi chuyển hộ, giá demo, tiện ích, một QR exact amount/manual confirmation, sở hữu nhiều căn và index cơ bản. Push branch M1 sau review và kiểm thử. | `./backend/mvnw -f backend/pom.xml test -q`: 14/14 test đạt trên H2. `cd frontend && npm ci && npm run lint && npm run build`: đạt. T02 hoàn tất trên branch; MySQL thật và tích hợp end-to-end M2–M5 chưa xác nhận. |
-| 04/12/2026 |  |  |
-| 05/12/2026 |  |  |
-| 06/12/2026 |  |  |
-| 07/12/2026 |  |  |
-| 08/12/2026 |  |  |
-| 09/12/2026 |  |  |
-| 10/12/2026 |  |  |
+| Backend | `./backend/mvnw -f backend/pom.xml test -q` · Java 17 · H2 + Flyway | Đạt: 14/14 test. |
+| Frontend | `cd frontend && npm run lint && npm run build` · Node/npm | Đạt: oxlint, TypeScript check và Vite production build. |
+| Chưa xác minh | MySQL thật và tích hợp end-to-end M2–M5 | Phụ thuộc môi trường/module tương ứng. |
 
-### Test run log
+### Hạn chế tích hợp
 
-| Thời điểm | Lệnh / môi trường | Kết quả thật | Commit / evidence |
-|---|---|---|---|
-| 01/12/2026 | `cd backend && ./mvnw test -q` · Java 17 · H2 + Flyway | Đạt: 9/9 test; auth/session, role, CSRF, Problem Detail validation/conflict, tạo/liệt kê tài khoản không lộ password/hash và password policy. MySQL chưa chạy. | `backend/target/surefire-reports/`; commit code [`5f96794`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/5f96794) |
-| 01/12/2026 | `cd frontend && npm run lint && npm run build` · Node/npm tại workspace | Đạt: oxlint và TypeScript/Vite production build. | Build tạo `frontend/dist/` (ignored); commit code [`5f96794`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/5f96794) |
-| 03/12/2026 | `./backend/mvnw -f backend/pom.xml test -q` · Java 17 · H2 + Flyway | Đạt: 14/14 test. Thêm kiểm tra dịch unique username khi insert cạnh tranh, không đổi constraint khác thành conflict, xác nhận tên constraint thực tế H2 và xử lý bootstrap đồng thời/username sai role. | `backend/target/surefire-reports/`; thay đổi hiện trên working tree của branch M1 |
-| 03/12/2026 | `cd frontend && npm ci && npm run lint && npm run build` · Node/npm | Đạt: oxlint, TypeScript check và Vite production build. | Build tạo `frontend/dist/` (ignored); không thay đổi source frontend |
+| Hạng mục | Trạng thái |
+|---|---|
+| MySQL thật | Chưa chạy migration/driver trên MySQL; H2 test không thay thế xác minh này. |
+| API nghiệp vụ M2–M5 | Chưa có trong source được kiểm tra; end-to-end phụ thuộc module tương ứng. |
+| Quy tắc/config T03 | Xem [SRS §§2.2 và 7](../docs/T03-SRS-Blue-Moon.md); không thuộc phạm vi auth M1. |
+| Giới hạn đăng nhập | Rate limiting/lockout chưa được triển khai. |
 
-### Open risks / blockers
+## 7. Tài liệu tham khảo kỹ thuật
 
-| Rủi ro hoặc quyết định | Tác động | Owner / cách xử lý | Trạng thái |
-|---|---|---|---|
-| Slide nguồn đã được đối chiếu ngày 03/12 nhưng không nằm trong repo/Library | Người khác không thể mở lại nguồn để xác minh toàn bộ quy tắc nghiệp vụ | PO lưu nguồn/chỉ dẫn trang và cập nhật M3 nếu có thay đổi | Open – chờ lưu nguồn |
-| Báo cáo khóa trước chỉ được nhắc trong lịch sử, không có tên file/trang/link để mở | Không thể xác thực nhận xét/đối chiếu mẫu | Nhóm cung cấp file nếu muốn review trực tiếp; không dùng nội dung thứ cấp làm nguồn chính | Blocked – chờ tài liệu |
-| Ngày ranh giới năm tính phí vệ sinh, đích/reference QR và một QR có thể trả nhiều charge hay không còn mở | M3 có thể lập bill hoặc xác nhận giao dịch không nhất quán | PO/M3 chốt cấu hình và kiểm thử trước tích hợp; không tự suy diễn | Open – chờ quyết định |
-| Stack Spring Boot/React/MySQL cần các owner xác nhận có thể chạy trên máy mình | Thành viên có thể bị chặn khi tích hợp | PO/nhóm xác nhận stack; owner thử setup | Open |
-| MySQL chưa có trong môi trường hiện tại | Chưa test driver/migration MySQL thật | Dùng H2 cho test; cần chạy MySQL profile trước demo | Open |
-| Tạo username đồng thời có thể vi phạm unique constraint; bootstrap admin có thể gặp cùng race | API có thể trả 500; một instance có thể fail startup | Flush insert, chỉ ánh xạ constraint username thành conflict; bootstrap đọc lại tài khoản thắng race và kiểm tra role | Đã sửa, 14 test H2 đạt; MySQL cần xác minh |
-| M2–M5 chưa có API/UI để tích hợp | Không thể xác nhận end-to-end | Mỗi owner chốt contract và bàn giao theo taskboard; M1 chạy regression khi đủ module | Blocked – phụ thuộc T04–T07 |
-| Chưa có rate limit/lockout cho đăng nhập | Không có biện pháp giảm tốc độ thử mật khẩu trong phạm vi M1 hiện tại | M1/nhóm đánh giá yêu cầu triển khai phù hợp trước khi đưa môi trường thật ra Internet; giữ thông báo đăng nhập chung để không lộ tài khoản | Open – cần quyết định trước production |
+1. **Spring Boot – Testing Spring Boot Applications:** https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
+2. **Spring Security – PasswordEncoder:** https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/password-encoder.html
+3. **Spring Security – CSRF:** https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html
+4. **Spring Framework – Error Responses:** https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+5. **OWASP REST Security Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html
+6. **OWASP Authentication Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
 
-## 8. Tài liệu tham khảo và khả năng truy cập
+## 8. Trạng thái
 
-**Nguồn phương pháp/stack/security đã mở và đối chiếu ngày 01/12/2026**
-
-1. **The Scrum Guide 2020**, Ken Schwaber & Jeff Sutherland: https://scrumguides.org/scrum-guide.html — mục *Scrum Team*, *Accountabilities*, *Daily Scrum*, *Sprint Review*, *Sprint Retrospective*, *Sprint Backlog*. Căn cứ để phân biệt Daily Scrum của Developers với họp báo cáo, cũng như phân biệt role/accountability và board tùy biến.
-2. **Manifesto for Agile Software Development:** https://agilemanifesto.org/ — các giá trị về working software, collaboration và responding to change; dùng làm nguyên tắc, không xem Agile là danh sách nghi thức.
-3. **Spring Boot System Requirements:** https://docs.spring.io/spring-boot/system-requirements.html — tài liệu hiện nêu Spring Boot 4.2.0 yêu cầu ít nhất Java 17; Java 17 có trên workspace. Mốc version/cấu hình thực tế sẽ được ghi lại sau khi scaffold.
-4. **Spring Boot – Testing Spring Boot Applications:** https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html — `@SpringBootTest`/MockMvc để kiểm thử Spring context và HTTP filter mà không cần server ngoài.
-5. **Spring Security – PasswordEncoder:** https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/password-encoder.html — dùng PasswordEncoder một chiều; không lưu plaintext.
-6. **Spring Security – CSRF:** https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html — CSRF bảo vệ unsafe methods; cookie/header token là lựa chọn cho JavaScript SPA; không tắt CSRF chỉ để làm API dễ gọi.
-7. **Spring Framework – Error Responses:** https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html — hỗ trợ `ProblemDetail` theo RFC 9457 và `application/problem+json`.
-8. **OWASP REST Security Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html — HTTPS cho credential/session/token; kiểm tra quyền ở từng endpoint; validate input và không đưa secret vào URL.
-9. **OWASP Authentication Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html — lỗi login nên tránh tiết lộ username có tồn tại; kiểm soát rủi ro đăng nhập.
-10. **Spring Initializr:** https://start.spring.io/ — metadata được truy vấn ngày 01/12/2026; scaffold ban đầu tạo tọa độ Maven `4.2.0.RELEASE` không resolve được từ Maven Central. Đã sửa POM sang `4.2.0`, xác minh tải dependency và chạy test thành công với Java 17.
-
-**Slide và báo cáo mẫu yêu cầu đối chiếu**
-
-Các file slide được cung cấp đã được đối chiếu trực tiếp ngày 03/12/2026 từ bản ngoài repo; file gốc vẫn không nằm trong repo/Library. Chỉ các trang/đoạn được trích dẫn ở §2.4–§2.5 đã được kiểm tra. Báo cáo khóa trước được nhắc là **báo cáo nhóm 9** trong trao đổi lập kế hoạch 30/11/2026; tên file/trang/link không có trong repo/Library, nên nhận xét trước đó chỉ dựa trên ghi chú thứ cấp.
-
-## 9. Kết luận và phần còn lại
-
-M1 có scaffold Spring Boot/React, đăng nhập session, phân quyền, CSRF, hợp đồng lỗi, bootstrap admin qua môi trường và test nền. Ngày 03/12 đã sửa race khi tạo username: insert được flush sớm, chỉ constraint username được trả thành conflict; bootstrap nhận biết ADMIN được instance khác tạo và không khởi động với username đang thuộc ACCOUNTANT. Backend đạt 14/14 test trên H2, frontend lint/build đạt; branch M1 đã push. **T02 hoàn tất trên branch**; tích hợp end-to-end M2–M5 và xác minh MySQL thật là các việc riêng còn lại, không được tính là hoàn tất Sprint Goal. Các quyết định PO T03 đã được ghi ở §2.3; còn ranh giới năm phí vệ sinh, chi tiết QR/multi-charge, biểu giá tiện ích và một số cardinality dữ liệu chờ chốt trước tích hợp.
+M1 cung cấp scaffold, xác thực session, phân quyền, CSRF, hợp đồng lỗi và bootstrap admin. Backend: 14/14 test trên H2; frontend lint/build đạt. MySQL thật và luồng end-to-end phụ thuộc module M2–M5 chưa được xác minh. Quy tắc T03 được duy trì tại [SRS §§2.2 và 7](../docs/T03-SRS-Blue-Moon.md).

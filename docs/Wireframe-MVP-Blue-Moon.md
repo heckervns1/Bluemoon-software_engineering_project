@@ -22,7 +22,7 @@
 +--------------------------------------------------------------------------------------+
 ```
 
-Điều hướng hiển thị theo quyền đã lấy từ phiên server. API vẫn phải kiểm tra quyền; giao diện không thay thế kiểm soát truy cập. Trạng thái dùng chung: tải, rỗng, lỗi có thể thử lại, thành công, xác nhận trước hành động tài chính.
+Điều hướng theo quyền từ phiên server; API vẫn tự kiểm tra quyền. Trạng thái dùng chung: tải, rỗng, lỗi, thành công và xác nhận trước thao tác tài chính.
 
 ## 2. Đăng nhập (nền M1)
 
@@ -83,8 +83,7 @@ Chi tiết căn hộ (panel/modal)
 |                                      [Hủy] [Lưu thay đổi]  |
 ```
 
-Validation hiển thị tại trường; xác nhận trước khi ngừng liên kết; không xóa cứng hồ sơ gắn khoản thu lịch sử.
-Liên kết chủ sở hữu tách biệt với thành viên hộ cư trú; đồng sở hữu và giới hạn hộ active/căn hộ cần PO/nhóm chốt.
+Validation hiển thị tại trường; quan hệ sở hữu tách biệt với thành viên hộ cư trú. Một người có thể sở hữu nhiều căn hộ.
 
 ## 5. Khoản thu, biểu giá và lập kỳ
 
@@ -106,7 +105,7 @@ Xem trước: Hộ | Quantity | Đơn vị giá | Thành tiền | Cảnh báo d�
                                       [Xác nhận lập khoản phải thu]
 ```
 
-Giá demo được PO xác nhận cho MVP: dịch vụ 10.000đ/m²/tháng, quản lý 7.000đ/m²/tháng, xe máy 70.000đ/xe/tháng, ô tô 1.200.000đ/xe/tháng; không phải biểu phí chính thức. Điện/nước tính theo lượng tiêu thụ × đơn giá có cùng đơn vị, đơn giá là cấu hình theo kỳ. Thiếu biểu giá/chỉ số → không thể lập. Khi chuyển đi, lập phí vệ sinh đủ năm ngay; kiểm tra người đó chưa bị thu trong cùng năm. Số tiền do server tính và lưu snapshot.
+Hiển thị đơn giá/đơn vị và bản xem trước trước khi lập; đơn giá demo và quy tắc tính theo [SRS §7](T03-SRS-Blue-Moon.md#7-quy-tắc-nghiệp-vụ). Thiếu biểu giá/chỉ số thì không lập; server tính và lưu snapshot số tiền.
 
 ## 6. Ghi nhận thanh toán
 
@@ -127,7 +126,7 @@ Thanh toán qua QR duy nhất
 | Kế toán: [Xác nhận đã nhận đúng số tiền] [Từ chối]                  |
 ```
 
-Chỉ cho phép một kênh QR; không có lựa chọn tiền mặt/khác, trả một phần hay trả thừa. Kế toán xác nhận thủ công sau khi kiểm tra đã nhận đúng số dư; wireframe không hàm ý ngân hàng tự đối soát. QR đích/tài khoản, cách xử lý chuyển sai số tiền và một lần chuyển xử lý nhiều khoản phải thu vẫn cần cấu hình/PO chốt. Chỉnh sửa/hủy sau xác nhận phải theo bút toán đảo/điều chỉnh có audit log; quy trình, quyền là đề xuất chờ duyệt.
+Chỉ có một kênh QR và chỉ xác nhận thủ công khi nhận đúng số dư; không có tự động đối soát, trả một phần hay trả thừa. QR đích/tài khoản và cách gộp khoản được ghi tại [SRS §2.2](T03-SRS-Blue-Moon.md#22-ngoài-phạm-vi-mvp).
 
 ## 7. Công nợ và báo cáo
 
@@ -145,11 +144,3 @@ Tổng phải thu [—]     Tổng đã thu [—]     Còn lại [—]     Hộ 
 ```
 
 Báo cáo lọc theo kỳ/đợt, tổng tiền và số hộ đã nộp; không gộp giá trị kỳ chưa xác nhận hoặc số liệu không có trong API.
-
-## 8. Luồng review
-
-- **M4:** review menu, căn hộ/cư dân/phương tiện/chỉ số, validation và trạng thái màn hình.
-- **M5:** review tạo kỳ/preview, ghi nhận payment, công nợ và tổng hợp.
-- **M1/M2/M3:** chốt contract API, quyền, trường bắt buộc, rate/billing rules và trạng thái lỗi trước khi thay wireframe bằng implementation.
-
-Các wireframe trên không khẳng định mọi màn hình sẽ vào Sprint; PO/Developers cần đặt ưu tiên và rà soát phần phí demo trước khi làm sâu.

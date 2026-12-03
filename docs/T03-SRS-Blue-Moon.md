@@ -2,12 +2,12 @@
 
 **Phiên bản:** Bản nháp T03, 03/12/2026
 
-**Trạng thái:** Bản nháp cập nhật theo quyết định PO ngày 03/12/2026; các điểm còn mở được liệt kê ở §10.
+**Trạng thái:** Bản nháp cập nhật theo quyết định PO ngày 03/12/2026.
 **Tài liệu liên quan:** [ERD và mô hình dữ liệu](ERD-Blue-Moon.md) · [Wireframe MVP](Wireframe-MVP-Blue-Moon.md) · [Kế hoạch 10 ngày](Ke-hoach-10-ngay-Blue-Moon.md)
 
 ## 1. Mục đích và quy ước
 
-Tài liệu mô tả yêu cầu có thể kiểm chứng cho MVP quản lý căn hộ, hộ/cư dân và khoản thu Blue Moon. Mã `FR-*`, `NFR-*`, `UC-*` và `AC-*` là định danh để nối yêu cầu với thiết kế, triển khai và kiểm thử. Những nội dung ghi **Chờ xác nhận** là quyết định mở, không phải quy tắc đã được PO/nhóm phê duyệt.
+Tài liệu mô tả yêu cầu có thể kiểm chứng cho MVP quản lý căn hộ, hộ/cư dân và khoản thu Blue Moon. Mã `FR-*`, `NFR-*`, `UC-*` và `AC-*` nối yêu cầu với thiết kế và kiểm thử.
 
 ## 2. Bối cảnh, phạm vi và nguồn
 
@@ -32,6 +32,8 @@ Tài liệu môn học mô tả **hệ thống quản lý hộ khẩu/nhân kh�
 - Tích hợp API ngân hàng/cổng thanh toán, tự động đối soát và cổng tự phục vụ cư dân. MVP chỉ thiết kế một mã QR chuyển khoản và xác nhận thủ công, chưa tích hợp kiểm tra giao dịch tự động.
 - Tự động tính thuế, hóa đơn điện tử, kế toán tổng hợp, phân hệ bảo trì/tài sản.
 - Biểu giá điện/nước bậc thang, thu hồi công nợ tự động và các chính sách pháp lý/chung cư chưa được cung cấp.
+
+**Cấu hình trước khi sử dụng:** xác định năm tính phí vệ sinh, đơn giá tiện ích theo kỳ và đích/tài khoản của QR duy nhất. Không ghi thông tin tài khoản hoặc QR thật vào source. Bản nháp này không quy định gộp nhiều khoản phải thu vào một lần chuyển.
 
 ## 3. Tác nhân và quyền
 
@@ -59,7 +61,7 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 | FR-02 | Hệ thống từ chối truy cập chưa xác thực và kiểm tra quyền theo vai trò ở server; `ACCOUNTANT` không được gọi API quản trị tài khoản. | Must |
 | FR-03 | `ADMIN` quản lý hồ sơ căn hộ gồm mã, tầng, diện tích sử dụng và trạng thái; mã căn hộ không trùng. Quan hệ sở hữu được lưu riêng với quan hệ cư trú; một người có thể sở hữu nhiều căn hộ. | Must |
 | FR-04 | Người dùng được phép quản lý hộ cư trú, thông tin cư dân và thời gian cư trú; hỗ trợ tra cứu theo căn hộ/hộ. Việc chuyển đến/chuyển đi không làm mất lịch sử hoặc tạo khoản vệ sinh năm trùng cho cùng người. | Must |
-| FR-05 | Người dùng được phép đăng ký, cập nhật và ngừng theo dõi phương tiện của hộ; biển số/loại xe phải hợp lệ và không đăng ký trùng theo chính sách nhóm. | Must nếu thu phí xe được duyệt |
+| FR-05 | Người dùng được phép đăng ký, cập nhật và ngừng theo dõi phương tiện của hộ; biển số và loại xe phải hợp lệ. | Must nếu thu phí xe được duyệt |
 | FR-06 | Kế toán/người được phân quyền ghi nhận chỉ số điện/nước cho căn hộ, loại tiện ích và kỳ; chỉ số hiện tại không nhỏ hơn chỉ số trước. Số tiền = (chỉ số mới − chỉ số trước) × đơn giá cấu hình có đơn vị tương ứng. | Must nếu thu tiện ích trong demo |
 | FR-07 | `ADMIN`/người được phân quyền khai báo loại thu và đơn giá theo đơn vị cùng khoảng hiệu lực; thay đổi đơn giá không được làm đổi khoản phải thu đã lập. | Must |
 | FR-08 | Kế toán tạo kỳ thu với tên, loại thu, ngày bắt đầu/kết thúc và trạng thái; hệ thống từ chối kỳ không hợp lệ hoặc tạo trùng theo khóa nghiệp vụ đã thống nhất. | Must |
@@ -79,21 +81,19 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 | NFR-03 — Riêng tư | Chỉ thu thập trường cá nhân cần cho nghiệp vụ; không đưa thông tin cư dân thật vào fixture, ảnh, log hoặc báo cáo công khai. | Review schema, test data và log. |
 | NFR-04 — Tính dễ sử dụng | Biểu mẫu có nhãn, đơn vị, xác nhận thao tác tạo kỳ/ghi tiền; hiển thị trạng thái tải, rỗng, lỗi và thành công. | Review wireframe và kiểm thử luồng người dùng. |
 | NFR-05 — Khả năng tương thích | API nghiệp vụ dùng JSON tại `/api/v1`; đăng nhập theo contract M1 dùng form-urlencoded, session/CSRF và lỗi Problem Details; ngày dùng ISO 8601, tiền VND số nguyên. | Contract test giữa client/API. |
-| NFR-06 — Hiệu năng | Không đặt SLA/thời gian phản hồi hay benchmark định lượng cho MVP bài tập vì chưa có người dùng vận hành. Tạo các index cơ bản trên cột lọc/join thường dùng; đây là tối ưu truy vấn cơ bản, không phải bằng chứng hiệu năng đã đo. | Review cấu trúc index; không tuyên bố đã benchmark. |
+| NFR-06 — Hiệu năng | Không đặt mục tiêu định lượng cho MVP; tạo index cơ bản trên các cột lọc/join thường dùng. | |
 
 ## 7. Quy tắc nghiệp vụ
 
 | ID | Quy tắc |
 |---|---|
-| BR-01 | Phí vệ sinh là 6.000 VND/người/tháng, thu gộp một lần mỗi năm: 72.000 VND/người/năm. Người chuyển đến được đưa vào đợt chạy ngày 28; người chuyển đi bị tính ngay. Không prorata: mỗi người chịu đủ phí năm, nhưng chỉ tối đa một lần cho mỗi năm tính phí dù chuyển hộ/căn hộ. Ngày bắt đầu/kết thúc của năm tính phí vẫn cần PO/nhóm quy định. |
+| BR-01 | Phí vệ sinh là 6.000 VND/người/tháng, thu gộp một lần mỗi năm: 72.000 VND/người/năm. Người chuyển đến được đưa vào đợt chạy ngày 28; người chuyển đi bị tính ngay. Không prorata: mỗi người chịu đủ phí năm, nhưng chỉ tối đa một lần cho mỗi năm tính phí dù chuyển hộ/căn hộ. |
 | BR-02 | Khoản đóng góp theo đợt không có định mức cố định chung; số phải thu theo hộ cần nhập hoặc cấu hình theo quyết định riêng của đợt. |
 | BR-03 | Giá demo đã được PO xác nhận ngày 03/12: dịch vụ 10.000 VND/m²/tháng; quản lý 7.000 VND/m²/tháng; xe máy 70.000 VND/xe/tháng; ô tô 1.200.000 VND/xe/tháng. Đây chỉ là giá demo, không phải biểu phí chính thức; lưu dưới dạng cấu hình có hiệu lực, không hard-code. |
 | BR-04 | Đơn giá được snapshot vào khoản phải thu; thay đổi biểu giá chỉ ảnh hưởng kỳ/chứng từ tạo sau đó, trừ khi có thao tác điều chỉnh được phê duyệt và lưu dấu vết. |
 | BR-05 | Điện/nước tính theo `(chỉ số mới − chỉ số trước) × đơn giá cấu hình`, với đơn vị đo và đơn giá phải khớp (ví dụ kWh hoặc m³). Giá trị đơn giá vẫn là cấu hình/demo, không mặc định là biểu giá chính thức. |
 | BR-06 | Thanh toán chỉ qua một QR đã cấu hình và phải khớp chính xác số dư yêu cầu. Không chấp nhận trả thiếu, trả thừa hay trả một phần; kế toán xác nhận thủ công, không có tự động đối soát ngân hàng trong MVP. |
-| BR-07 | Một kỳ thu có thể có nhiều khoản phải thu. Cách một lần chuyển QR có thể thanh toán một hay nhiều khoản phải thu chưa được PO chốt; không giả định trước khi cấu hình luồng. |
-| BR-08 | Không xóa cứng giao dịch tài chính đã ghi nhận; nếu cần sửa/hủy, đề xuất dùng bút toán đảo/điều chỉnh có audit log. Quyền và quy trình cụ thể chưa được PO xác nhận. |
-| BR-09 | Quan hệ sở hữu căn hộ độc lập với hộ cư trú; một người có thể sở hữu nhiều căn hộ. Quy tắc đồng sở hữu và cardinality hộ active/căn hộ vẫn là giả định cần review. |
+| BR-07 | Đề xuất, chưa phải quy tắc PO: nếu phải sửa/hủy giao dịch đã xác nhận, dùng điều chỉnh có audit trail thay vì xóa cứng. Quy trình/quyền không thuộc T03. |
 
 ## 8. Use case và tiêu chí chấp nhận
 
@@ -135,37 +135,19 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 | AC-08 | QR được mô tả là một kênh chuyển khoản với xác nhận thủ công; không tuyên bố tích hợp ngân hàng/đối soát tự động hoặc portal cư dân. |
 | AC-09 | Tính tiêu thụ điện/nước theo chênh lệch chỉ số nhân đơn giá cùng đơn vị; thiếu chỉ số/đơn giá thì không lập khoản phải thu. |
 | AC-10 | Một người có thể liên kết sở hữu với nhiều căn hộ; sở hữu không tự động tạo quan hệ cư trú/hộ. |
-| AC-11 | Chỉ có index cơ bản cho các truy vấn lọc/join thường gặp; báo cáo không nêu benchmark hay SLA chưa đo. |
 
 ## 9. Truy vết yêu cầu và căn cứ
 
 | Nguồn và vị trí | Nội dung đã xác minh | Yêu cầu/thiết kế tương ứng |
 |---|---|---|
-| `IT3180_Pr05_Prj-C6-P1_final.pdf`, PDF p.6–7 | Phần 6: quản lý thu phí/đóng góp; vệ sinh 6.000 VND/nhân khẩu/tháng, thu một lần/năm; đóng góp không định mức; thống kê tổng tiền, số hộ nộp và chi tiết. Phần 7: hai luồng quản lý hộ/người và thu phí/đóng góp. | FR-04, FR-09, FR-12, FR-14; BR-01–02. |
-| Cùng tài liệu, PDF p.15–18 | Cấu trúc SRS gồm mục đích/phạm vi/thuật ngữ/tài liệu tham khảo, tổng quan/quy trình, chức năng, phi chức năng/ràng buộc; yêu cầu xác định tác nhân, use case, luồng và đặc tả. | Cấu trúc các §1–10, UC và truy vết. |
-| `IT3180_Pr06_Prj-C6-P2_final.pdf`, PDF p.8–10, 15–18, 20 | Kế toán là tác nhân của phân hệ thu; use case gồm đăng nhập, quản lý khoản thu, đợt thu, thống kê/tra cứu; ví dụ chi tiết có luồng chính, thay thế và hậu điều kiện; Activity dùng swimlane kế toán/hệ thống. | Tác nhân, UC-01/02 và luồng thay thế. |
-| `BaoCaoAssignmentNhom9.docx`, §3.1.5; §3.3.1–3.3.4; §3.5.1–3.5.5 | Báo cáo nhóm mẫu mô tả giả định nghiệp vụ và kế hoạch Scrum dài 10 tuần/5 Sprint; mức diện tích 10.000/7.000 VND/m² là giả định ở báo cáo đó, không phải yêu cầu môn học. | Chỉ tham khảo cách tách giả định, owner và nghiệm thu; không nhập roadmap/giá của báo cáo vào quy định Blue Moon. |
-| `[studocu.com] - BÁO CÁO BÀI TẬP LỚN MÔN NHẬP MÔN CÔNG NGHỆ PHẦN MỀM - BLUEMOON.pdf`, tr.7, 13, 59, 62 | Có phân công, risk plan, bảng kiểm thử và ví dụ phân nhánh công thức; đó là tài liệu nhóm khác, không phải yêu cầu hoặc bằng chứng test của dự án này. | Giữ traceability và test theo loại nghiệp vụ; không sao chép giá/kết quả. |
-| `[studocu.com] - Báo cáo BTL KTPM - Hệ thống Quản lý và Thu phí Chung cư Blue Moon.pdf`, tr.3–4, 56–63 | Mục lục có liên kết lỗi bookmark; các trang sau có bảng kiểm thử nhiều phân hệ. | Kiểm tra liên kết tài liệu; test cần có bằng chứng tái chạy, không sao chép kết quả. |
-| `[studocu.com] - Báo cáo Bài Tập Lớn IT3180 - Phần Mềm Quản Lý Chung Cư BlueMoon.pdf`, tr.46, 83–84, 97–98 | Có mô tả kiến trúc 3 tầng và test đăng nhập/E2E; số liệu 22 test và các luồng cư dân/cổng điện tử thuộc tài liệu mẫu, không phải trạng thái repo hiện tại. | Ưu tiên nối yêu cầu ↔ contract ↔ test; không trình bày kết quả mẫu như kết quả dự án. |
-| `[studocu.com] - Quản Lý Thu Phí Chung Cư BlueMoon - Nhóm 4 - Môn BTL 149468.pdf`, tr.118–125 | Bảng test có cả trạng thái `FAIL`. | Báo cáo fail/blocked thật cùng owner, không làm đẹp kết quả. |
-| `reports/M1-khung-ung-dung-tich-hop.md`, §2–4; mã nguồn branch `m1-app-auth-integration` | Contract ghi `ADMIN`/`ACCOUNTANT`, phiên người dùng, CSRF, `/api/v1` và `application/problem+json`; module nghiệp vụ M2–M5 chưa tích hợp trong nhánh đó. | FR-01–02, FR-13, NFR-01/NFR-05; wireframe đăng nhập bám M1. |
+| `IT3180_Pr05_Prj-C6-P1_final.pdf`, PDF p.6–7 | Phí vệ sinh, đóng góp và thống kê thu phí; hai luồng quản lý hộ/người và thu phí/đóng góp. | BR-01–02; FR-04, FR-09, FR-12, FR-14. |
+| Cùng tài liệu, PDF p.15–18 | Cấu trúc SRS và yêu cầu xác định tác nhân, use case, luồng, chức năng, phi chức năng, ràng buộc. | Bố cục §§1–9, UC và truy vết. |
+| `IT3180_Pr06_Prj-C6-P2_final.pdf`, PDF p.8–10, 15–18, 20 | Tác nhân kế toán, use case thu phí/tra cứu, luồng chính/thay thế, hậu điều kiện và swimlane. | UC-01/02. |
+| `BaoCaoAssignmentNhom9.docx`, §3.1.5; §3.3.1–3.3.4; §3.5.1–3.5.5 | Ví dụ phân công, DoD, roadmap và backlog; giá 10.000/7.000 VND/m² thuộc báo cáo mẫu, không phải yêu cầu môn học. | Chỉ tham khảo cấu trúc; không sao chép giả định hoặc roadmap. |
+| `[studocu.com] - BÁO CÁO BÀI TẬP LỚN MÔN NHẬP MÔN CÔNG NGHỆ PHẦN MỀM - BLUEMOON.pdf`, tr.7, 13, 59, 62 | Phân công, risk plan và test. | Tài liệu tham khảo, không dùng làm bằng chứng dự án. |
+| `[studocu.com] - Báo cáo BTL KTPM - Hệ thống Quản lý và Thu Phí Chung Cư Blue Moon.pdf`, tr.3–4, 56–63 | Mục lục và bảng kiểm thử. | Tài liệu tham khảo, không dùng kết quả test của nhóm khác. |
+| `[studocu.com] - Báo cáo Bài Tập Lớn IT3180 - Phần Mềm Quản Lý Chung Cư BlueMoon.pdf`, tr.46, 83–84, 97–98 | Kiến trúc ba tầng và ví dụ test đăng nhập/E2E. | Tham khảo traceability, không dùng kết quả mẫu. |
+| `[studocu.com] - Quản Lý Thu Phí Chung Cư BlueMoon - Nhóm 4 - Môn BTL 149468.pdf`, tr.118–125 | Bảng test có cả trạng thái `FAIL`. | Tham khảo cách ghi test. |
+| `reports/M1-khung-ung-dung-tich-hop.md`, §2–4; mã nguồn branch `m1-app-auth-integration` | Contract gồm `ADMIN`/`ACCOUNTANT`, phiên người dùng, CSRF, `/api/v1` và `application/problem+json`; module nghiệp vụ M2–M5 chưa tích hợp. | FR-01–02, FR-13, NFR-01/NFR-05. |
 
-### Bài học và rủi ro từ tài liệu tham khảo
-
-- Giữ chuỗi yêu cầu → tiêu chí nghiệm thu → endpoint/schema → test, đồng thời ghi môi trường/kết quả thật.
-- Không nhập roadmap 10 tuần, role Scrum của nhóm khác, giá demo, hoặc số liệu test mẫu vào kế hoạch 10 ngày này.
-- Tài liệu mẫu có lỗi bookmark và test `FAIL`; review đường dẫn, báo lỗi thật và không coi bảng kết quả cũ là bằng chứng thực thi.
-- ERD chỉ mô hình hóa dữ liệu phục vụ MVP và lịch sử tài chính; các biểu đồ chi tiết có thể tách riêng thay vì nhồi mọi trường/quy trình vào một hình.
-
-## 10. Quyết định còn chờ PO/nhóm
-
-1. Chốt ngày bắt đầu/kết thúc của năm tính phí vệ sinh; quy tắc đợt ngày 28 và tính ngay khi chuyển đi đã xác nhận nhưng mốc năm chưa được nêu.
-2. Chốt QR đích/tài khoản, cách ghi reference và xử lý chuyển sai số tiền; xác nhận thủ công là phạm vi MVP, không có xác minh tự động.
-3. Chốt liệu một lần chuyển QR có thể tất toán nhiều khoản phải thu hay chỉ một; màn hình cần thể hiện tổng tiền khớp đúng.
-4. Chốt quy trình và quyền đảo/điều chỉnh giao dịch sai cùng audit log; đây hiện là đề xuất an toàn.
-5. Chốt quy tắc đồng sở hữu, cardinality hộ active/căn hộ, và tính duy nhất của ID cư dân/biển số; đây là giả định chưa được PO duyệt.
-6. Chốt đơn giá/biểu giá điện nước theo kỳ và cách xử lý nhiều bậc/đổi công-tơ; các mức demo diện tích/xe đã được xác nhận cho MVP, không phải biểu phí chính thức.
-7. Review API nghiệp vụ và quyền endpoint giữa M2–M5 với contract M1 trước khi coi schema hoặc luồng là hợp đồng tích hợp cuối cùng.
-
-**Cập nhật quyết định PO ngày 03/12/2026:** phí vệ sinh 72.000 VND/người/năm, tính đủ năm khi chuyển đến/chuyển đi và không thu trùng trong cùng năm tính phí; một QR duy nhất với số tiền phải chuyển chính xác; giá demo diện tích/xe được dùng; điện/nước theo lượng tiêu thụ × đơn giá; một người có thể sở hữu nhiều căn hộ; chỉ cần index cơ bản, không đặt SLA hiệu năng. Các điểm còn mở nằm ở §10. Các tài liệu vẫn là thiết kế; module nghiệp vụ chưa triển khai và các AC chưa được kiểm thử.
+**Trạng thái:** Đây là đặc tả và thiết kế T03; module nghiệp vụ chưa triển khai, các AC chưa được kiểm thử.

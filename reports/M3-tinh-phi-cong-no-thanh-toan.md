@@ -1,7 +1,7 @@
 # Báo cáo cá nhân M3 – Tính phí, công nợ và thanh toán
 
 > **Người thực hiện:** ____________________  |  **Module:** Engine khoản thu, công nợ và API ghi nhận thanh toán
-> Chỉ cập nhật file M3 của bạn. Các mức phí trong kế hoạch là dự kiến, chưa phải giá trị chính thức; ghi rõ quyết định được nhóm xác nhận và không bịa kết quả test.
+> Chỉ cập nhật file M3 của bạn. Nhóm đã xác nhận các mức bên dưới làm đơn giá demo ngày 02/12/2026; không xem đó là biểu phí chính thức. Không bịa kết quả test.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -14,14 +14,14 @@
 
 | Loại khoản thu | Cách tính / dữ liệu cần có | Giá trị kế hoạch | Xác nhận của nhóm / trạng thái |
 |---|---|---|---|
-| Vệ sinh | Số người × mức theo người × kỳ tính; kế hoạch ghi thu một lần mỗi năm | Dự kiến 6.000đ/người/tháng; cần làm rõ cách tổng hợp/thu năm | Chưa xác nhận |
-| Dịch vụ | Diện tích căn hộ × mức phí × kỳ | Dự kiến 10.000đ/m²/tháng | Chưa xác nhận |
-| Quản lý | Diện tích căn hộ × mức phí × kỳ | Dự kiến 7.000đ/m²/tháng | Chưa xác nhận |
-| Gửi xe | Số lượng theo loại xe × mức phí × kỳ | Dự kiến xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/ô/tháng | Chưa xác nhận |
-| Điện/nước | (Chỉ số mới − chỉ số cũ) × đơn giá được xác nhận | Đơn giá chưa nêu trong kế hoạch | Chưa xác nhận |
+| Vệ sinh | Số người × mức theo người × 12 tháng; thu gộp mỗi năm | 6.000đ/người/tháng = 72.000đ/người/năm (demo) | PO xác nhận ngày 02/12/2026 |
+| Dịch vụ | Diện tích căn hộ × mức phí theo tháng | 10.000đ/m²/tháng (demo) | PO xác nhận ngày 02/12/2026 |
+| Quản lý | Diện tích căn hộ × mức phí theo tháng | 7.000đ/m²/tháng (demo) | PO xác nhận ngày 02/12/2026 |
+| Gửi xe | Số lượng theo loại xe × mức phí theo tháng | Xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/xe/tháng (demo) | PO xác nhận ngày 02/12/2026 |
+| Điện/nước | (Chỉ số mới − chỉ số cũ) × đơn giá cấu hình cho kỳ ghi chỉ số | Chưa có số cố định; cấu hình theo biểu giá áp dụng từng kỳ | Cách quản lý đơn giá được PO xác nhận; chờ biểu giá cụ thể |
 | Đóng góp | Số tiền/đợt do kế toán nhập theo quy tắc nhóm chốt | Không mặc định bắt buộc/định kỳ | Chưa xác nhận |
 
-**Cần ghi trong phần báo cáo:** quy tắc đã xác nhận và người/biên bản xác nhận; kỳ áp dụng; đơn vị; xử lý thiếu dữ liệu, số âm, thay đổi chỉ số; quy tắc làm tròn; cách cập nhật số dư. Không dùng giá trị dự kiến ở trên như dữ liệu chính thức khi chưa chốt.
+Các mức được chốt để dùng cho demo và kiểm thử, không phải biểu phí chính thức. Trước khi tính hóa đơn điện/nước cần cung cấp biểu giá cụ thể cho kỳ đó. **Cần ghi trong phần báo cáo:** kỳ áp dụng; xử lý thiếu dữ liệu, số âm, thay đổi chỉ số; quy tắc làm tròn; cách cập nhật số dư. Không ghi kết quả test trước khi chạy.
 
 ### Công thức và giả định đã xác nhận
 

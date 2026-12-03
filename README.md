@@ -12,6 +12,6 @@ Kế hoạch triển khai 10 ngày và hướng dẫn cập nhật báo cáo đ�
 
 ## Trạng thái M1
 
-Báo cáo M1 ghi phạm vi, hợp đồng API, tiêu chí nghiệm thu, kết quả kiểm thử và đối chiếu trực tiếp slide/báo cáo tham khảo. Nền code M1 đang được giữ riêng trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration), chưa được merge vào `main`. Stack triển khai và các mức phí mở rộng vẫn cần nhóm xác nhận; không dùng đơn giá trong báo cáo mẫu làm yêu cầu của dự án.
+Báo cáo M1 ghi phạm vi, hợp đồng API, tiêu chí nghiệm thu và kết quả kiểm thử; tài liệu slide/báo cáo mẫu được nhắc trong ghi chú nhưng file nguồn chưa có trong repo/Library để xác minh. Nền code M1 đang được giữ riêng trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration), chưa được merge vào `main`. Nhóm đã chốt đơn giá demo trong kế hoạch ngày 02/12/2026; đây không phải biểu phí chính thức. Stack vẫn cần nhóm xác nhận và điện/nước cần biểu giá theo kỳ.
 
 Developers dùng nhật ký Daily Scrum liên kết ở trên để phối hợp và điều chỉnh Sprint Backlog; đây không phải biểu mẫu báo cáo cho trưởng nhóm.

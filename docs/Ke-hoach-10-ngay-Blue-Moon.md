@@ -12,7 +12,7 @@
 - **Kế toán:** tạo đợt thu, ghi nhận thanh toán, tra cứu công nợ và thống kê.
 - **Cư dân/chủ căn hộ:** bên liên quan và người nộp phí; không phải tác nhân trực tiếp nếu bản đầu không có tài khoản/cổng cư dân.
 
-**Lưu ý về giả định:** các mức phí bên dưới là số liệu dự kiến trong bản nháp, cần nhóm xác nhận trước khi dùng làm quy tắc chính thức hoặc kết quả kiểm thử. Công nghệ/stack chưa được chốt trong kế hoạch; hãy ghi rõ quyết định của nhóm, không trình bày giả định là lựa chọn đã xác nhận.
+**Lưu ý về phạm vi:** ngày 02/12/2026, nhóm chốt các mức dưới đây làm **đơn giá demo của dự án**, không khẳng định đây là biểu phí chính thức của chung cư. Công nghệ/stack vẫn cần nhóm xác nhận; không trình bày giả định là lựa chọn đã thống nhất.
 
 ## 1. Phạm vi MVP
 
@@ -20,12 +20,11 @@ Lấy slide làm quy trình và yêu cầu nền, đồng thời đưa các kho�
 
 - Quản lý căn hộ, cư dân/nhân khẩu và xe đăng ký; đăng nhập, phân quyền cơ bản cho Ban quản trị/kế toán.
 - Tạo khoản thu định kỳ, đợt đóng góp và ghi nhận thanh toán theo căn hộ.
-- Tính phí vệ sinh (theo slide): **dự kiến 6.000đ/người/tháng, thu một lần mỗi năm**.
-- Tính phí dịch vụ theo diện tích (**dự kiến 10.000đ/m²/tháng**) và phí quản lý (**dự kiến 7.000đ/m²/tháng**).
-- Quản lý phí gửi xe (**dự kiến 70.000đ/xe máy/tháng, 1.200.000đ/ô tô/tháng**) và nhập chỉ số điện/nước để tính tiền theo đơn giá được nhóm xác nhận.
+- **Đơn giá demo nhóm đã chốt (02/12/2026):** vệ sinh 6.000đ/người/tháng, thu gộp mỗi năm (72.000đ/người/năm); dịch vụ 10.000đ/m²/tháng; quản lý 7.000đ/m²/tháng; xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/xe/tháng.
+- Điện/nước: không đặt một mức cố định trong kế hoạch; đơn giá phải cấu hình theo biểu giá áp dụng cho từng kỳ ghi chỉ số.
 - Đóng góp tự nguyện; tra cứu đã nộp/còn thiếu, lịch sử thanh toán và thống kê tổng thu.
 
-**Cần chốt lại:** đơn giá; cách tính/thu phí vệ sinh; có làm QR hiển thị hướng dẫn/mã tĩnh không (hoặc chờ đến cuối nếu còn thời gian); có tích hợp cổng thanh toán không; stack/công nghệ. Không coi QR hay cổng thanh toán là đã tích hợp nếu nhóm chưa xác nhận và kiểm thử.
+**Còn cần quyết định:** stack/công nghệ; có làm QR hiển thị hướng dẫn/mã tĩnh không (hoặc chờ đến cuối nếu còn thời gian); có tích hợp cổng thanh toán không. Không coi QR hay cổng thanh toán là đã tích hợp nếu nhóm chưa xác nhận và kiểm thử.
 
 ## 2. Bảng đăng ký người nhận việc
 
@@ -56,18 +55,18 @@ Mỗi thành viên mở và chỉ chỉnh sửa file báo cáo mang mã thành v
 
 Scrum không quy định tên cột taskboard. Nhóm thống nhất dùng một bộ trạng thái xuyên suốt:
 
-- **To Do:** chưa bắt đầu và không bị chặn; có thể làm ngay. Ví dụ: T02.
-- **In Progress:** đã bắt đầu, đang được thực hiện. Ví dụ: T01.
+- **To Do:** chưa bắt đầu và không bị chặn; có thể làm ngay.
+- **In Progress:** đã bắt đầu, đang được thực hiện. Ví dụ: T02.
 - **Blocked:** chưa thể tiếp tục; phải ghi mã việc/quyết định đang chờ và người giúp gỡ vướng. Ví dụ: T04 chờ T03 chốt schema/API.
-- **Done:** đạt Definition of Done, đã tích hợp, kiểm thử và review.
+- **Done:** đạt Definition of Done, đã tích hợp, kiểm thử và review. Ví dụ: T01.
 
 `Ready` tương đương `To Do` trong bảng này. Không dùng `Doing` song song với `In Progress`. `Review` không phải trạng thái bắt buộc của Scrum; nhóm có thể dùng thêm cột đó nếu muốn, nhưng bản này coi review là bước trước khi chuyển sang `Done`. **Sprint Review** là sự kiện Scrum, khác với cột `Review`.
 
 
 | ID  | Task                                                                                  | Owner                    | Trạng thái | Chờ task nào     | Hạn  |
 | --- | ------------------------------------------------------------------------------------- | ------------------------ | ------------ | ------------------ | ----- |
-| T01 | Chốt loại khoản thu, công thức và đơn giá demo                               | M1 + cả nhóm           | In progress  | —                 | 01/12 |
-| T02 | Khởi tạo app, auth/role và API contract ban đầu                                  | M1                       | To Do        | —                 | 02/12 |
+| T01 | Chốt loại khoản thu, công thức và đơn giá demo                               | M1 + cả nhóm           | Done         | —                 | 01/12 |
+| T02 | Khởi tạo app, auth/role và API contract ban đầu                                  | M1                       | In Progress  | —                 | 02/12 |
 | T03 | Chốt SRS, schema/ERD và wireframe                                                   | M1–M5                   | Blocked      | T01                | 02/12 |
 | T04 | Database + API căn hộ/cư dân/xe/chỉ số điện nước                            | M2                       | Blocked      | T03                | 05/12 |
 | T05 | Engine tính khoản thu, tạo công nợ và API ghi nhận thanh toán                 | M3                       | Blocked      | T01, T03           | 05/12 |

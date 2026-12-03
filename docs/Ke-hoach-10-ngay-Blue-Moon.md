@@ -55,8 +55,8 @@ Mỗi thành viên mở và chỉ chỉnh sửa file báo cáo mang mã thành v
 
 Scrum không quy định tên cột taskboard. Nhóm thống nhất dùng một bộ trạng thái xuyên suốt:
 
-- **To Do:** chưa bắt đầu và không bị chặn; có thể làm ngay.
-- **In Progress:** đã bắt đầu, đang được thực hiện. Ví dụ: T02.
+- **To Do:** chưa bắt đầu và không bị chặn; có thể làm ngay. Ví dụ: T03.
+- **In Progress:** đã bắt đầu, đang được thực hiện.
 - **Blocked:** chưa thể tiếp tục; phải ghi mã việc/quyết định đang chờ và người giúp gỡ vướng. Ví dụ: T04 chờ T03 chốt schema/API.
 - **Done:** đạt Definition of Done, đã tích hợp, kiểm thử và review. Ví dụ: T01.
 
@@ -66,12 +66,12 @@ Scrum không quy định tên cột taskboard. Nhóm thống nhất dùng một 
 | ID  | Task                                                                                  | Owner                    | Trạng thái | Chờ task nào     | Hạn  |
 | --- | ------------------------------------------------------------------------------------- | ------------------------ | ------------ | ------------------ | ----- |
 | T01 | Chốt loại khoản thu, công thức và đơn giá demo                               | M1 + cả nhóm           | Done         | —                 | 01/12 |
-| T02 | Khởi tạo app, auth/role và API contract ban đầu                                  | M1                       | In Progress  | —                 | 02/12 |
-| T03 | Chốt SRS, schema/ERD và wireframe                                                   | M1–M5                   | Blocked      | T01                | 02/12 |
+| T02 | Khởi tạo app, auth/role và API contract ban đầu                                  | M1                       | Done         | —                 | 02/12 |
+| T03 | Chốt SRS, schema/ERD và wireframe                                                   | M1–M5                   | To Do        | —                 | 02/12 |
 | T04 | Database + API căn hộ/cư dân/xe/chỉ số điện nước                            | M2                       | Blocked      | T03                | 05/12 |
-| T05 | Engine tính khoản thu, tạo công nợ và API ghi nhận thanh toán                 | M3                       | Blocked      | T01, T03           | 05/12 |
-| T06 | UI quản lý căn hộ/cư dân/xe và nhập chỉ số (ban đầu dùng dữ liệu mẫu) | M4                       | Blocked      | T02, T03           | 06/12 |
-| T07 | UI khoản thu, ghi nhận thanh toán và thống kê (ban đầu dùng dữ liệu mẫu)  | M5                       | Blocked      | T02, T03           | 06/12 |
+| T05 | Engine tính khoản thu, tạo công nợ và API ghi nhận thanh toán                 | M3                       | Blocked      | T03                | 05/12 |
+| T06 | UI quản lý căn hộ/cư dân/xe và nhập chỉ số (ban đầu dùng dữ liệu mẫu) | M4                       | Blocked      | T03                | 06/12 |
+| T07 | UI khoản thu, ghi nhận thanh toán và thống kê (ban đầu dùng dữ liệu mẫu)  | M5                       | Blocked      | T03                | 06/12 |
 | T08 | Tích hợp luồng demo đầu-cuối                                                    | M1 + M2–M5              | Blocked      | T04, T05, T06, T07 | 06/12 |
 | T09 | Kiểm thử hồi quy và sửa lỗi ưu tiên cao                                       | Cả nhóm; M5 tổng hợp | Blocked      | T08                | 08/12 |
 | T10 | Hoàn thiện báo cáo bằng sơ đồ, ảnh và kết quả test                        | Cả nhóm; M1 biên tập | Blocked      | T03, T08, T09      | 09/12 |

@@ -12,7 +12,7 @@
 - **Kế toán:** tạo đợt thu, ghi nhận thanh toán, tra cứu công nợ và thống kê.
 - **Cư dân/chủ căn hộ:** bên liên quan và người nộp phí; không phải tác nhân trực tiếp nếu bản đầu không có tài khoản/cổng cư dân.
 
-**Lưu ý về phạm vi:** ngày 02/12/2026, nhóm chốt các mức dưới đây làm **đơn giá demo của dự án**, không khẳng định đây là biểu phí chính thức của chung cư. Công nghệ/stack vẫn cần nhóm xác nhận; không trình bày giả định là lựa chọn đã thống nhất.
+**Lưu ý về phạm vi:** slide môn học nêu phí vệ sinh 6.000đ/người/tháng, thu một lần/năm. Các mức phí theo diện tích và phương tiện từng được ghi ở kế hoạch dưới dạng **giả định demo**, nhưng chưa có xác nhận PO/nhóm trong tài liệu đã kiểm tra và không phải biểu phí chính thức. Chỉ đưa vào cấu hình sau khi PO/nhóm xác nhận; không dùng như mức đã chốt. Công nghệ/stack vẫn cần nhóm xác nhận.
 
 ## 1. Phạm vi MVP
 
@@ -20,7 +20,8 @@ Lấy slide làm quy trình và yêu cầu nền, đồng thời đưa các kho�
 
 - Quản lý căn hộ, cư dân/nhân khẩu và xe đăng ký; đăng nhập, phân quyền cơ bản cho Ban quản trị/kế toán.
 - Tạo khoản thu định kỳ, đợt đóng góp và ghi nhận thanh toán theo căn hộ.
-- **Đơn giá demo nhóm đã chốt (02/12/2026):** vệ sinh 6.000đ/người/tháng, thu gộp mỗi năm (72.000đ/người/năm); dịch vụ 10.000đ/m²/tháng; quản lý 7.000đ/m²/tháng; xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/xe/tháng.
+- **Phí nền theo slide môn học:** vệ sinh 6.000đ/người/tháng, thu một lần mỗi năm (tương đương 72.000đ/người/năm nếu đủ 12 tháng). Ngày chốt nhân khẩu trong năm còn cần PO xác nhận.
+- **Mức mở rộng chỉ là giả định chờ duyệt:** dịch vụ 10.000đ/m²/tháng; quản lý 7.000đ/m²/tháng; xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/xe/tháng. Không dùng các số này làm giá đã chốt hoặc biểu phí chính thức.
 - Điện/nước: không đặt một mức cố định trong kế hoạch; đơn giá phải cấu hình theo biểu giá áp dụng cho từng kỳ ghi chỉ số.
 - Đóng góp tự nguyện; tra cứu đã nộp/còn thiếu, lịch sử thanh toán và thống kê tổng thu.
 
@@ -58,16 +59,16 @@ Scrum không quy định tên cột taskboard. Nhóm thống nhất dùng một 
 - **To Do:** chưa bắt đầu và không bị chặn; có thể làm ngay. Ví dụ: T03.
 - **In Progress:** đã bắt đầu, đang được thực hiện.
 - **Blocked:** chưa thể tiếp tục; phải ghi mã việc/quyết định đang chờ và người giúp gỡ vướng. Ví dụ: T04 chờ T03 chốt schema/API.
-- **Done:** đạt Definition of Done, đã tích hợp, kiểm thử và review. Ví dụ: T01.
+- **Done:** đạt Definition of Done, đã tích hợp, kiểm thử và review. Ví dụ: T02.
 
 `Ready` tương đương `To Do` trong bảng này. Không dùng `Doing` song song với `In Progress`. `Review` không phải trạng thái bắt buộc của Scrum; nhóm có thể dùng thêm cột đó nếu muốn, nhưng bản này coi review là bước trước khi chuyển sang `Done`. **Sprint Review** là sự kiện Scrum, khác với cột `Review`.
 
 
 | ID  | Task                                                                                  | Owner                    | Trạng thái | Chờ task nào     | Hạn  |
 | --- | ------------------------------------------------------------------------------------- | ------------------------ | ------------ | ------------------ | ----- |
-| T01 | Chốt loại khoản thu, công thức và đơn giá demo                               | M1 + cả nhóm           | Done         | —                 | 01/12 |
+| T01 | Chốt loại khoản thu, công thức và đơn giá demo | M1 + cả nhóm | In Progress — xác minh yêu cầu nền; chờ duyệt đơn giá mở rộng | — | 01/12 |
 | T02 | Khởi tạo app, auth/role và API contract ban đầu                                  | M1                       | Done         | —                 | 02/12 |
-| T03 | Chốt SRS, schema/ERD và wireframe                                                   | M1–M5                   | To Do        | —                 | 02/12 |
+| T03 | Chốt SRS, schema/ERD và wireframe                                                   | M1–M5                   | In Progress — đã có bản nháp; chờ review/quyết định | — | 02/12 |
 | T04 | Database + API căn hộ/cư dân/xe/chỉ số điện nước                            | M2                       | Blocked      | T03                | 05/12 |
 | T05 | Engine tính khoản thu, tạo công nợ và API ghi nhận thanh toán                 | M3                       | Blocked      | T03                | 05/12 |
 | T06 | UI quản lý căn hộ/cư dân/xe và nhập chỉ số (ban đầu dùng dữ liệu mẫu) | M4                       | Blocked      | T03                | 06/12 |
@@ -97,6 +98,12 @@ flowchart LR
 ```
 
 **Quy tắc chuyển trạng thái:** `Blocked` → `To Do` khi tất cả việc đang chờ đã `Done`; `To Do` → `In Progress` khi nhóm bắt đầu; chỉ chuyển sang `Done` khi thỏa Definition of Done.
+
+### Nhật ký T03 — 03/12/2026
+
+- Đã tạo [SRS](T03-SRS-Blue-Moon.md), [ERD khái niệm](ERD-Blue-Moon.md) và [wireframe low-fidelity](Wireframe-MVP-Blue-Moon.md); liên kết được thêm vào README.
+- Đối chiếu được slide môn học: PDF p.6–7 nêu nghiệp vụ hộ/người, phí vệ sinh và đóng góp; PDF p.15–18 nêu cấu trúc SRS; slide Phần 2 PDF p.8–10, 15–18, 20 trình bày tác nhân/use case/luồng. Bốn báo cáo Blue Moon mẫu được xem đúng các trang trích dẫn tại SRS §9; chỉ dùng để rút kinh nghiệm, không lấy giá hoặc test của nhóm khác.
+- SRS/ERD/wireframe là bản nháp thiết kế, chưa có module nghiệp vụ triển khai hoặc test thực tế. T01 vẫn `In Progress`: phí vệ sinh nền được xác minh từ slide, còn các mức mở rộng trong kế hoạch chưa được PO/nhóm xác nhận. Ngày chốt nhân khẩu, biểu giá điện/nước, thanh toán một phần/thừa, vòng đời hộ và ngưỡng hiệu năng cũng còn chờ quyết định.
 
 ## 4. Cách nhóm áp dụng Agile/Scrum
 

@@ -3,6 +3,7 @@
 **Phiên bản:** Bản nháp T03, 03/12/2026
 
 **Trạng thái:** Mô hình dữ liệu T03; chưa phải migration/schema đã triển khai.
+**Stack triển khai:** PostgreSQL; backend Java 17. H2 chỉ dùng cho phát triển/kiểm thử cục bộ.
 **SRS:** [Yêu cầu hệ thống](T03-SRS-Blue-Moon.md) · **Wireframe:** [MVP](Wireframe-MVP-Blue-Moon.md)
 
 ## 1. ERD khái niệm

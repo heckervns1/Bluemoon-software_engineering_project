@@ -15,20 +15,20 @@ Tài liệu T03: [SRS Blue Moon](docs/T03-SRS-Blue-Moon.md), [ERD và mô hình 
 
 Mỗi thành viên chỉ cập nhật báo cáo mang mã của mình; chỉ ghi test/kết quả đã chạy và bằng chứng thật. Phí ngoài nội dung đã được nhóm xác nhận vẫn là giả định demo. Không commit mật khẩu, token hay dữ liệu cư dân/thanh toán thật.
 
-Báo cáo M1 ghi phạm vi, hợp đồng API, tiêu chí nghiệm thu và kết quả kiểm thử; tài liệu T03 mới đối chiếu các trang liên quan của slide và báo cáo mẫu (xem [SRS §9](docs/T03-SRS-Blue-Moon.md#9-truy-vết-yêu-cầu-và-căn-cứ)). T02 hoàn tất trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration) tại commit [`530bc62`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/530bc62); branch chưa merge vào `main`. Slide môn học nêu phí vệ sinh 6.000đ/người/tháng, thu một lần/năm. Các mức phí diện tích và xe trong kế hoạch hiện là giả định demo chưa được PO/nhóm xác nhận; không phải biểu phí chính thức. Stack vẫn cần nhóm xác nhận và điện/nước cần biểu giá theo kỳ.
+Báo cáo M1 ghi phạm vi, hợp đồng API, tiêu chí nghiệm thu và kết quả kiểm thử; tài liệu T03 mới đối chiếu các trang liên quan của slide và báo cáo mẫu (xem [SRS §9](docs/T03-SRS-Blue-Moon.md#9-truy-vết-yêu-cầu-và-căn-cứ)). T02 hoàn tất trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration) tại commit [`530bc62`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/530bc62); branch chưa merge vào `main`. Slide môn học nêu phí vệ sinh 6.000đ/người/tháng, thu một lần/năm. Các mức phí diện tích và xe trong kế hoạch hiện là giả định demo chưa được PO/nhóm xác nhận; không phải biểu phí chính thức. Stack được chốt cho T02 là PostgreSQL và Java 17; điện/nước cần biểu giá theo kỳ.
 
 ## Stack và trạng thái
 
-- **API:** Java 17+, Spring Boot 4.2, Spring Security, JPA/Flyway.
+- **API:** Java 17, Spring Boot 4.2, Spring Security, JPA/Flyway.
 - **Web:** React, TypeScript, Vite.
-- **Database:** MySQL cho profile triển khai; H2 trong bộ nhớ để phát triển/kiểm thử cục bộ.
+- **Database:** PostgreSQL cho profile triển khai; H2 trong bộ nhớ để phát triển/kiểm thử cục bộ.
 - **Trạng thái hiện tại:** M1 xây nền ứng dụng/xác thực/API lỗi; các module nghiệp vụ M2–M5 được phát triển riêng, chưa giả định đã tích hợp.
 
 ## Yêu cầu môi trường
 
-- JDK 17 trở lên (Maven wrapper được cung cấp; không cần cài Maven toàn hệ thống).
+- JDK 17 (Maven wrapper được cung cấp; không cần cài Maven toàn hệ thống).
 - Node.js phù hợp với Vite hiện hành (Node 20.19+ hoặc 22.12+); npm.
-- MySQL chỉ cần khi chạy profile `mysql`; test mặc định dùng H2.
+- PostgreSQL chỉ cần khi chạy profile `postgresql`; test mặc định dùng H2.
 
 ## Chạy backend
 
@@ -39,9 +39,9 @@ export BLUEMOON_ADMIN_PASSWORD='<mat-khau-ngau-nhien-tu-12-ky-tu-tro-len>'
 ./mvnw spring-boot:run
 ```
 
-Tài khoản bootstrap chỉ được tạo khi có **cả hai** biến môi trường và chưa tồn tại. Không có tài khoản/mật khẩu mặc định trong source. Ứng dụng mặc định dùng H2 in-memory; dữ liệu sẽ mất khi backend khởi động lại.
+Tài khoản bootstrap chỉ được tạo khi có **cả hai** biến môi trường và chưa tồn tại. Không có tài khoản/mật khẩu mặc định trong source. Chạy mặc định dùng H2 in-memory; dữ liệu sẽ mất khi backend khởi động lại.
 
-Chạy profile MySQL cần tự cung cấp `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` và bật `SPRING_PROFILES_ACTIVE=mysql`. Dùng secret manager hoặc biến môi trường, không ghi credential vào Git. Môi trường triển khai phải phục vụ qua HTTPS để cookie session có thuộc tính `Secure`.
+Chạy profile PostgreSQL cần tự cung cấp `DATABASE_URL` (dạng `jdbc:postgresql://...`), `DATABASE_USERNAME`, `DATABASE_PASSWORD` và bật `SPRING_PROFILES_ACTIVE=postgresql`. Dùng secret manager hoặc biến môi trường, không ghi credential vào Git. Môi trường triển khai phải phục vụ qua HTTPS để cookie session có thuộc tính `Secure`.
 
 Kiểm thử backend:
 
@@ -78,5 +78,3 @@ npm run build
 - Điểm vào: `GET /api/v1/auth/csrf`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`; API quản trị: `/api/v1/admin/users`.
 
 Xem contract, acceptance criteria, Scrum process, test matrix, blocker và nguồn tham khảo tại [báo cáo M1](reports/M1-khung-ung-dung-tich-hop.md).
-
-<!-- Ghi chú thử nghiệm push M1. -->

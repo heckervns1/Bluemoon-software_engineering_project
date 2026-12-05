@@ -35,7 +35,7 @@ Mỗi người nhận **một module code + một phần báo cáo/kiểm thử 
 | ID  | Task                                                                                  | Owner                    | Trạng thái | Chờ task nào     | Hạn  |
 | --- | ------------------------------------------------------------------------------------- | ------------------------ | ------------ | ------------------ | ----- |
 | T01 | Chốt loại khoản thu, công thức và đơn giá demo | M1 + cả nhóm | In Progress — quy tắc tại SRS §7; cấu hình tại §2.2 | — | 01/12 |
-| T02 | Khởi tạo app, auth/role và API contract ban đầu                                  | M1                       | Done         | —                 | 02/12 |
+| T02 | Khởi tạo app, auth/role và API contract ban đầu (Java 17, PostgreSQL) | M1 | Done | — | 02/12 |
 | T03 | Chốt SRS, schema/ERD và wireframe                                                   | M1–M5                   | In Progress — bản nháp hoàn tất, chờ review nhóm | — | 02/12 |
 | T04 | Database + API căn hộ/cư dân/xe/chỉ số điện nước                            | M2                       | Blocked      | T03                | 05/12 |
 | T05 | Engine tính khoản thu, tạo công nợ và API ghi nhận thanh toán                 | M3                       | Blocked      | T03                | 05/12 |

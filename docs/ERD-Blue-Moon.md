@@ -194,5 +194,3 @@ Chỉ tạo index cơ bản cho bộ lọc/join thường gặp:
 - `APARTMENT_OWNER(person_id, apartment_id)` để tra các căn hộ thuộc một người.
 - `CHARGE(billing_period_id, household_id, fee_type_id)` và `PAYMENT_ALLOCATION(charge_id, payment_id)` để tra công nợ theo kỳ.
 - `METER_READING(apartment_id, fee_type_id, period_id)` để lấy chỉ số theo kỳ.
-
-**Trạng thái:** Đây là mô hình thiết kế T03, chưa phải migration hoặc schema đã triển khai.

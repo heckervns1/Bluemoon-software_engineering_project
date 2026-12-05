@@ -13,9 +13,9 @@ Tài liệu T03: [SRS Blue Moon](docs/T03-SRS-Blue-Moon.md), [ERD và mô hình 
 - [Báo cáo M4 — giao diện quản lý](reports/M4-giao-dien-quan-ly.md)
 - [Báo cáo M5 — giao diện thu phí và thống kê](reports/M5-giao-dien-thu-phi-thong-ke.md)
 
-Mỗi thành viên chỉ cập nhật báo cáo mang mã của mình; chỉ ghi test/kết quả đã chạy và bằng chứng thật. Phí ngoài nội dung đã được nhóm xác nhận vẫn là giả định demo. Không commit mật khẩu, token hay dữ liệu cư dân/thanh toán thật.
+Mỗi thành viên chỉ cập nhật báo cáo mang mã của mình; chỉ ghi test/kết quả đã chạy và bằng chứng thật. Không commit mật khẩu, token hay dữ liệu cư dân/thanh toán thật.
 
-Báo cáo M1 ghi phạm vi, hợp đồng API, tiêu chí nghiệm thu và kết quả kiểm thử; tài liệu T03 mới đối chiếu các trang liên quan của slide và báo cáo mẫu (xem [SRS §9](docs/T03-SRS-Blue-Moon.md#9-truy-vết-yêu-cầu-và-căn-cứ)). T02 hoàn tất trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration) tại commit [`530bc62`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/530bc62); branch chưa merge vào `main`. Slide môn học nêu phí vệ sinh 6.000đ/người/tháng, thu một lần/năm. Các mức phí diện tích và xe trong kế hoạch hiện là giả định demo chưa được PO/nhóm xác nhận; không phải biểu phí chính thức. Stack được chốt cho T02 là PostgreSQL và Java 17; điện/nước cần biểu giá theo kỳ.
+Phí vệ sinh theo slide môn học là 6.000đ/người/tháng, thu gộp mỗi năm. Các mức phí diện tích và phương tiện được PO xác nhận để dùng làm giá demo, không phải biểu phí chính thức; điện/nước cần cấu hình đơn giá theo kỳ. SRS ghi nguồn và truy vết yêu cầu T03 (xem [§9](docs/T03-SRS-Blue-Moon.md#9-truy-vết-yêu-cầu-và-căn-cứ)).
 
 ## Stack và trạng thái
 

@@ -35,7 +35,7 @@ Tài liệu môn học mô tả **hệ thống quản lý hộ khẩu/nhân kh�
 
 **Cấu hình trước khi sử dụng:** xác định năm tính phí vệ sinh, đơn giá tiện ích theo kỳ và đích/tài khoản của QR duy nhất. Không ghi thông tin tài khoản hoặc QR thật vào source. Bản nháp này không quy định gộp nhiều khoản phải thu vào một lần chuyển.
 
-**Stack đã chốt cho T02:** backend Java 17; PostgreSQL là cơ sở dữ liệu triển khai, H2 chỉ dùng cho phát triển/kiểm thử cục bộ.
+**Stack:** backend Java 17; PostgreSQL là cơ sở dữ liệu triển khai, H2 chỉ dùng cho phát triển/kiểm thử cục bộ.
 
 ## 3. Tác nhân và quyền
 

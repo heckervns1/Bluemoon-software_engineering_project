@@ -96,6 +96,18 @@ public class ApiExceptionHandler {
 				request));
 	}
 
+	@ExceptionHandler(vn.bluemoon.api.billing.BillingBusinessException.class)
+	public ResponseEntity<ProblemDetail> billingError(
+        vn.bluemoon.api.billing.BillingBusinessException exception,
+        HttpServletRequest request) {
+    	return response(exception.getStatus(), problem(
+            exception.getStatus(),
+            exception.getStatus().getReasonPhrase(),
+            exception.getMessage(),
+            exception.getCode(),
+            request));
+	}
+	
 	private ProblemDetail problem(
 			HttpStatus status,
 			String title,
@@ -115,4 +127,6 @@ public class ApiExceptionHandler {
 				.contentType(MediaType.APPLICATION_PROBLEM_JSON)
 				.body(problem);
 	}
+	
 }
+

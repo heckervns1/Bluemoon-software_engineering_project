@@ -39,10 +39,10 @@
 |---|---|---|---|
 | 01/12 |  |  |  |
 | 02/12 | Thảo luận và chốt phương án làm việc  | đã chốt thành công Công nghệ sử dụng | Xây dựng database (đang chờ T03) |
-| 03/12 |  |  |  |
+| 03/12 | Bắt đầu xây dựng database và các API|  |  |
 | 04/12 |  |  |  |
 | 05/12 |  |  |  |
-| 06/12 |  |  |  |
+| 06/12 | Xây dựng xong Database và API căn hộ|  | hoàn thiện nốt các API còn lại |
 | 07/12 |  |  |  |
 | 08/12 |  |  |  |
 | 09/12 |  |  |  |

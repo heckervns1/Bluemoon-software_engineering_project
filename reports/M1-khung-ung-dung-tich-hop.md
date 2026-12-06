@@ -263,22 +263,12 @@ Một task/story chỉ `Done` khi: code đã review và tích hợp; tiêu chí 
 
 ### 5.3 Phụ thuộc và tích hợp liên module
 
-<<<<<<< HEAD
-
-| Module | Bàn giao cần chốt với M1                                                             | Trạng thái repo ngày 01/12      |
-| ------ | ---------------------------------------------------------------------------------------- | ---------------------------------- |
-| M2     | Schema/API căn hộ, cư dân, xe, chỉ số; status/error/role của endpoint             | Chưa có source; chưa tích hợp |
-| M3     | API khoản thu/công nợ/thanh toán; yêu cầu chống tạo trùng và quyền cập nhật | Chưa có source; chưa tích hợp |
-| M4     | Cùng-origin API client, hợp đồng CRUD và xử lý 401/403/Problem Detail             | Chưa có source; chưa tích hợp |
-| M5     | API thu tiền/công nợ/thống kê; trạng thái thanh toán và contract lỗi           | Chưa có source; chưa tích hợp |
-=======
 | Module | Tích hợp hiện tại |
 |---|---|---|
 | M2 | Chưa tích hợp vào nền M1 |
 | M3 | Chưa tích hợp vào nền M1 |
 | M4 | Chưa tích hợp vào nền M1 |
 | M5 | Chưa tích hợp vào nền M1 |
->>>>>>> origin/m1-app-auth-integration
 
 M1 cung cấp DTO/contract và khung kiểm thử; mỗi owner vẫn phải bổ sung test cho module mình. Không tạo success-shaped mock hoặc ghi “đã nối API” khi chưa có endpoint thực. Mock phía UI phải đặt ở adapter rõ ràng để thay bằng API thật, không trộn dữ liệu mẫu vào service production.
 

@@ -1,17 +1,80 @@
-# Bluemoon-software_engineering_project
+# Blue Moon — quản lý căn hộ và thu phí
 
-## Kế hoạch và báo cáo thành viên
+Web app MVP cho Ban quản trị và kế toán quản lý căn hộ/cư dân, các khoản thu, thanh toán, công nợ và thống kê.
 
-Kế hoạch triển khai 10 ngày và hướng dẫn cập nhật báo cáo được lưu tại [docs/Ke-hoach-10-ngay-Blue-Moon.md](docs/Ke-hoach-10-ngay-Blue-Moon.md). Developers dùng [nhật ký Daily Scrum 15 phút (01–10/12)](docs/Daily-Scrum.md) để phối hợp. Mỗi thành viên chỉ cập nhật mẫu báo cáo của mình:
+## Kế hoạch và báo cáo
 
-- [M1 – Khung ứng dụng, xác thực và tích hợp](reports/M1-khung-ung-dung-tich-hop.md)
-- [M2 – Cơ sở dữ liệu và API quản lý dữ liệu](reports/M2-du-lieu-va-api.md)
-- [M3 – Tính phí, công nợ và thanh toán](reports/M3-tinh-phi-cong-no-thanh-toan.md)
-- [M4 – Giao diện quản lý căn hộ, cư dân, xe và chỉ số](reports/M4-giao-dien-quan-ly.md)
-- [M5 – Giao diện khoản thu, thanh toán và thống kê](reports/M5-giao-dien-thu-phi-thong-ke.md)
+Tài liệu T03: [SRS Blue Moon](docs/T03-SRS-Blue-Moon.md), [ERD và mô hình dữ liệu](docs/ERD-Blue-Moon.md), [wireframe low-fidelity MVP](docs/Wireframe-MVP-Blue-Moon.md). Đây là bản nháp để review; các quyết định đang chờ PO/nhóm được liệt kê trong từng tài liệu.
 
-## Trạng thái M1
+- [Kế hoạch 10 ngày](docs/Ke-hoach-10-ngay-Blue-Moon.md)
+- [Báo cáo M1 — khung ứng dụng, xác thực và tích hợp](reports/M1-khung-ung-dung-tich-hop.md)
+- [Báo cáo M2 — database và API quản lý dữ liệu](reports/M2-du-lieu-va-api.md)
+- [Báo cáo M3 — tính phí, công nợ và thanh toán](reports/M3-tinh-phi-cong-no-thanh-toan.md)
+- [Báo cáo M4 — giao diện quản lý](reports/M4-giao-dien-quan-ly.md)
+- [Báo cáo M5 — giao diện thu phí và thống kê](reports/M5-giao-dien-thu-phi-thong-ke.md)
 
-Báo cáo M1 ghi phạm vi, hợp đồng API, tiêu chí nghiệm thu và kết quả kiểm thử; tài liệu slide/báo cáo mẫu được nhắc trong ghi chú nhưng file nguồn chưa có trong repo/Library để xác minh. T02 hoàn tất trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration) tại commit [`530bc62`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/530bc62); branch chưa merge vào `main`. Nhóm đã chốt đơn giá demo trong kế hoạch ngày 02/12/2026; đây không phải biểu phí chính thức. Stack vẫn cần nhóm xác nhận và điện/nước cần biểu giá theo kỳ.
+Mỗi thành viên chỉ cập nhật báo cáo mang mã của mình; chỉ ghi test/kết quả đã chạy và bằng chứng thật. Không commit mật khẩu, token hay dữ liệu cư dân/thanh toán thật.
 
-Developers dùng nhật ký Daily Scrum liên kết ở trên để phối hợp và điều chỉnh Sprint Backlog; đây không phải biểu mẫu báo cáo cho trưởng nhóm.
+Phí vệ sinh theo slide môn học là 6.000đ/người/tháng, thu gộp mỗi năm. Các mức phí diện tích và phương tiện được PO xác nhận để dùng làm giá demo, không phải biểu phí chính thức; điện/nước cần cấu hình đơn giá theo kỳ. SRS ghi nguồn và truy vết yêu cầu T03 (xem [§9](docs/T03-SRS-Blue-Moon.md#9-truy-vết-yêu-cầu-và-căn-cứ)).
+
+## Stack và trạng thái
+
+- **API:** Java 17, Spring Boot 4.2, Spring Security, JPA/Flyway.
+- **Web:** React, TypeScript, Vite.
+- **Database:** PostgreSQL cho profile triển khai; H2 trong bộ nhớ để phát triển/kiểm thử cục bộ.
+- **Trạng thái hiện tại:** M1 xây nền ứng dụng/xác thực/API lỗi; các module nghiệp vụ M2–M5 được phát triển riêng, chưa giả định đã tích hợp.
+
+## Yêu cầu môi trường
+
+- JDK 17 (Maven wrapper được cung cấp; không cần cài Maven toàn hệ thống).
+- Node.js phù hợp với Vite hiện hành (Node 20.19+ hoặc 22.12+); npm.
+- PostgreSQL chỉ cần khi chạy profile `postgresql`; test mặc định dùng H2.
+
+## Chạy backend
+
+```bash
+cd backend
+export BLUEMOON_ADMIN_USERNAME='<ten-quan-tri-vien>'
+export BLUEMOON_ADMIN_PASSWORD='<mat-khau-ngau-nhien-tu-12-ky-tu-tro-len>'
+./mvnw spring-boot:run
+```
+
+Tài khoản bootstrap chỉ được tạo khi có **cả hai** biến môi trường và chưa tồn tại. Không có tài khoản/mật khẩu mặc định trong source. Chạy mặc định dùng H2 in-memory; dữ liệu sẽ mất khi backend khởi động lại.
+
+Chạy profile PostgreSQL cần tự cung cấp `DATABASE_URL` (dạng `jdbc:postgresql://...`), `DATABASE_USERNAME`, `DATABASE_PASSWORD` và bật `SPRING_PROFILES_ACTIVE=postgresql`. Dùng secret manager hoặc biến môi trường, không ghi credential vào Git. Môi trường triển khai phải phục vụ qua HTTPS để cookie session có thuộc tính `Secure`.
+
+Kiểm thử backend:
+
+```bash
+cd backend
+./mvnw test
+```
+
+## Chạy frontend
+
+Ở terminal khác, tại thư mục repo:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite proxy `/api` tới backend tại `http://localhost:8080`. Frontend/backend phải cùng origin qua proxy; CORS wildcard không được cấu hình.
+
+Build/kiểm tra frontend:
+
+```bash
+cd frontend
+npm run lint
+npm run build
+```
+
+## Hợp đồng M1
+
+- API prefix `/api/v1`; đăng nhập trả session cookie HttpOnly, request thay đổi dữ liệu cần CSRF header.
+- `ADMIN` quản lý user; `ACCOUNTANT` không truy cập `/api/v1/admin/**`. Tất cả API khác cũng yêu cầu đăng nhập; mỗi module phải chốt quyền cụ thể trước tích hợp.
+- Lỗi API dùng `application/problem+json` theo RFC 9457, bổ sung `code` và `fieldErrors` khi có.
+- Điểm vào: `GET /api/v1/auth/csrf`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`; API quản trị: `/api/v1/admin/users`.
+
+Xem contract, acceptance criteria, Scrum process, test matrix, blocker và nguồn tham khảo tại [báo cáo M1](reports/M1-khung-ung-dung-tich-hop.md).

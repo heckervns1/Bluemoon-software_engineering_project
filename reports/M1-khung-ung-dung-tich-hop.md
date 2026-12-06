@@ -1,7 +1,12 @@
 # Báo cáo cá nhân M1 – Khung ứng dụng, xác thực và tích hợp
 
+<<<<<<< HEAD
 > **Người thực hiện:** Trương Đỗ Quốc Anh  |  **Vai trò nhóm:** Nhóm trưởng; đang kiêm Product Owner (PO) và Scrum Master (SM)
 > **Cập nhật:** 03/12/2026  |  **Trạng thái:** Nền M1 và sửa lỗi race condition đã được review, kiểm thử và push trên nhánh [`m1-app-auth-integration`](https://github.com/heckervns1/Bluemoon-software_engineering_project/tree/m1-app-auth-integration), commit [`530bc62`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/530bc62); 14 kiểm thử backend, lint và build frontend đạt. T02 hoàn tất trên branch; tích hợp end-to-end M2–M5 và MySQL thật thuộc các bước tích hợp/triển khai tiếp theo.
+=======
+> **Người thực hiện:** Trương Đỗ Quốc Anh
+> **Cập nhật:** 05/12/2026
+>>>>>>> origin/m1-app-auth-integration
 
 ## 1. Mục tiêu, phân công và phạm vi
 
@@ -12,10 +17,9 @@
 - Khởi tạo và ghi lại cách chạy ứng dụng; thống nhất cấu hình môi trường và nền tảng backend/frontend.
 - Thiết lập đăng nhập, phiên làm việc và vai trò `ADMIN`/`ACCOUNTANT`; bảo vệ API từ phía server.
 - Định nghĩa API contract chung, xác thực đầu vào và định dạng lỗi dùng thống nhất.
-- Chốt tiêu chí nghiệm thu với nhóm; giữ taskboard, hỗ trợ tháo gỡ phụ thuộc và tích hợp module.
-- Thiết lập kiểm thử API/tích hợp; chỉ báo module đã tích hợp khi có bằng chứng chạy thật.
+- Thiết lập kiểm thử API/tích hợp; xác minh contract khi các module bàn giao.
 
-**Không thuộc phần M1:** CRUD căn hộ/cư dân/xe/chỉ số (M2), nghiệp vụ tính phí/công nợ/thanh toán (M3), màn hình quản lý (M4), màn hình khoản thu/thống kê (M5). Trong trạng thái repo được khảo sát ngày 01/12/2026, các module này **chưa có trong source**, vì vậy không được tính là đã tích hợp.
+**Không thuộc phần M1:** CRUD căn hộ/cư dân/xe/chỉ số (M2), nghiệp vụ tính phí/công nợ/thanh toán (M3), giao diện quản lý (M4) và khoản thu/thống kê (M5). Các module này chưa tích hợp vào nền M1.
 
 ## 2. Bối cảnh, người dùng và quy tắc phạm vi
 
@@ -36,8 +40,9 @@ MVP theo kế hoạch nhóm có quản lý căn hộ/cư dân, xe và chỉ số
 
 Mọi API `/api/v1/**` yêu cầu xác thực, trừ endpoint đăng nhập và lấy CSRF token. `ADMIN` có quyền rộng hơn nhưng không thay thế kiểm tra quyền theo từng endpoint; M2–M5 phải khai báo quyền nghiệp vụ của từng API trước khi tích hợp. M1 không coi việc ẩn nút trên giao diện là kiểm soát truy cập.
 
-### 2.3 Giả định, quyết định và nội dung chờ xác nhận
+### 2.3 Cấu hình kỹ thuật
 
+<<<<<<< HEAD
 
 | Hạng mục                            | Quyết định/giả định cho lần hiện thực M1                                                                                                                                                                                                            | Trạng thái                                                                                                                                  |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -73,6 +78,16 @@ Các tên tài liệu và vị trí dưới đây được ghi trong ghi chú tr
 | `[studocu.com] - Quản Lý Thu Phí Chung Cư BlueMoon - Nhóm 4 - Môn BTL 149468.pdf`, tr.118–125                                 | Bảng test có cả trạng thái`FAIL`. Ghi nhận lỗi/thất bại rõ ràng hữu ích hơn báo cáo chỉ có kết quả xanh; tuy nhiên mọi lỗi còn mở phải có owner và không được đánh dấu nghiệm thu xong. Không sao chép kết quả/đơn giá của nhóm khác.                                                                                                                                                     |
 
 **Áp dụng vào M1:** duy trì chuỗi yêu cầu → tiêu chí nghiệm thu → endpoint/implementation → test; ghi rõ môi trường và lệnh chạy; giữ thất bại/blocker trong log cho tới khi giải quyết; kiểm tra liên kết/tài liệu trước khi publish. Báo cáo nhóm 9 mô tả Daily Scrum theo ba câu hỏi và phân vai PO/SM riêng (§3.3); đó là cách làm của nhóm ấy, không phải bắt buộc theo Scrum Guide. Nhóm hiện tại đang để một người kiêm PO+SM; đây là quyết định tổ chức nội bộ, không biến Daily Scrum thành buổi báo cáo cho người này. Theo Scrum Guide, Developers dùng Daily Scrum để kiểm tra tiến độ hướng tới Sprint Goal và điều chỉnh kế hoạch; format thuộc quyền Developers.
+=======
+| Hạng mục | Quyết định M1 | Ghi chú |
+|---|---|---|
+| Stack | Spring Boot backend, React + TypeScript frontend, PostgreSQL cho môi trường triển khai; Java 17. Dùng H2 riêng cho phát triển/kiểm thử cục bộ. | PostgreSQL profile dùng driver PostgreSQL/Flyway PostgreSQL; H2 giữ cho kiểm thử |
+| Xác thực | Phiên server-side qua cookie và CSRF cho SPA cùng origin; không lưu mật khẩu/token trong `localStorage`. | Quyết định kỹ thuật M1; kiểm thử trong ứng dụng |
+| Cấp tài khoản đầu tiên | Không có tài khoản/mật khẩu mặc định trong source. Tài khoản quản trị ban đầu chỉ tạo khi biến môi trường bootstrap được cấu hình; quản trị viên tạo tài khoản kế toán sau khi đăng nhập. | Cần nhóm cấu hình secret ngoài Git |
+| Quy tắc T03 | Xem [SRS §§2.2 và 7](../docs/T03-SRS-Blue-Moon.md); module nghiệp vụ T03 không thuộc phạm vi triển khai M1. | SRS là nguồn chuẩn của các quy tắc. |
+
+**Tương thích PostgreSQL:** profile `postgresql` dùng `org.postgresql.Driver` và Flyway PostgreSQL support. Migration dùng `GENERATED BY DEFAULT AS IDENTITY`, tương thích với PostgreSQL và H2 khi kiểm thử; H2 chạy không cần MySQL compatibility mode. `pom.xml` đặt Java release ở 17.
+>>>>>>> origin/m1-app-auth-integration
 
 ## 3. Kiến trúc và hợp đồng API M1
 
@@ -80,8 +95,8 @@ Các tên tài liệu và vị trí dưới đây được ghi trong ghi chú tr
 
 - **React + TypeScript:** ứng dụng trình duyệt; màn hình M4/M5 do các owner đó thực hiện. M1 chỉ cung cấp khung chạy và luồng đăng nhập tối thiểu.
 - **Spring Boot / Spring Security:** API JSON, xác thực session, kiểm tra role ở server, validation và xử lý lỗi tập trung.
-- **MySQL:** cơ sở dữ liệu khi chạy theo cấu hình triển khai. Dữ liệu người dùng/role thuộc nền M1; bảng nghiệp vụ căn hộ/cư dân/thu phí do M2/M3 thống nhất schema/migration sau.
-- **H2:** profile phát triển/kiểm thử thay thế khi máy chưa có MySQL; không đại diện cho kiểm thử tương thích production MySQL.
+- **PostgreSQL:** cơ sở dữ liệu khi chạy theo cấu hình triển khai. Dữ liệu người dùng/role thuộc nền M1; bảng nghiệp vụ căn hộ/cư dân/thu phí do M2/M3 thống nhất schema/migration sau.
+- **H2:** profile phát triển/kiểm thử cục bộ; không thay thế kiểm thử tương thích PostgreSQL.
 - **Cùng origin:** trong dev, frontend proxy `/api` tới backend; triển khai phải phục vụ qua HTTPS, tránh CORS wildcard và không để frontend tự cấp quyền.
 
 Sơ đồ triển khai sau khi hoàn thành M1:
@@ -91,7 +106,7 @@ Trình duyệt React
   ├─ Cookie phiên HttpOnly + token CSRF cho request ghi dữ liệu
   └─ /api/v1/*  →  Spring Boot / Spring Security
                          ├─ xác thực, role, API lỗi thống nhất
-                         └─ MySQL (triển khai) / H2 (dev-test)
+                         └─ PostgreSQL (triển khai) / H2 (dev-test)
 ```
 
 ### 3.2 Quy ước chung
@@ -165,6 +180,7 @@ M2–M5 giữ cùng cấu trúc, thống nhất `code` trước khi tích hợp;
 
 Các tiêu chí dưới đây nối nhu cầu → yêu cầu → kiểm chứng. Trước khi code/test xong, trạng thái phải là **Chưa chạy/Chưa xác nhận**; chỉ cập nhật Pass khi có test/log thực tế.
 
+<<<<<<< HEAD
 
 | ID    | Yêu cầu / user story                                                                                                          | Tiêu chí nghiệm thu                                                                                                                                    | Bằng chứng / trạng thái                                                                                 |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -210,6 +226,20 @@ Một task/story chỉ `Done` khi: code đã review và tích hợp; tiêu chí 
 ## 6. Thiết kế kiểm thử và trạng thái tích hợp
 
 ### 6.1 Chiến lược
+=======
+| ID | Yêu cầu / user story | Tiêu chí nghiệm thu | Bằng chứng / trạng thái |
+|---|---|---|---|
+| AC-01 | Với vai trò Developer, tôi muốn khởi chạy ứng dụng từ README để cả nhóm có môi trường tích hợp thống nhất. | Lệnh cài/build/run được ghi rõ; build sạch trên môi trường yêu cầu; không cần secret commit. | Maven test và frontend lint/build đạt trên workspace; PostgreSQL 17 profile/migration smoke-test đạt; clean checkout chưa xác nhận |
+| AC-02 | Với vai trò ADMIN/ACCOUNTANT, tôi muốn đăng nhập an toàn để dùng đúng phần được phép. | Tài khoản chỉ có từ bootstrap/env hoặc tạo bởi ADMIN; mật khẩu không lưu plaintext; login đúng tạo phiên; sai thông tin trả `401` chung. | Đạt trong MockMvc; bootstrap không có credential mặc định |
+| AC-03 | Với vai trò người dùng, tôi muốn xem phiên và đăng xuất để biết ai đang dùng hệ thống và kết thúc phiên. | `/auth/me` trả username/role, không trả password/hash; logout hủy phiên; request tiếp theo không xác thực trả `401`. | Đạt trong MockMvc/session test |
+| AC-04 | Với vai trò kế toán, tôi chỉ muốn dùng API nghiệp vụ chứ không quản trị tài khoản. | `/admin/**` trả `403` cho `ACCOUNTANT`; ADMIN được phép qua security filter; API nghiệp vụ vẫn bắt buộc login. | Đạt cho quyền `/admin/users`; API nghiệp vụ M2–M5 chưa có |
+| AC-05 | Với vai trò API client, tôi muốn lỗi cùng format để giao diện hiển thị nhất quán. | Auth/validation/not-found/conflict có status và Problem Detail/code đúng; không lộ stack trace/secret. | Đạt cho lỗi auth, validation và conflict đã kiểm thử; not-found chưa có test chuyên biệt |
+| AC-06 | Với vai trò ứng dụng SPA, tôi muốn request thay đổi dữ liệu chống CSRF. | Endpoint CSRF cấp token; request ghi thiếu/sai token bị từ chối; request đúng token qua security filter. | Đạt trong MockMvc cho POST quản trị và logout |
+| AC-07 | Với vai trò M2–M5, tôi muốn hợp đồng ổn định để phát triển song song. | Endpoint/role/request/response/error được ghi rõ; mock được phân biệt với API thật. | Contract M1 được ghi lại; module nghiệp vụ chưa tích hợp |
+## 5. Kiểm thử và trạng thái tích hợp
+
+### 5.1 Chiến lược
+>>>>>>> origin/m1-app-auth-integration
 
 1. **Unit:** service validation, bootstrap account, mapping authority, formatter/error mapping.
 2. **Web/security integration:** MockMvc qua Spring Security filter với H2; login/session, CSRF, 401/403, role và Problem Detail.
@@ -217,7 +247,7 @@ Một task/story chỉ `Done` khi: code đã review và tích hợp; tiêu chí 
 4. **Build smoke:** backend Maven wrapper test/package và frontend install/build/test.
 5. **Sau khi M2–M5 sẵn sàng:** test API-to-UI từng luồng trước, sau đó luồng end-to-end và regression; ghi version/commit của module liên quan.
 
-### 6.2 Kịch bản tích hợp M1
+### 5.2 Kịch bản tích hợp M1
 
 
 | ID     | Kịch bản                                              | Kỳ vọng                                                                 | Trạng thái hiện tại                                                              |
@@ -231,8 +261,9 @@ Một task/story chỉ `Done` khi: code đã review và tích hợp; tiêu chí 
 | INT-07 | Request field sai                                       | `400 application/problem+json`, `code` và field error ổn định         | Đạt; malformed JSON chưa có test chuyên biệt                                   |
 | INT-08 | Chạy build/test trên repo sạch                       | Các lệnh trong README chạy được từ clean checkout                  | Chưa chạy clean checkout; Maven test và frontend lint/build đạt trên workspace |
 
-### 6.3 Phụ thuộc và tích hợp liên module
+### 5.3 Phụ thuộc và tích hợp liên module
 
+<<<<<<< HEAD
 
 | Module | Bàn giao cần chốt với M1                                                             | Trạng thái repo ngày 01/12      |
 | ------ | ---------------------------------------------------------------------------------------- | ---------------------------------- |
@@ -240,29 +271,29 @@ Một task/story chỉ `Done` khi: code đã review và tích hợp; tiêu chí 
 | M3     | API khoản thu/công nợ/thanh toán; yêu cầu chống tạo trùng và quyền cập nhật | Chưa có source; chưa tích hợp |
 | M4     | Cùng-origin API client, hợp đồng CRUD và xử lý 401/403/Problem Detail             | Chưa có source; chưa tích hợp |
 | M5     | API thu tiền/công nợ/thống kê; trạng thái thanh toán và contract lỗi           | Chưa có source; chưa tích hợp |
+=======
+| Module | Tích hợp hiện tại |
+|---|---|---|
+| M2 | Chưa tích hợp vào nền M1 |
+| M3 | Chưa tích hợp vào nền M1 |
+| M4 | Chưa tích hợp vào nền M1 |
+| M5 | Chưa tích hợp vào nền M1 |
+>>>>>>> origin/m1-app-auth-integration
 
 M1 cung cấp DTO/contract và khung kiểm thử; mỗi owner vẫn phải bổ sung test cho module mình. Không tạo success-shaped mock hoặc ghi “đã nối API” khi chưa có endpoint thực. Mock phía UI phải đặt ở adapter rõ ràng để thay bằng API thật, không trộn dữ liệu mẫu vào service production.
 
-## 7. Nhật ký công việc M1
+## 6. Kiểm thử hiện tại
 
-Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngày tương lai để trống. Không ghi kết quả test trước khi chạy.
+| Kiểm tra | Lệnh / môi trường | Kết quả |
+|---|---|---|
+| Backend | `./backend/mvnw -f backend/pom.xml test -q` · Java 27 runtime, Java release 17 · H2 + Flyway | Đạt: 14/14 test. |
+| PostgreSQL migration smoke | PostgreSQL 17.12 · profile `postgresql` · endpoint CSRF | Đạt: ứng dụng khởi động, endpoint trả `200`, Flyway V1 được áp dụng và cột `id` là identity. |
+| Frontend | `cd frontend && npm run lint && npm run build` · Node/npm | Đạt: oxlint, TypeScript check và Vite production build. |
+| Chưa xác minh | Tích hợp end-to-end M2–M5 | Phụ thuộc môi trường/module tương ứng. |
 
+### Hạn chế tích hợp
 
-| Ngày      | Công việc và bằng chứng                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Trạng thái / việc tiếp theo                                                                                                                                                                                                                                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 01/12/2026 | Kiểm tra `origin/main`, README, báo cáo M1 và cây source; xác nhận repo ban đầu chỉ có tài liệu. Chọn stack dự thảo Spring Boot + React + TypeScript + MySQL để dựng nền; đối chiếu Scrum Guide, Agile Manifesto, tài liệu Spring/OWASP và RFC 9457. Tạo scaffold backend/frontend, đăng nhập session, role ADMIN/ACCOUNTANT, CSRF, Problem Detail, bootstrap admin qua môi trường, migration người dùng và shell UI đăng nhập. Thêm test MockMvc cho auth/role/CSRF/validation và password policy. Slide/báo cáo mẫu được nhắc trong ghi chú nhưng không có file nguồn để xác minh trực tiếp. | `cd backend && ./mvnw test -q`: 9 test đạt trên H2; `cd frontend && npm run lint && npm run build`: đạt. API login thực tế dùng `application/x-www-form-urlencoded`, không phải JSON. MySQL thật, clean checkout và tích hợp/review M2–M5 chưa xác nhận. |
-| 02/12/2026 | Cập nhật báo cáo theo quyết định của PO: xác nhận các mức giá demo và điện/nước dùng biểu giá cấu hình theo kỳ. | T01 hoàn tất sau khi nhóm chốt đơn giá demo. |
-| 03/12/2026 | Review M1 phát hiện race condition khi tạo username đồng thời; sửa xử lý unique conflict và bootstrap admin, thêm test cho conflict, bootstrap cạnh tranh và constraint khác. Push thay đổi lên branch `m1-app-auth-integration` tại commit `530bc62`. | `./backend/mvnw -f backend/pom.xml test -q`: 14/14 đạt trên H2; `cd frontend && npm ci && npm run lint && npm run build`: đạt. T02 hoàn tất trên branch; API/UI M2–M5 và MySQL thật chưa kiểm thử tích hợp. |
-| 04/12/2026 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                                                                            |
-| 05/12/2026 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                                                                            |
-| 06/12/2026 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                                                                            |
-| 07/12/2026 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                                                                            |
-| 08/12/2026 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                                                                            |
-| 09/12/2026 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                                                                            |
-| 10/12/2026 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                                                                                                                                                                                                                                                                                                                            |
-
-### Test run log
-
+<<<<<<< HEAD
 
 | Thời điểm | Lệnh / môi trường                                                     | Kết quả thật                                                                                                                                                            | Commit / evidence                                                                                                                                 |
 | ------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -270,9 +301,17 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 | 01/12/2026   | `cd frontend && npm run lint && npm run build` · Node/npm tại workspace | Đạt: oxlint và TypeScript/Vite production build.                                                                                                                        | Build tạo`frontend/dist/` (ignored); commit code [`5f96794`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/5f96794) |
 | 03/12/2026   | `./backend/mvnw -f backend/pom.xml test -q` · Java 17 · H2 + Flyway | Đạt: 14/14 test; bao gồm unique conflict khi insert cạnh tranh, không ánh xạ constraint khác thành duplicate, bootstrap admin cạnh tranh và xác minh constraint name thực tế H2. | Commit [`530bc62`](https://github.com/heckervns1/Bluemoon-software_engineering_project/commit/530bc62) |
 | 03/12/2026   | `cd frontend && npm ci && npm run lint && npm run build` · Node/npm | Đạt: oxlint, TypeScript check và Vite production build. | Build tạo `frontend/dist/` (ignored); source frontend không đổi |
+=======
+| Hạng mục | Trạng thái |
+|---|---|
+| API nghiệp vụ M2–M5 | Chưa có trong source được kiểm tra; end-to-end phụ thuộc module tương ứng. |
+| Quy tắc/config T03 | Xem [SRS §§2.2 và 7](../docs/T03-SRS-Blue-Moon.md); không thuộc phạm vi auth M1. |
+| Giới hạn đăng nhập | Rate limiting/lockout chưa được triển khai. |
+>>>>>>> origin/m1-app-auth-integration
 
-### Open risks / blockers
+## 7. Tài liệu tham khảo kỹ thuật
 
+<<<<<<< HEAD
 
 | Rủi ro hoặc quyết định                                                                                                                                                                                                    | Tác động                                                                                                        | Owner / cách xử lý                                                                                                                                                   | Trạng thái                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -308,3 +347,11 @@ Chỉ ghi việc đã diễn ra và bằng chứng có thể kiểm tra; ô ngà
 ## 9. Kết luận và phần còn lại
 
 M1 có scaffold Spring Boot/React, đăng nhập session, phân quyền nền, CSRF, hợp đồng lỗi và bootstrap admin qua môi trường. Review đã phát hiện, sửa race condition khi tạo username; branch `m1-app-auth-integration` đã push tại commit `530bc62`. Backend đạt 14/14 test trên H2; frontend lint/build đạt. **T02 Done trên branch**; tích hợp end-to-end với M2–M5 và kiểm thử MySQL thật chưa xác nhận, không đồng nghĩa toàn bộ Sprint Goal đã hoàn thành. PO đã chốt đơn giá demo ngày 02/12; điện/nước cấu hình theo kỳ, chờ biểu giá cụ thể. Các mức demo không phải biểu phí chính thức; slide nguồn chưa có để đối chiếu trực tiếp.
+=======
+1. **Spring Boot – Testing Spring Boot Applications:** https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html
+2. **Spring Security – PasswordEncoder:** https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/password-encoder.html
+3. **Spring Security – CSRF:** https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html
+4. **Spring Framework – Error Responses:** https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+5. **OWASP REST Security Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html
+6. **OWASP Authentication Cheat Sheet:** https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+>>>>>>> origin/m1-app-auth-integration

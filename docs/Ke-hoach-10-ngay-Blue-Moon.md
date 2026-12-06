@@ -15,7 +15,7 @@
 
 ## 1. Phạm vi MVP
 
-Lấy slide làm yêu cầu nền; MVP quản lý căn hộ/chủ sở hữu/hộ cư trú/cư dân/xe, chỉ số tiện ích, khoản thu, thanh toán và báo cáo. Một người có thể sở hữu nhiều căn hộ; quan hệ sở hữu độc lập với cư trú. Quy tắc tính phí, QR và hiệu năng theo [SRS §7](T03-SRS-Blue-Moon.md#7-quy-tắc-nghiệp-vụ). Cấu hình vận hành chưa có giá trị cụ thể được ghi tại [SRS §2.2](T03-SRS-Blue-Moon.md#22-ngoài-phạm-vi-mvp).
+Lấy slide làm yêu cầu nền; MVP quản lý căn hộ/chủ sở hữu/hộ cư trú/cư dân/xe, chỉ số tiện ích, khoản thu, thanh toán và báo cáo. Mỗi căn hộ có tối đa một chủ sở hữu active tại một thời điểm; một người có thể sở hữu nhiều căn hộ đồng thời. Quan hệ sở hữu độc lập với cư trú; chi tiết chuyển chủ và lưu lịch sử theo [SRS §7](T03-SRS-Blue-Moon.md#7-quy-tắc-nghiệp-vụ). Quy tắc tính phí, QR và hiệu năng cũng theo SRS §7. Cấu hình vận hành chưa có giá trị cụ thể được ghi tại [SRS §2.2](T03-SRS-Blue-Moon.md#22-ngoài-phạm-vi-mvp).
 
 ## 2. Bảng đăng ký người nhận việc
 

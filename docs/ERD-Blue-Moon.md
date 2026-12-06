@@ -54,7 +54,7 @@ erDiagram
         bigint id PK
         bigint household_id FK
         string vehicle_type
-        string plate_number
+        varchar(20) plate_number "NOT NULL"
         string status
     }
     FEE_TYPE {
@@ -132,7 +132,7 @@ erDiagram
     APP_USER ||--o{ CHARGE : generates
     APP_USER ||--o{ PAYMENT : records
     APARTMENT ||--o{ HOUSEHOLD : has_occupancy_history
-    APARTMENT ||--o{ APARTMENT_OWNER : owned_by
+    APARTMENT ||--o{ APARTMENT_OWNER : ownership_history_one_active
     PERSON ||--o{ APARTMENT_OWNER : owns
     HOUSEHOLD ||--o{ HOUSEHOLD_RESIDENT : includes
     PERSON ||--o{ HOUSEHOLD_RESIDENT : occupies
@@ -154,17 +154,19 @@ erDiagram
     CHARGE ||--o{ PAYMENT_ALLOCATION : settled_by
 ```
 
+Các quan hệ trong ERD thể hiện toàn bộ lịch sử liên kết. Mỗi căn hộ có tối đa một liên kết `APARTMENT_OWNER` đang active tại một thời điểm; một `PERSON` có thể đồng thời có liên kết active với nhiều căn hộ. Khi đổi chủ, kết thúc liên kết cũ bằng `active_to`/trạng thái inactive và tạo liên kết mới; không xóa lịch sử. Không để các khoảng sở hữu active chồng lấn trên cùng căn hộ.
+
 ## 2. Thực thể và ràng buộc chính
 
 | Thực thể | Vai trò / trường trọng tâm | Khóa và ràng buộc đề xuất |
 |---|---|---|
 | `APP_USER` | Tài khoản nền M1; username, role, trạng thái. | PK `id`; unique username; role giữ đúng enum hiện tại `ADMIN`/`ACCOUNTANT`; không nhân bản thông tin mật khẩu ở bảng nghiệp vụ. |
 | `APARTMENT` | Căn hộ và diện tích dùng cho nghiệp vụ. | PK `id`; unique mã căn; diện tích > 0 nếu phí theo diện tích được bật. |
-| `APARTMENT_OWNER` | Quan hệ sở hữu căn hộ độc lập với việc người đó đang cư trú ở đâu. | PK ghép `(apartment_id, person_id, active_from)`; một người có thể sở hữu nhiều căn hộ; đồng sở hữu chưa được quy định. |
+| `APARTMENT_OWNER` | Quan hệ sở hữu căn hộ độc lập với việc người đó đang cư trú ở đâu; mỗi căn hộ chỉ có tối đa một chủ sở hữu active tại một thời điểm. | PK ghép `(apartment_id, person_id, active_from)`; một người có thể sở hữu nhiều căn hộ cùng lúc; các khoảng sở hữu trên cùng căn hộ không được chồng lấn. Đổi chủ bằng cách kết thúc liên kết cũ và tạo liên kết mới, giữ nguyên lịch sử; không hỗ trợ đồng sở hữu. |
 | `HOUSEHOLD` | Một giai đoạn hộ cư trú gắn căn hộ; lưu lịch sử khi đổi hộ. | PK `id`; FK căn hộ; ngày kết thúc không trước ngày bắt đầu; giới hạn một hộ active/căn hộ chưa được xác nhận. |
 | `PERSON` | Hồ sơ nội bộ của người; vai trò chủ sở hữu tách biệt với cư trú. | PK `id`; chỉ lưu dữ liệu cần thiết; không áp đặt unique citizen ID trong mô hình này. |
 | `HOUSEHOLD_RESIDENT` | Quan hệ người–hộ và khoảng thời gian cư trú. | PK ghép `(household_id, person_id, active_from)` hoặc id riêng; lưu lịch sử; không đếm thành viên đã hết hiệu lực cho kỳ hiện tại. |
-| `VEHICLE` | Phương tiện thuộc hộ, loại xe, biển số, trạng thái. | PK `id`; FK hộ; chuẩn hóa biển số khi tra cứu; không áp đặt uniqueness khi chưa có chính sách. |
+| `VEHICLE` | Phương tiện thuộc hộ, loại xe, biển số, trạng thái. | PK `id`; FK hộ; mọi xe đăng ký phải có `plate_number VARCHAR(20) NOT NULL` (giữ được chữ và số 0 đầu, không lưu kiểu số); ứng dụng loại khoảng trắng đầu/cuối, chuẩn hóa chữ hoa/thường khi so sánh/tra cứu và vẫn hiển thị định dạng dễ đọc; chưa quy định biển số duy nhất hay không. |
 | `FEE_TYPE` | Danh mục khoản thu và căn cứ tính (`PER_PERSON`, `PER_AREA`, `PER_VEHICLE`, `PER_USAGE`, `VOLUNTARY`). | PK `id`; unique `code`; loại đóng góp không mặc định bắt buộc/đơn giá. |
 | `FEE_RATE` | Phiên bản đơn giá và đơn vị theo khoảng hiệu lực. | PK `id`; FK loại thu; VND là số nguyên không âm; đơn vị phải khớp dữ liệu tính (ví dụ VND/kWh hoặc VND/m³); giá demo diện tích/xe được xác nhận cho MVP nhưng không phải biểu phí chính thức. |
 | `BILLING_PERIOD` | Kỳ/đợt thu dùng để gom khoản phải thu và báo cáo. | PK `id`; ngày bắt đầu ≤ ngày kết thúc; trạng thái dự kiến `DRAFT/OPEN/CLOSED`. |

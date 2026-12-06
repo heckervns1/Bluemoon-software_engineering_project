@@ -77,13 +77,17 @@ Căn hộ & cư dân                                      [Thêm căn hộ] [Th�
 
 Chi tiết căn hộ (panel/modal)
 | Mã căn [________] | Tòa/tầng [____] | Diện tích m² [____] |
-| Chủ sở hữu [Tìm/chọn người…] [+] (một người có thể sở hữu nhiều căn) |
+| Chủ sở hữu hiện tại [Tên người…] [Chuyển chủ] |
+| Chủ mới [Tìm/chọn người…] | Ngày hiệu lực [____] |
+| Lịch sử sở hữu: [Người] [Từ ngày] [Đến ngày/trạng thái] |
 | Hộ cư trú [________] | Từ ngày [____] | Đến ngày [____]   |
 | Cư dân: [Tên hiển thị] [Quan hệ] [Bắt đầu] [Kết thúc] [+] |
 |                                      [Hủy] [Lưu thay đổi]  |
 ```
 
-Validation hiển thị tại trường; quan hệ sở hữu tách biệt với thành viên hộ cư trú. Một người có thể sở hữu nhiều căn hộ.
+Mỗi căn hộ chỉ có một chủ sở hữu active tại một thời điểm; chuyển chủ kết thúc liên kết hiện tại và lưu lịch sử. Một người có thể sở hữu nhiều căn hộ đồng thời. Quan hệ sở hữu tách biệt với thành viên hộ cư trú.
+
+Phương tiện đăng ký của hộ: `Loại xe [____]` · `Biển số [____]` (bắt buộc; tối đa 20 ký tự). Lưu biển số dạng văn bản trên phương tiện để giữ chữ và số 0 đầu; loại khoảng trắng đầu/cuối, chuẩn hóa chữ hoa/thường khi so sánh/tra cứu nhưng vẫn hiển thị định dạng dễ đọc. Quy tắc biển số có duy nhất hay không chưa được quyết định.
 
 ## 5. Khoản thu, biểu giá và lập kỳ
 

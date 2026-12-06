@@ -19,7 +19,7 @@ Tài liệu môn học mô tả **hệ thống quản lý hộ khẩu/nhân kh�
 
 - Đăng nhập và đăng xuất tài khoản nội bộ; quyền `ADMIN` và `ACCOUNTANT` theo nền M1.
 - Quản lý căn hộ, hộ cư trú, cư dân và phương tiện đăng ký.
-- Quản lý quan hệ sở hữu căn hộ tách biệt với quan hệ cư trú; một người có thể sở hữu nhiều căn hộ.
+- Quản lý quan hệ sở hữu căn hộ tách biệt với quan hệ cư trú; mỗi căn hộ có tối đa một chủ sở hữu active tại một thời điểm, còn một người có thể đồng thời sở hữu nhiều căn hộ. Chuyển chủ giữ lại lịch sử liên kết.
 - Ghi chỉ số điện/nước theo căn hộ và kỳ.
 - Khai báo loại khoản thu, đơn giá có hiệu lực theo thời gian; lập kỳ thu và tạo khoản phải thu cho hộ.
 - Hiển thị một mã QR thanh toán; yêu cầu chuyển đúng số tiền còn phải nộp. Kế toán xác nhận thủ công việc đã nhận tiền; không tự động đối soát ngân hàng.
@@ -50,7 +50,7 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 ## 4. Quy trình nghiệp vụ mục tiêu
 
 1. Quản trị viên/kế toán đăng nhập.
-2. Nhân viên cập nhật căn hộ, hộ cư trú, cư dân, phương tiện và chỉ số đo trong kỳ.
+2. Nhân viên cập nhật căn hộ, hộ cư trú, cư dân, phương tiện và chỉ số đo trong kỳ. Mỗi căn hộ chỉ có tối đa một chủ sở hữu active; khi chuyển chủ, kết thúc liên kết cũ và tạo liên kết mới, không xóa lịch sử. Mọi phương tiện đăng ký phải có biển số.
 3. Kế toán cấu hình/chọn loại thu và kỳ; hệ thống lấy dữ liệu nguồn thích hợp, tính số phải thu và lưu số lượng, đơn giá, số tiền tại thời điểm lập. Với phí vệ sinh năm, phí của người chuyển đi được lập ngay; người mới đến được đưa vào đợt chạy ngày 28. Mỗi người chỉ chịu một khoản vệ sinh năm cho mỗi năm tính phí, không tính prorata.
 4. Người nộp chuyển đúng số dư phải thanh toán qua mã QR duy nhất được cấu hình. Kế toán kiểm tra và xác nhận thủ công tiền đã nhận; hệ thống chỉ ghi nhận giao dịch đúng số tiền.
 5. Hệ thống cập nhật số đã phân bổ/số dư, tra cứu lịch sử và tổng hợp số hộ đã nộp/tổng tiền theo kỳ hoặc khoản thu.
@@ -61,9 +61,9 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 |---|---|---|
 | FR-01 | Người dùng nội bộ đăng nhập/đăng xuất; giao diện truy vấn phiên hiện tại qua contract xác thực M1. | Must |
 | FR-02 | Hệ thống từ chối truy cập chưa xác thực và kiểm tra quyền theo vai trò ở server; `ACCOUNTANT` không được gọi API quản trị tài khoản. | Must |
-| FR-03 | `ADMIN` quản lý hồ sơ căn hộ gồm mã, tầng, diện tích sử dụng và trạng thái; mã căn hộ không trùng. Quan hệ sở hữu được lưu riêng với quan hệ cư trú; một người có thể sở hữu nhiều căn hộ. | Must |
+| FR-03 | `ADMIN` quản lý hồ sơ căn hộ gồm mã, tầng, diện tích sử dụng và trạng thái; mã căn hộ không trùng. Quan hệ sở hữu được lưu riêng với quan hệ cư trú. Mỗi căn hộ có tối đa một chủ sở hữu active tại một thời điểm; một người có thể đồng thời sở hữu nhiều căn hộ. Khi chuyển chủ, liên kết cũ được kết thúc và liên kết mới được tạo, đồng thời giữ lại lịch sử. | Must |
 | FR-04 | Người dùng được phép quản lý hộ cư trú, thông tin cư dân và thời gian cư trú; hỗ trợ tra cứu theo căn hộ/hộ. Việc chuyển đến/chuyển đi không làm mất lịch sử hoặc tạo khoản vệ sinh năm trùng cho cùng người. | Must |
-| FR-05 | Người dùng được phép đăng ký, cập nhật và ngừng theo dõi phương tiện của hộ; biển số và loại xe phải hợp lệ. | Must nếu thu phí xe được duyệt |
+| FR-05 | Người dùng được phép đăng ký, cập nhật và ngừng theo dõi phương tiện của hộ; mọi xe đăng ký bắt buộc có biển số và loại xe. Lưu biển số tại `VEHICLE.plate_number` dưới dạng PostgreSQL `VARCHAR(20) NOT NULL` để giữ chữ và số 0 đầu; ứng dụng loại khoảng trắng đầu/cuối, chuẩn hóa chữ hoa/thường khi so sánh/tra cứu nhưng hiển thị định dạng dễ đọc, không áp đặt mẫu regex chặt. Chính sách uniqueness biển số chưa được xác nhận. | Must nếu thu phí xe được duyệt |
 | FR-06 | Kế toán/người được phân quyền ghi nhận chỉ số điện/nước cho căn hộ, loại tiện ích và kỳ; chỉ số hiện tại không nhỏ hơn chỉ số trước. Số tiền = (chỉ số mới − chỉ số trước) × đơn giá cấu hình có đơn vị tương ứng. | Must nếu thu tiện ích trong demo |
 | FR-07 | `ADMIN`/người được phân quyền khai báo loại thu và đơn giá theo đơn vị cùng khoảng hiệu lực; thay đổi đơn giá không được làm đổi khoản phải thu đã lập. | Must |
 | FR-08 | Kế toán tạo kỳ thu với tên, loại thu, ngày bắt đầu/kết thúc và trạng thái; hệ thống từ chối kỳ không hợp lệ hoặc tạo trùng theo khóa nghiệp vụ đã thống nhất. | Must |
@@ -96,6 +96,7 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 | BR-05 | Điện/nước tính theo `(chỉ số mới − chỉ số trước) × đơn giá cấu hình`, với đơn vị đo và đơn giá phải khớp (ví dụ kWh hoặc m³). Giá trị đơn giá vẫn là cấu hình/demo, không mặc định là biểu giá chính thức. |
 | BR-06 | Thanh toán chỉ qua một QR đã cấu hình và phải khớp chính xác số dư yêu cầu. Không chấp nhận trả thiếu, trả thừa hay trả một phần; kế toán xác nhận thủ công, không có tự động đối soát ngân hàng trong MVP. |
 | BR-07 | Đề xuất, chưa phải quy tắc PO: nếu phải sửa/hủy giao dịch đã xác nhận, dùng điều chỉnh có audit trail thay vì xóa cứng. Quy trình/quyền không thuộc T03. |
+| BR-08 | Mỗi căn hộ có tối đa một chủ sở hữu active tại cùng thời điểm; một người có thể sở hữu nhiều căn hộ đồng thời. Chuyển chủ kết thúc liên kết sở hữu hiện tại và tạo liên kết mới theo ngày hiệu lực, không xóa lịch sử. Mỗi phương tiện đăng ký phải có biển số lưu tại `VEHICLE`; chưa đặt quy tắc biển số phải duy nhất. |
 
 ## 8. Use case và tiêu chí chấp nhận
 
@@ -119,7 +120,7 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 
 - **Tác nhân chính:** Quản trị viên hoặc người được phân quyền.
 - **Tiền điều kiện:** Đã đăng nhập và có quyền nghiệp vụ.
-- **Luồng chính:** Tìm căn hộ → xem/sửa thông tin căn hộ → thêm/sửa/ngừng liên kết cư dân với hộ và ngày hiệu lực → lưu → hệ thống xác thực mã căn hộ và quan hệ cư trú.
+- **Luồng chính:** Tìm căn hộ → xem/sửa thông tin căn hộ → cập nhật chủ sở hữu (nếu chuyển chủ, kết thúc liên kết active cũ và tạo liên kết mới theo ngày hiệu lực) → thêm/sửa/ngừng liên kết cư dân với hộ và ngày hiệu lực → lưu → hệ thống xác thực mã căn hộ, không có hai chủ sở hữu active cùng lúc và quan hệ cư trú.
 - **Luồng thay thế/lỗi:** Mã trùng hoặc ngày hiệu lực sai → hiển thị lỗi theo trường; bản ghi có liên quan đến khoản đã lập → không xóa cứng dữ liệu làm mất lịch sử.
 - **Hậu điều kiện:** Dữ liệu hiện hành dùng cho kỳ mới; khoản cũ vẫn giữ snapshot.
 
@@ -136,7 +137,8 @@ M1 xác nhận enum vai trò `ADMIN`/`ACCOUNTANT` và luồng phiên đăng nh�
 | AC-07 | Không tạo khoản trùng khi gửi lại yêu cầu lập kỳ; API trả lỗi theo contract M1. |
 | AC-08 | QR được mô tả là một kênh chuyển khoản với xác nhận thủ công; không tuyên bố tích hợp ngân hàng/đối soát tự động hoặc portal cư dân. |
 | AC-09 | Tính tiêu thụ điện/nước theo chênh lệch chỉ số nhân đơn giá cùng đơn vị; thiếu chỉ số/đơn giá thì không lập khoản phải thu. |
-| AC-10 | Một người có thể liên kết sở hữu với nhiều căn hộ; sở hữu không tự động tạo quan hệ cư trú/hộ. |
+| AC-10 | Một người có thể đồng thời sở hữu nhiều căn hộ; một căn hộ không thể có hơn một chủ sở hữu active tại cùng thời điểm. Chuyển chủ kết thúc liên kết cũ, tạo liên kết mới theo ngày hiệu lực và vẫn truy vấn được lịch sử; sở hữu không tự động tạo quan hệ cư trú/hộ. |
+| AC-11 | Tạo phương tiện đăng ký mà thiếu biển số bị từ chối; biển số được lưu tại `VEHICLE.plate_number` kiểu PostgreSQL `VARCHAR(20) NOT NULL`, được loại khoảng trắng đầu/cuối và chuẩn hóa chữ hoa/thường khi tra cứu. Không áp đặt uniqueness biển số cho đến khi có quyết định nghiệp vụ. |
 
 ## 9. Truy vết yêu cầu và căn cứ
 

@@ -12,50 +12,23 @@
 - **Kế toán:** tạo đợt thu, ghi nhận thanh toán, tra cứu công nợ và thống kê.
 - **Cư dân/chủ căn hộ:** bên liên quan và người nộp phí; không phải tác nhân trực tiếp nếu bản đầu không có tài khoản/cổng cư dân.
 
-<<<<<<< HEAD
-**Lưu ý về phạm vi:** ngày 02/12/2026, nhóm chốt các mức dưới đây làm **đơn giá demo của dự án**, không khẳng định đây là biểu phí chính thức của chung cư. Công nghệ/stack vẫn cần nhóm xác nhận; không trình bày giả định là lựa chọn đã thống nhất.
-
-## 1. Phạm vi MVP
-
-Lấy slide làm quy trình và yêu cầu nền, đồng thời đưa các khoản thu bổ sung trong bản nháp Blue Moon vào web app:
-
-- Quản lý căn hộ, cư dân/nhân khẩu và xe đăng ký; đăng nhập, phân quyền cơ bản cho Ban quản trị/kế toán.
-- Tạo khoản thu định kỳ, đợt đóng góp và ghi nhận thanh toán theo căn hộ.
-- **Đơn giá demo nhóm đã chốt (02/12/2026):** vệ sinh 6.000đ/người/tháng, thu gộp mỗi năm (72.000đ/người/năm); dịch vụ 10.000đ/m²/tháng; quản lý 7.000đ/m²/tháng; xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/xe/tháng.
-- Điện/nước: không đặt một mức cố định trong kế hoạch; đơn giá phải cấu hình theo biểu giá áp dụng cho từng kỳ ghi chỉ số.
-- Đóng góp tự nguyện; tra cứu đã nộp/còn thiếu, lịch sử thanh toán và thống kê tổng thu.
-
-**Còn cần quyết định:** stack/công nghệ; có làm QR hiển thị hướng dẫn/mã tĩnh không (hoặc chờ đến cuối nếu còn thời gian); có tích hợp cổng thanh toán không. Không coi QR hay cổng thanh toán là đã tích hợp nếu nhóm chưa xác nhận và kiểm thử.
-=======
 **Quyết định PO T03 ngày 03/12/2026:** các quy tắc đã xác nhận được ghi tại [SRS §7](T03-SRS-Blue-Moon.md#7-quy-tắc-nghiệp-vụ); cấu hình cần thiết được tóm tắt tại [SRS §2.2](T03-SRS-Blue-Moon.md#22-ngoài-phạm-vi-mvp).
 
 ## 1. Phạm vi MVP
 
 Lấy slide làm yêu cầu nền; MVP quản lý căn hộ/chủ sở hữu/hộ cư trú/cư dân/xe, chỉ số tiện ích, khoản thu, thanh toán và báo cáo. Một người có thể sở hữu nhiều căn hộ; quan hệ sở hữu độc lập với cư trú. Quy tắc tính phí, QR và hiệu năng theo [SRS §7](T03-SRS-Blue-Moon.md#7-quy-tắc-nghiệp-vụ). Cấu hình vận hành chưa có giá trị cụ thể được ghi tại [SRS §2.2](T03-SRS-Blue-Moon.md#22-ngoài-phạm-vi-mvp).
->>>>>>> origin/m1-app-auth-integration
 
 ## 2. Bảng đăng ký người nhận việc
 
 Mỗi người nhận **một module code + một phần báo cáo/kiểm thử liên quan**. Điền tên và xác nhận tải công việc trong buổi họp đầu tiên.
 
-<<<<<<< HEAD
-
-| Mã                  | MSSV      | Tên người nhận      | Module code chính                                                                                                            | Phần báo cáo/kiểm thử                                                        | Hạn module |
-| -------------------- | --------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------- |
-| M1 – Nhóm trưởng | 202416859 | Trương Đỗ Quốc Anh | Khung ứng dụng, đăng nhập/phân quyền; tích hợp và xử lý lỗi liên module                                         | Chốt API/tiêu chí nghiệm thu; quy trình; kiểm thử tích hợp               | 06/12       |
-| M2                   | 202417085       | Lê Quốc Vững                     | Database + API căn hộ, cư dân, xe và chỉ số điện/nước                                                              | ERD; đặc tả quản lý cư dân/xe; test API dữ liệu                          | 05/12       |
-| M3                   | 202417049 | Phạm Quỳnh Trang      | Engine tính phí, tạo công nợ và API ghi nhận thanh toán: theo người, diện tích, xe, điện/nước và đóng góp | Quy tắc/tình huống tính phí; use case/activity; test công thức và số dư | 05/12       |
-| M4                   | 202416849       | Nguyễn Vũ Quỳnh Anh                     | UI căn hộ/cư dân/xe và nhập chỉ số điện/nước; nối API M2                                                         | Thiết kế giao diện và ảnh màn hình; test luồng quản lý                  | 06/12       |
-| M5                   | 202416993 | Nguyễn Thị Minh Ngọc | UI khoản thu, thanh toán, công nợ và thống kê; nối API M3                                                             | Test case thanh toán/thống kê; kết quả test và ảnh demo                    | 06/12       |
-=======
-| Mã | Tên người nhận | Module code chính | Phần báo cáo/kiểm thử | Hạn module |
-|---|---|---|---|---|
-| M1 – Nhóm trưởng | --- | Khung ứng dụng, đăng nhập/phân quyền; tích hợp và xử lý lỗi liên module | Chốt API/tiêu chí nghiệm thu; quy trình; kiểm thử tích hợp | 06/12 |
-| M2 | --- | Database + API căn hộ, chủ sở hữu, cư dân, xe và chỉ số điện/nước | ERD; đặc tả quản lý cư dân/xe; test API dữ liệu | 05/12 |
-| M3 | --- | Engine tính phí, tạo công nợ và ghi nhận thanh toán chính xác qua QR: theo người, diện tích, xe, điện/nước và đóng góp | Quy tắc/tình huống tính phí; use case/activity; test công thức, chống trùng và số dư | 05/12 |
-| M4 | --- | UI căn hộ/cư dân/xe và nhập chỉ số điện/nước; nối API M2 | Thiết kế giao diện và ảnh màn hình; test luồng quản lý | 06/12 |
-| M5 | --- | UI khoản thu, thanh toán, công nợ và thống kê; nối API M3 | Test case thanh toán/thống kê; kết quả test và ảnh demo | 06/12 |
->>>>>>> origin/m1-app-auth-integration
+| Mã | MSSV | Tên người nhận | Module code chính | Phần báo cáo/kiểm thử | Hạn module |
+|---|---|---|---|---|---|
+| M1 – Nhóm trưởng | 202416859 | Trương Đỗ Quốc Anh | Khung ứng dụng, đăng nhập/phân quyền; tích hợp và xử lý lỗi liên module | Chốt API/tiêu chí nghiệm thu; quy trình; kiểm thử tích hợp | 06/12 |
+| M2 | 202417085 | Lê Quốc Vững | Database + API căn hộ, chủ sở hữu, cư dân, xe và chỉ số điện/nước | ERD; đặc tả quản lý cư dân/xe; test API dữ liệu | 05/12 |
+| M3 | 202417049 | Phạm Quỳnh Trang | Engine tính phí, tạo công nợ và ghi nhận thanh toán chính xác qua QR: theo người, diện tích, xe, điện/nước và đóng góp | Quy tắc/tình huống tính phí; use case/activity; test công thức, chống trùng và số dư | 05/12 |
+| M4 | 202416849 | Nguyễn Vũ Quỳnh Anh | UI căn hộ/cư dân/xe và nhập chỉ số điện/nước; nối API M2 | Thiết kế giao diện và ảnh màn hình; test luồng quản lý | 06/12 |
+| M5 | 202416993 | Nguyễn Thị Minh Ngọc | UI khoản thu, thanh toán, công nợ và thống kê; nối API M3 | Test case thanh toán/thống kê; kết quả test và ảnh demo | 06/12 |
 
 **Nguyên tắc:** Mỗi module có một owner, tuy nhiên mọi người review chéo, M1 điều phối và tích hợp.
 

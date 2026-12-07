@@ -13,16 +13,6 @@
 
 | Loại khoản thu | Cách tính / dữ liệu cần có | Giá trị kế hoạch | Xác nhận của nhóm / trạng thái |
 |---|---|---|---|
-<<<<<<< HEAD
-| Vệ sinh | Số người × mức theo người × 12 tháng; thu gộp mỗi năm | 6.000đ/người/tháng = 72.000đ/người/năm (demo) | PO xác nhận ngày 02/12/2026 |
-| Dịch vụ | Diện tích căn hộ × mức phí theo tháng | 10.000đ/m²/tháng (demo) | PO xác nhận ngày 02/12/2026 |
-| Quản lý | Diện tích căn hộ × mức phí theo tháng | 7.000đ/m²/tháng (demo) | PO xác nhận ngày 02/12/2026 |
-| Gửi xe | Số lượng theo loại xe × mức phí theo tháng | Xe máy 70.000đ/xe/tháng; ô tô 1.200.000đ/xe/tháng (demo) | PO xác nhận ngày 02/12/2026 |
-| Điện/nước | (Chỉ số mới − chỉ số cũ) × đơn giá cấu hình cho kỳ ghi chỉ số | Chưa có số cố định; cấu hình theo biểu giá áp dụng từng kỳ | Cách quản lý đơn giá được PO xác nhận; chờ biểu giá cụ thể |
-| Đóng góp | Số tiền/đợt do kế toán nhập theo quy tắc nhóm chốt | Không mặc định bắt buộc/định kỳ | Chưa xác nhận |
-
-Các mức được chốt để dùng cho demo và kiểm thử, không phải biểu phí chính thức. Trước khi tính hóa đơn điện/nước cần cung cấp biểu giá cụ thể cho kỳ đó. **Cần ghi trong phần báo cáo:** kỳ áp dụng; xử lý thiếu dữ liệu, số âm, thay đổi chỉ số; quy tắc làm tròn; cách cập nhật số dư. Không ghi kết quả test trước khi chạy.
-=======
 | Vệ sinh | Số người × 6.000đ/tháng × 12; thu một lần/năm, không prorata | 72.000đ/người/năm; người mới đến tính ở đợt ngày 28, người chuyển đi tính ngay; tối đa một lần/người/năm tính phí | PO xác nhận 03/12 |
 | Dịch vụ | Diện tích căn hộ × đơn giá theo tháng | 10.000đ/m²/tháng | PO duyệt làm giá demo 03/12; không phải biểu phí chính thức |
 | Quản lý | Diện tích căn hộ × đơn giá theo tháng | 7.000đ/m²/tháng | PO duyệt làm giá demo 03/12; không phải biểu phí chính thức |
@@ -31,7 +21,6 @@ Các mức được chốt để dùng cho demo và kiểm thử, không phải 
 | Đóng góp | Số tiền/đợt do kế toán nhập theo quy tắc nhóm chốt | Không mặc định bắt buộc/định kỳ | Chưa xác nhận |
 
 Tiền dùng VND; đơn giá demo diện tích/xe không phải biểu phí chính thức. Tiện ích cần chỉ số và đơn giá cùng đơn vị; cấu hình QR/tài khoản được ghi tại [SRS §2.2](../docs/T03-SRS-Blue-Moon.md#22-ngoài-phạm-vi-mvp).
->>>>>>> origin/m1-app-auth-integration
 
 ### Luồng thu phí và thanh toán
 

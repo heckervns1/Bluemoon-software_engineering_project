@@ -8,7 +8,7 @@
 - **Mục tiêu:** cung cấp mô hình dữ liệu và API nhất quán cho các thông tin căn hộ, cư dân/nhân khẩu, xe đăng ký và chỉ số điện/nước.
 - **Phạm vi được giao:** schema/database; CRUD/API dữ liệu; xác thực dữ liệu; kiểm thử API; phối hợp hợp đồng với M1, M3 và M4.
 - **Ngoài phạm vi hoặc chưa xác nhận:** Chưa xác nhận
-- **Stack/cơ sở dữ liệu được nhóm xác nhận:** Spring Boot + Flyway migration (`V1`, `V2`); H2 in-memory (`jdbc:h2:mem:bluemoon`) trong môi trường test (cấu hình DB dùng chung/production: Chưa xác nhận).
+- **Stack/cơ sở dữ liệu được nhóm xác nhận:** Java 17 + Spring Boot + Flyway migration (`V1`, `V2`); PostgreSQL cho môi trường triển khai (theo T03/M1) và H2 in-memory (`jdbc:h2:mem:bluemoon`) cho phát triển/kiểm thử cục bộ.
 
 ## 2. Đầu việc và nội dung cần cập nhật
 
@@ -22,7 +22,7 @@
 
 ### Đặc tả dữ liệu / ERD
 
-- **Liên kết ERD hoặc vị trí sơ đồ:** Chưa xác nhận / chưa đính kèm liên kết sơ đồ.
+- **Liên kết ERD hoặc vị trí sơ đồ:** [ERD và mô hình dữ liệu Blue Moon](../docs/ERD-Blue-Moon.md) và Flyway migration `backend/src/main/resources/db/migration/V2__blue_moon_schema.sql`.
 - **Thực thể và quan hệ chính:** 14 bảng cốt lõi gồm `apartments`, `persons`, `apartment_owners`, `households`, `household_residents`, `vehicles`, `fee_types`, `fee_rates`, `billing_periods`, `meter_readings`, `charges`, `charge_residents`, `payments`, `payment_allocations` (liên kết khóa ngoại với `ON DELETE RESTRICT` và tham chiếu `app_users` ở các bảng ghi nhận/tạo).
 - **Ràng buộc/validate quan trọng:**
   - `apartments`: `uk_apartments_code`, `chk_apartments_area_m2` (`area_m2 > 0`), `chk_apartments_status` (`ACTIVE`, `INACTIVE`).
@@ -30,16 +30,18 @@
   - `vehicles`: `chk_vehicles_status` (`ACTIVE`, `INACTIVE`), chuẩn hóa biển số và tính duy nhất xe đang hoạt động.
   - `meter_readings`: `uk_meter_readings_apt_fee_period`, `chk_meter_readings_prev` (`previous_value >= 0`), `chk_meter_readings_curr` (`current_value >= previous_value`).
   - `charges`, `charge_residents`, `payments`, `payment_allocations`: kiểm tra số lượng/đơn giá/số tiền (`>= 0` hoặc `> 0`), `uk_charges_household_fee_period`, `billing_year >= 2000`, `method = 'QR'`, và `ON DELETE RESTRICT` chặn xóa cứng bản ghi đang được tham chiếu.
-- **Quyết định còn chờ nhóm xác nhận:** Chưa xác nhận stack DB chung của môi trường triển khai và các quy tắc/hợp đồng dữ liệu chi tiết với M1, M3, M4.
+- **Quyết định còn chờ xác nhận/hoàn thiện:** Chuẩn hóa mã lỗi `404`/`409` theo contract M1, bổ sung phân quyền `ADMIN`/`ACCOUNTANT` theo từng endpoint và smoke-test migration `V2` trên PostgreSQL thật.
 
 ### API quản lý dữ liệu
 
 | Tài nguyên/endpoint | Phương thức | Request/response chính | Validate và lỗi | Người dùng module | Trạng thái |
 |---|---|---|---|---|---|
-| Căn hộ (`/api/v1/apartments` - theo test `api01`) | POST / GET / PUT / PATCH | Chưa cập nhật chi tiết schema payload/response | Kiểm tra `area_m2 > 0`, `status`, trùng `code`, ràng buộc FK | Chưa xác nhận | Đã có test (`api01`) |
-| Nhân khẩu, chủ sở hữu, hộ & cư dân (`/api/v1/persons`, `/api/v1/apartment-owners`, `/api/v1/households`, `/api/v1/household-residents` - theo test `api02`, `api03`) | POST / PATCH | Chưa cập nhật chi tiết schema payload/response | Kiểm tra ngày hiệu lực, chủ hộ/hộ active, liên kết cư dân | Chưa xác nhận | Đã có test (`api02`, `api03`) |
-| Xe cư dân (theo test `api04`) | POST | Chưa cập nhật chi tiết endpoint/payload/response | Chuẩn hóa dữ liệu xe và tính duy nhất trạng thái active | Chưa xác nhận | Đã có test (`api04`) |
-| Chỉ số điện/nước (`/api/v1/meter-readings` - theo test `api05`) | POST / GET | Chưa cập nhật chi tiết schema payload/response | `current_value >= previous_value`, unique theo căn hộ/loại phí/kỳ, tính sản lượng | M3 (Chưa xác nhận) | Đã có test (`api05`) |
+| `/api/v1/apartments`, `/api/v1/apartments/{id}`, `/api/v1/apartments/{id}/deactivate` | `GET`, `POST`, `PUT`, `PATCH` | `code`, `building`, `floor`, `areaM2`, `status`; trả về `ApartmentResponse` | `code` không rỗng & không trùng (chuẩn hóa chữ hoa), `areaM2 > 0`, `status` (`ACTIVE`/`INACTIVE`) | M4, M3 | Đã cài đặt & pass `api01` (cần chuẩn hóa mã lỗi & role) |
+| `/api/v1/persons`, `/api/v1/persons/{id}`, `/api/v1/persons/{id}/deactivate` | `GET (?q=)`, `POST`, `PUT`, `PATCH` | `displayName`, `status`; trả về `PersonResponse` | `displayName` không rỗng, `status` (`ACTIVE`/`INACTIVE`) | M4, M3 | Đã cài đặt & pass `api02` (cần chuẩn hóa mã lỗi & role) |
+| `/api/v1/apartment-owners`, `/api/v1/apartment-owners/{apartmentId}/{personId}/end`, `/api/v1/apartments/{apartmentId}/owners`, `/api/v1/persons/{personId}/owned-apartments` | `GET`, `POST`, `PATCH` | `apartmentId`, `personId`, `activeFrom`, `activeTo`; trả về `ApartmentOwnerResponse` | Kiểm tra `activeTo >= activeFrom`, chặn trùng khóa và chỉ 1 chủ sở hữu hiện hành/căn hộ | M4 | Đã cài đặt & pass `api02` (cần chuẩn hóa mã lỗi & role) |
+| `/api/v1/households`, `/api/v1/households/{id}`, `/api/v1/households/{id}/deactivate`, `/api/v1/households/{householdId}/residents`, `/api/v1/household-residents`, `/api/v1/household-residents/{householdId}/{personId}` | `GET (?apartmentId=)`, `POST`, `PUT`, `PATCH` | Hộ: `apartmentId`, `householdCode`, `activeFrom`, `activeTo`, `status`; Cư dân: `householdId`, `personId`, `relationship`, `activeFrom`, `activeTo` | Kiểm tra khoảng ngày hiệu lực, chỉ 1 hộ `ACTIVE`/căn hộ, không trùng bản ghi cư dân cùng `activeFrom` | M4, M3 | Đã cài đặt & pass `api03` (cần chuẩn hóa mã lỗi & role) |
+| `/api/v1/vehicles`, `/api/v1/vehicles/{id}`, `/api/v1/vehicles/{id}/deactivate` | `GET (?householdId=&plate=)`, `POST`, `PUT`, `PATCH` | `householdId`, `vehicleType`, `plateNumber`, `status`; trả về `VehicleResponse` | Chuẩn hóa biển số (chữ hoa, bỏ ký tự đặc biệt), không trùng biển số `ACTIVE` | M4, M3 | Đã cài đặt & pass `api04` (cần sửa filter kết hợp, validate `vehicleType`, mã lỗi & role) |
+| `/api/v1/meter-readings`, `/api/v1/meter-readings/{id}` | `GET (?periodId=&apartmentId=)`, `POST`, `PUT` | `apartmentId`, `feeTypeId`, `periodId`, `previousValue`, `currentValue`, `readAt`; trả về `MeterReadingResponse` kèm `usage` và `recordedBy` | `previousValue >= 0`, `currentValue >= previousValue`, unique `(apartmentId, feeTypeId, periodId)` | M4, M3 | Đã cài đặt & pass `api05` (cần check `PER_USAGE`, chặn sửa kỳ đóng, mã lỗi & role) |
 
 ## 3. Nhật ký cập nhật hằng ngày (01/12–10/12/2026)
 

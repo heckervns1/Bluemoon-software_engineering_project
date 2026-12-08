@@ -1,6 +1,8 @@
 package vn.bluemoon.api.resident.person;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,6 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class PersonService {
+
+    private static final Set<String> ALLOWED_STATUSES = Set.of("ACTIVE", "INACTIVE");
 
     private final PersonRepository personRepository;
 
@@ -24,25 +28,29 @@ public class PersonService {
 
     public PersonResponse findById(Long id) {
         Person person = personRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Person not found: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Person not found: " + id));
         return PersonResponse.from(person);
     }
 
     @Transactional
     public PersonResponse create(PersonRequest request) {
+        String displayName = normalizeDisplayName(request.displayName());
+        String status = normalizeStatus(request.status() != null ? request.status() : "ACTIVE");
+
         Person person = new Person();
-        person.setDisplayName(request.displayName().trim());
-        person.setStatus(request.status() != null ? request.status() : "ACTIVE");
+        person.setDisplayName(displayName);
+        person.setStatus(status);
         return PersonResponse.from(personRepository.save(person));
     }
 
     @Transactional
     public PersonResponse update(Long id, PersonRequest request) {
         Person person = personRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Person not found: " + id));
-        person.setDisplayName(request.displayName().trim());
+                .orElseThrow(() -> new NoSuchElementException("Person not found: " + id));
+
+        person.setDisplayName(normalizeDisplayName(request.displayName()));
         if (request.status() != null) {
-            person.setStatus(request.status());
+            person.setStatus(normalizeStatus(request.status()));
         }
         return PersonResponse.from(personRepository.save(person));
     }
@@ -50,8 +58,23 @@ public class PersonService {
     @Transactional
     public PersonResponse deactivate(Long id) {
         Person person = personRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Person not found: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Person not found: " + id));
         person.setStatus("INACTIVE");
         return PersonResponse.from(personRepository.save(person));
+    }
+
+    private String normalizeDisplayName(String rawName) {
+        if (rawName == null || rawName.isBlank()) {
+            throw new IllegalArgumentException("Display name is required.");
+        }
+        return rawName.trim();
+    }
+
+    private String normalizeStatus(String rawStatus) {
+        String normalized = rawStatus.trim().toUpperCase();
+        if (!ALLOWED_STATUSES.contains(normalized)) {
+            throw new IllegalArgumentException("Unsupported person status: " + rawStatus);
+        }
+        return normalized;
     }
 }

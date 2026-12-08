@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,23 +29,27 @@ public class HouseholdController {
         this.householdService = householdService;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @GetMapping("/households")
     public ResponseEntity<List<HouseholdResponse>> getAll(
             @RequestParam(required = false) Long apartmentId) {
         return ResponseEntity.ok(householdService.findAll(apartmentId));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @GetMapping("/households/{id}")
     public ResponseEntity<HouseholdResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(householdService.findById(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/households")
     public ResponseEntity<HouseholdResponse> create(@Valid @RequestBody HouseholdRequest request) {
         HouseholdResponse created = householdService.create(request);
         return ResponseEntity.created(URI.create("/api/v1/households/" + created.id())).body(created);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/households/{id}")
     public ResponseEntity<HouseholdResponse> update(
             @PathVariable Long id,
@@ -52,6 +57,7 @@ public class HouseholdController {
         return ResponseEntity.ok(householdService.update(id, request));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/households/{id}/deactivate")
     public ResponseEntity<HouseholdResponse> deactivate(
             @PathVariable Long id,
@@ -59,11 +65,13 @@ public class HouseholdController {
         return ResponseEntity.ok(householdService.deactivate(id, activeTo));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @GetMapping("/households/{householdId}/residents")
     public ResponseEntity<List<HouseholdResidentResponse>> getResidents(@PathVariable Long householdId) {
         return ResponseEntity.ok(householdService.getResidents(householdId));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/household-residents")
     public ResponseEntity<HouseholdResidentResponse> addResident(
             @Valid @RequestBody HouseholdResidentRequest request) {
@@ -72,6 +80,7 @@ public class HouseholdController {
                 .body(created);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/household-residents/{householdId}/{personId}")
     public ResponseEntity<HouseholdResidentResponse> updateResidentPeriod(
             @PathVariable Long householdId,

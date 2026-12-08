@@ -1,6 +1,9 @@
 package vn.bluemoon.api.apartment;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class ApartmentService {
+
+    private static final Set<String> ALLOWED_STATUSES = Set.of("ACTIVE", "INACTIVE");
 
     private final ApartmentRepository apartmentRepository;
 
@@ -24,15 +29,18 @@ public class ApartmentService {
 
     public ApartmentResponse findById(Long id) {
         Apartment apartment = apartmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Apartment not found: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Apartment not found: " + id));
         return ApartmentResponse.from(apartment);
     }
 
     @Transactional
     public ApartmentResponse create(ApartmentRequest request) {
         String normalizedCode = normalizeCode(request.code());
+        validateArea(request.areaM2());
+        String status = normalizeStatus(request.status() != null ? request.status() : "ACTIVE");
+
         if (apartmentRepository.existsByCodeIgnoreCase(normalizedCode)) {
-            throw new IllegalArgumentException("Apartment code already exists: " + normalizedCode);
+            throw new IllegalStateException("Apartment code already exists: " + normalizedCode);
         }
 
         Apartment apartment = new Apartment();
@@ -40,7 +48,7 @@ public class ApartmentService {
         apartment.setBuilding(trimToNull(request.building()));
         apartment.setFloor(request.floor());
         apartment.setAreaM2(request.areaM2());
-        apartment.setStatus(request.status() != null ? request.status() : "ACTIVE");
+        apartment.setStatus(status);
 
         return ApartmentResponse.from(apartmentRepository.save(apartment));
     }
@@ -48,11 +56,13 @@ public class ApartmentService {
     @Transactional
     public ApartmentResponse update(Long id, ApartmentRequest request) {
         Apartment apartment = apartmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Apartment not found: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Apartment not found: " + id));
 
         String normalizedCode = normalizeCode(request.code());
+        validateArea(request.areaM2());
+
         if (apartmentRepository.existsByCodeIgnoreCaseAndIdNot(normalizedCode, id)) {
-            throw new IllegalArgumentException("Apartment code already exists: " + normalizedCode);
+            throw new IllegalStateException("Apartment code already exists: " + normalizedCode);
         }
 
         apartment.setCode(normalizedCode);
@@ -60,7 +70,7 @@ public class ApartmentService {
         apartment.setFloor(request.floor());
         apartment.setAreaM2(request.areaM2());
         if (request.status() != null) {
-            apartment.setStatus(request.status());
+            apartment.setStatus(normalizeStatus(request.status()));
         }
 
         return ApartmentResponse.from(apartmentRepository.save(apartment));
@@ -69,9 +79,23 @@ public class ApartmentService {
     @Transactional
     public ApartmentResponse deactivate(Long id) {
         Apartment apartment = apartmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Apartment not found: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Apartment not found: " + id));
         apartment.setStatus("INACTIVE");
         return ApartmentResponse.from(apartmentRepository.save(apartment));
+    }
+
+    private void validateArea(BigDecimal areaM2) {
+        if (areaM2 == null || areaM2.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Apartment areaM2 must be greater than 0.");
+        }
+    }
+
+    private String normalizeStatus(String rawStatus) {
+        String normalized = rawStatus.trim().toUpperCase();
+        if (!ALLOWED_STATUSES.contains(normalized)) {
+            throw new IllegalArgumentException("Unsupported apartment status: " + rawStatus);
+        }
+        return normalized;
     }
 
     private String normalizeCode(String code) {

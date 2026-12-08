@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,16 +26,19 @@ public class ApartmentController {
         this.apartmentService = apartmentService;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @GetMapping
     public ResponseEntity<List<ApartmentResponse>> getAll() {
         return ResponseEntity.ok(apartmentService.findAll());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @GetMapping("/{id}")
     public ResponseEntity<ApartmentResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(apartmentService.findById(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<ApartmentResponse> create(@Valid @RequestBody ApartmentRequest request) {
         ApartmentResponse created = apartmentService.create(request);
@@ -43,6 +47,7 @@ public class ApartmentController {
                 .body(created);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<ApartmentResponse> update(
             @PathVariable Long id,
@@ -50,6 +55,7 @@ public class ApartmentController {
         return ResponseEntity.ok(apartmentService.update(id, request));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/deactivate")
     public ResponseEntity<ApartmentResponse> deactivate(@PathVariable Long id) {
         return ResponseEntity.ok(apartmentService.deactivate(id));

@@ -2,6 +2,8 @@ package vn.bluemoon.api.resident.household;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +14,8 @@ import vn.bluemoon.api.resident.person.PersonRepository;
 @Service
 @Transactional(readOnly = true)
 public class HouseholdService {
+
+    private static final Set<String> ALLOWED_STATUSES = Set.of("ACTIVE", "INACTIVE");
 
     private final HouseholdRepository householdRepository;
     private final HouseholdResidentRepository householdResidentRepository;
@@ -38,21 +42,21 @@ public class HouseholdService {
 
     public HouseholdResponse findById(Long id) {
         Household household = householdRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Household not found: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Household not found: " + id));
         return HouseholdResponse.from(household);
     }
 
     @Transactional
     public HouseholdResponse create(HouseholdRequest request) {
         if (!apartmentRepository.existsById(request.apartmentId())) {
-            throw new IllegalArgumentException("Apartment not found: " + request.apartmentId());
+            throw new NoSuchElementException("Apartment not found: " + request.apartmentId());
         }
         validateDateRange(request.activeFrom(), request.activeTo());
 
-        String targetStatus = request.status() != null ? request.status() : "ACTIVE";
+        String targetStatus = normalizeStatus(request.status() != null ? request.status() : "ACTIVE");
         if ("ACTIVE".equals(targetStatus)
                 && householdRepository.existsByApartmentIdAndStatus(request.apartmentId(), "ACTIVE")) {
-            throw new IllegalArgumentException("Apartment already has an ACTIVE household.");
+            throw new IllegalStateException("Apartment already has an ACTIVE household.");
         }
 
         Household household = new Household();
@@ -67,16 +71,16 @@ public class HouseholdService {
     @Transactional
     public HouseholdResponse update(Long id, HouseholdRequest request) {
         Household household = householdRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Household not found: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Household not found: " + id));
         if (!apartmentRepository.existsById(request.apartmentId())) {
-            throw new IllegalArgumentException("Apartment not found: " + request.apartmentId());
+            throw new NoSuchElementException("Apartment not found: " + request.apartmentId());
         }
         validateDateRange(request.activeFrom(), request.activeTo());
 
-        String targetStatus = request.status() != null ? request.status() : household.getStatus();
+        String targetStatus = normalizeStatus(request.status() != null ? request.status() : household.getStatus());
         if ("ACTIVE".equals(targetStatus)
                 && householdRepository.existsByApartmentIdAndStatusAndIdNot(request.apartmentId(), "ACTIVE", id)) {
-            throw new IllegalArgumentException("Apartment already has another ACTIVE household.");
+            throw new IllegalStateException("Apartment already has another ACTIVE household.");
         }
 
         household.setApartmentId(request.apartmentId());
@@ -90,7 +94,7 @@ public class HouseholdService {
     @Transactional
     public HouseholdResponse deactivate(Long id, LocalDate activeTo) {
         Household household = householdRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Household not found: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Household not found: " + id));
         LocalDate endDate = activeTo != null ? activeTo : LocalDate.now();
         validateDateRange(household.getActiveFrom(), endDate);
         household.setStatus("INACTIVE");
@@ -100,7 +104,7 @@ public class HouseholdService {
 
     public List<HouseholdResidentResponse> getResidents(Long householdId) {
         if (!householdRepository.existsById(householdId)) {
-            throw new IllegalArgumentException("Household not found: " + householdId);
+            throw new NoSuchElementException("Household not found: " + householdId);
         }
         return householdResidentRepository.findByHouseholdIdOrderByActiveFromDesc(householdId)
                 .stream().map(HouseholdResidentResponse::from).toList();
@@ -109,16 +113,16 @@ public class HouseholdService {
     @Transactional
     public HouseholdResidentResponse addResident(HouseholdResidentRequest request) {
         if (!householdRepository.existsById(request.householdId())) {
-            throw new IllegalArgumentException("Household not found: " + request.householdId());
+            throw new NoSuchElementException("Household not found: " + request.householdId());
         }
         if (!personRepository.existsById(request.personId())) {
-            throw new IllegalArgumentException("Person not found: " + request.personId());
+            throw new NoSuchElementException("Person not found: " + request.personId());
         }
         validateDateRange(request.activeFrom(), request.activeTo());
 
         if (householdResidentRepository.existsByHouseholdIdAndPersonIdAndActiveFrom(
                 request.householdId(), request.personId(), request.activeFrom())) {
-            throw new IllegalArgumentException("Resident period already exists for this start date.");
+            throw new IllegalStateException("Resident period already exists for this start date.");
         }
 
         HouseholdResident resident = new HouseholdResident();
@@ -140,13 +144,21 @@ public class HouseholdService {
         validateDateRange(activeFrom, activeTo);
         HouseholdResidentId id = new HouseholdResidentId(householdId, personId, activeFrom);
         HouseholdResident resident = householdResidentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Household resident record not found."));
+                .orElseThrow(() -> new NoSuchElementException("Household resident record not found."));
 
         resident.setActiveTo(activeTo);
         if (relationship != null) {
             resident.setRelationship(trimToNull(relationship));
         }
         return HouseholdResidentResponse.from(householdResidentRepository.save(resident));
+    }
+
+    private String normalizeStatus(String rawStatus) {
+        String normalized = rawStatus.trim().toUpperCase();
+        if (!ALLOWED_STATUSES.contains(normalized)) {
+            throw new IllegalArgumentException("Unsupported household status: " + rawStatus);
+        }
+        return normalized;
     }
 
     private void validateDateRange(LocalDate from, LocalDate to) {

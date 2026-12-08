@@ -3,6 +3,7 @@ package vn.bluemoon.api.meter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -49,18 +50,23 @@ public class MeterReadingService {
 
     public MeterReadingResponse findById(Long id) {
         MeterReading reading = meterReadingRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Meter reading not found: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Meter reading not found: " + id));
         return MeterReadingResponse.from(reading);
     }
 
     @Transactional
     public MeterReadingResponse create(MeterReadingRequest request) {
-        validateReferences(request.apartmentId(), request.feeTypeId(), request.periodId());
+        validateReferencesAndRules(
+                request.apartmentId(),
+                request.feeTypeId(),
+                request.periodId(),
+                null,
+                false);
         validateValues(request.previousValue(), request.currentValue());
 
         if (meterReadingRepository.existsByApartmentIdAndFeeTypeIdAndPeriodId(
                 request.apartmentId(), request.feeTypeId(), request.periodId())) {
-            throw new IllegalArgumentException(
+            throw new IllegalStateException(
                     "Meter reading already exists for this apartment, fee type, and billing period.");
         }
 
@@ -79,14 +85,19 @@ public class MeterReadingService {
     @Transactional
     public MeterReadingResponse update(Long id, MeterReadingRequest request) {
         MeterReading reading = meterReadingRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Meter reading not found: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Meter reading not found: " + id));
 
-        validateReferences(request.apartmentId(), request.feeTypeId(), request.periodId());
+        validateReferencesAndRules(
+                request.apartmentId(),
+                request.feeTypeId(),
+                request.periodId(),
+                reading,
+                true);
         validateValues(request.previousValue(), request.currentValue());
 
         if (meterReadingRepository.existsByApartmentIdAndFeeTypeIdAndPeriodIdAndIdNot(
                 request.apartmentId(), request.feeTypeId(), request.periodId(), id)) {
-            throw new IllegalArgumentException(
+            throw new IllegalStateException(
                     "Another meter reading already exists for this apartment, fee type, and billing period.");
         }
 
@@ -103,23 +114,61 @@ public class MeterReadingService {
         return MeterReadingResponse.from(meterReadingRepository.save(reading));
     }
 
-    private void validateReferences(Long apartmentId, Long feeTypeId, Long periodId) {
+    private void validateReferencesAndRules(
+            Long apartmentId,
+            Long feeTypeId,
+            Long periodId,
+            MeterReading existingReading,
+            boolean isUpdate) {
         if (!apartmentRepository.existsById(apartmentId)) {
-            throw new IllegalArgumentException("Apartment not found: " + apartmentId);
+            throw new NoSuchElementException("Apartment not found: " + apartmentId);
         }
-        Number feeTypeCount = (Number) entityManager
-                .createNativeQuery("SELECT COUNT(1) FROM fee_types WHERE id = :id")
+
+        List<?> feeTypes = entityManager
+                .createNativeQuery("SELECT calculation_basis FROM fee_types WHERE id = :id")
                 .setParameter("id", feeTypeId)
-                .getSingleResult();
-        if (feeTypeCount == null || feeTypeCount.longValue() == 0) {
-            throw new IllegalArgumentException("Fee type not found: " + feeTypeId);
+                .getResultList();
+        if (feeTypes.isEmpty()) {
+            throw new NoSuchElementException("Fee type not found: " + feeTypeId);
         }
-        Number periodCount = (Number) entityManager
-                .createNativeQuery("SELECT COUNT(1) FROM billing_periods WHERE id = :id")
+        String calculationBasis = feeTypes.get(0) != null ? feeTypes.get(0).toString() : "";
+        if (!"PER_USAGE".equalsIgnoreCase(calculationBasis.trim())) {
+            throw new IllegalArgumentException("Fee type calculation basis must be PER_USAGE.");
+        }
+
+        List<?> periods = entityManager
+                .createNativeQuery("SELECT status FROM billing_periods WHERE id = :id")
                 .setParameter("id", periodId)
-                .getSingleResult();
-        if (periodCount == null || periodCount.longValue() == 0) {
-            throw new IllegalArgumentException("Billing period not found: " + periodId);
+                .getResultList();
+        if (periods.isEmpty()) {
+            throw new NoSuchElementException("Billing period not found: " + periodId);
+        }
+        String periodStatus = periods.get(0) != null ? periods.get(0).toString() : "";
+        if ("CLOSED".equalsIgnoreCase(periodStatus.trim())) {
+            throw new IllegalStateException("Billing period is CLOSED; cannot create or update meter reading.");
+        }
+
+        if (isUpdate && existingReading != null) {
+            Number chargeCount = (Number) entityManager
+                    .createNativeQuery("""
+                            SELECT COUNT(1)
+                            FROM charges c
+                            LEFT JOIN households h ON h.id = c.household_id
+                            WHERE c.meter_reading_id = :readingId
+                               OR (
+                                   c.fee_type_id = :feeTypeId
+                                   AND c.period_id = :periodId
+                                   AND h.apartment_id = :apartmentId
+                               )
+                            """)
+                    .setParameter("readingId", existingReading.getId())
+                    .setParameter("feeTypeId", existingReading.getFeeTypeId())
+                    .setParameter("periodId", existingReading.getPeriodId())
+                    .setParameter("apartmentId", existingReading.getApartmentId())
+                    .getSingleResult();
+            if (chargeCount != null && chargeCount.longValue() > 0) {
+                throw new IllegalStateException("Meter reading already has generated charges and cannot be modified.");
+            }
         }
     }
 

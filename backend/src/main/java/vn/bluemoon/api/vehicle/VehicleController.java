@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,6 +27,7 @@ public class VehicleController {
         this.vehicleService = vehicleService;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @GetMapping
     public ResponseEntity<List<VehicleResponse>> getAll(
             @RequestParam(required = false) Long householdId,
@@ -33,17 +35,20 @@ public class VehicleController {
         return ResponseEntity.ok(vehicleService.findAll(householdId, plate));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @GetMapping("/{id}")
     public ResponseEntity<VehicleResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(vehicleService.findById(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<VehicleResponse> create(@Valid @RequestBody VehicleRequest request) {
         VehicleResponse created = vehicleService.create(request);
         return ResponseEntity.created(URI.create("/api/v1/vehicles/" + created.id())).body(created);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<VehicleResponse> update(
             @PathVariable Long id,
@@ -51,6 +56,7 @@ public class VehicleController {
         return ResponseEntity.ok(vehicleService.update(id, request));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/deactivate")
     public ResponseEntity<VehicleResponse> deactivate(@PathVariable Long id) {
         return ResponseEntity.ok(vehicleService.deactivate(id));

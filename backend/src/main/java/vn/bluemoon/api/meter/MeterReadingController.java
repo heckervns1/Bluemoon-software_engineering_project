@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,6 +26,7 @@ public class MeterReadingController {
         this.meterReadingService = meterReadingService;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @GetMapping
     public ResponseEntity<List<MeterReadingResponse>> getAll(
             @RequestParam(required = false) Long periodId,
@@ -32,17 +34,20 @@ public class MeterReadingController {
         return ResponseEntity.ok(meterReadingService.findAll(periodId, apartmentId));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @GetMapping("/{id}")
     public ResponseEntity<MeterReadingResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(meterReadingService.findById(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<MeterReadingResponse> create(@Valid @RequestBody MeterReadingRequest request) {
         MeterReadingResponse created = meterReadingService.create(request);
         return ResponseEntity.created(URI.create("/api/v1/meter-readings/" + created.id())).body(created);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<MeterReadingResponse> update(
             @PathVariable Long id,

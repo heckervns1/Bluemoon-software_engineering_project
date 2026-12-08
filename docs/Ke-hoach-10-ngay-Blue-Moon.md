@@ -35,16 +35,16 @@ Mỗi người nhận **một module code + một phần báo cáo/kiểm thử 
 ## 3. Taskboard
 | ID  | Task                                                                                  | Owner                    | Trạng thái | Chờ task nào     | Hạn  |
 | --- | ------------------------------------------------------------------------------------- | ------------------------ | ------------ | ------------------ | ----- |
-| T01 | Chốt loại khoản thu, công thức và đơn giá demo | M1 + cả nhóm | In Progress — quy tắc tại SRS §7; cấu hình tại §2.2 | — | 01/12 |
+| T01 | Chốt loại khoản thu, công thức và đơn giá demo | M1 + cả nhóm | Done — quy tắc tại SRS §7; cấu hình triển khai tại §2.2 | — | 01/12 |
 | T02 | Khởi tạo app, auth/role và API contract ban đầu (Java 17, PostgreSQL) | M1 | Done | — | 02/12 |
-| T03 | Chốt SRS, schema/ERD và wireframe                                                   | M1–M5                   | In Progress — bản nháp hoàn tất, chờ review nhóm | — | 02/12 |
-| T04 | Database + API căn hộ/cư dân/xe/chỉ số điện nước                            | M2                       | Blocked      | T03                | 05/12 |
-| T05 | Engine tính khoản thu, tạo công nợ và API ghi nhận thanh toán                 | M3                       | Blocked      | T03                | 05/12 |
-| T06 | UI quản lý căn hộ/cư dân/xe và nhập chỉ số (ban đầu dùng dữ liệu mẫu) | M4                       | Blocked      | T03                | 06/12 |
-| T07 | UI khoản thu, ghi nhận thanh toán và thống kê (ban đầu dùng dữ liệu mẫu)  | M5                       | Blocked      | T03                | 06/12 |
-| T08 | Tích hợp luồng demo đầu-cuối                                                    | M1 + M2–M5              | Blocked      | T04, T05, T06, T07 | 06/12 |
+| T03 | Chốt SRS, schema/ERD và wireframe                                                   | M1–M5                   | Done — đã chốt và merge lên `main` | — | 02/12 |
+| T04 | Database + API căn hộ/cư dân/xe/chỉ số điện nước                            | M2                       | Done — đã review, pass 14/14 test M2 và merge lên `main` | — | 05/12 |
+| T05 | Engine tính khoản thu, tạo công nợ và API ghi nhận thanh toán                 | M3                       | To Do (đã mở blocked) | — | 05/12 |
+| T06 | UI quản lý căn hộ/cư dân/xe và nhập chỉ số (nối API M2 trên `main`) | M4                       | To Do (đã mở blocked) | — | 06/12 |
+| T07 | UI khoản thu, ghi nhận thanh toán và thống kê (ban đầu dùng dữ liệu mẫu)  | M5                       | To Do (đã mở blocked) | — | 06/12 |
+| T08 | Tích hợp luồng demo đầu-cuối                                                    | M1 + M2–M5              | Blocked      | T05, T06, T07 | 06/12 |
 | T09 | Kiểm thử hồi quy và sửa lỗi ưu tiên cao                                       | Cả nhóm; M5 tổng hợp | Blocked      | T08                | 08/12 |
-| T10 | Hoàn thiện báo cáo bằng sơ đồ, ảnh và kết quả test                        | Cả nhóm; M1 biên tập | Blocked      | T03, T08, T09      | 09/12 |
+| T10 | Hoàn thiện báo cáo bằng sơ đồ, ảnh và kết quả test                        | Cả nhóm; M1 biên tập | Blocked      | T08, T09      | 09/12 |
 | T11 | Demo, đóng gói source và nộp                                                     | M1 + cả nhóm           | Blocked      | T09, T10           | 10/12 |
 
 ## 4. Mốc 10 ngày

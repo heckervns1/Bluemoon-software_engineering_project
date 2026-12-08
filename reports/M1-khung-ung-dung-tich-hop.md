@@ -171,7 +171,7 @@ Các tiêu chí dưới đây nối nhu cầu → yêu cầu → kiểm chứng.
 
 | Module | Tích hợp hiện tại |
 |---|---|
-| M2 | Chưa tích hợp vào nền M1 |
+| M2 | Đã review, hoàn thiện và tích hợp lên `main` (schema `V2` + 6 nhóm API + 14 test tích hợp) |
 | M3 | Chưa tích hợp vào nền M1 |
 | M4 | Chưa tích hợp vào nền M1 |
 | M5 | Chưa tích hợp vào nền M1 |

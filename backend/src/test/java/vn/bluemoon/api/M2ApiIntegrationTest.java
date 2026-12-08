@@ -96,11 +96,13 @@ class M2ApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("SEC-02: Role ACCOUNTANT bị chặn sửa/xóa mềm căn hộ, cư dân, xe -> trả 403 Forbidden")
+    @DisplayName("SEC-02: Role ACCOUNTANT bị chặn sửa/xóa mềm/ghi trên căn hộ, cư dân, hộ, xe, đồng hồ -> trả 403 Forbidden")
     void sec02_accountantForbiddenOnAdminMutations() throws Exception {
         long aptId = createApartmentAndReturnId("SEC-101", new BigDecimal("70.00"));
         long personId = createPersonAndReturnId("Tran Van Accountant Target");
         long hhId = createHouseholdAndReturnId(aptId, "HH-SEC101", LocalDate.of(2026, 1, 1));
+        long feeTypeId = insertFeeTypeAndReturnId("ELEC_SEC", "Dien SEC", "PER_USAGE");
+        long periodId = insertBillingPeriodAndReturnId("Ky SEC 12/2026", LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), "OPEN");
 
         String aptUpdateBody = """
                 {
@@ -136,6 +138,21 @@ class M2ApiIntegrationTest {
                         .content(personUpdateBody))
                 .andExpect(status().isForbidden());
 
+        String householdBody = """
+                {
+                  "apartmentId": %d,
+                  "householdCode": "HH-SEC102",
+                  "activeFrom": "2026-02-01",
+                  "status": "INACTIVE"
+                }
+                """.formatted(aptId);
+        mockMvc.perform(post("/api/v1/households")
+                        .with(user("accountant_user").roles("ACCOUNTANT"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(householdBody))
+                .andExpect(status().isForbidden());
+
         String vehicleBody = """
                 {
                   "householdId": %d,
@@ -149,6 +166,23 @@ class M2ApiIntegrationTest {
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(vehicleBody))
+                .andExpect(status().isForbidden());
+
+        String meterBody = """
+                {
+                  "apartmentId": %d,
+                  "feeTypeId": %d,
+                  "periodId": %d,
+                  "previousValue": 10.000,
+                  "currentValue": 20.000,
+                  "readAt": "2026-12-07"
+                }
+                """.formatted(aptId, feeTypeId, periodId);
+        mockMvc.perform(post("/api/v1/meter-readings")
+                        .with(user("accountant_user").roles("ACCOUNTANT"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(meterBody))
                 .andExpect(status().isForbidden());
     }
 
@@ -221,6 +255,22 @@ class M2ApiIntegrationTest {
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidAreaBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code", is("VALIDATION_FAILED")));
+
+        String nullAreaBody = """
+                {
+                  "code": "A-103",
+                  "building": "Tower A",
+                  "floor": 1,
+                  "status": "ACTIVE"
+                }
+                """;
+        mockMvc.perform(post("/api/v1/apartments")
+                        .with(authUser())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nullAreaBody))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code", is("VALIDATION_FAILED")));
 
@@ -618,6 +668,109 @@ class M2ApiIntegrationTest {
                         .content(updateAfterChargeBody))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", is("RESOURCE_CONFLICT")));
+    }
+
+    @Test
+    @DisplayName("API-06: Trả 404 NOT_FOUND khi truy vấn hoặc cập nhật ID không tồn tại")
+    void api06_notFoundResourcesReturn404() throws Exception {
+        mockMvc.perform(get("/api/v1/apartments/{id}", 999999L).with(authUser()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code", is("NOT_FOUND")));
+
+        mockMvc.perform(get("/api/v1/persons/{id}", 999999L).with(authUser()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code", is("NOT_FOUND")));
+
+        mockMvc.perform(get("/api/v1/households/{id}", 999999L).with(authUser()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code", is("NOT_FOUND")));
+
+        mockMvc.perform(get("/api/v1/vehicles/{id}", 999999L).with(authUser()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code", is("NOT_FOUND")));
+
+        mockMvc.perform(get("/api/v1/meter-readings/{id}", 999999L).with(authUser()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code", is("NOT_FOUND")));
+    }
+
+    @Test
+    @DisplayName("API-07: Các case biên về ngày tháng, giá trị 0 hợp lệ và chỉ số âm")
+    void api07_boundaryCasesDatesAndMeterValues() throws Exception {
+        long aptId = createApartmentAndReturnId("F-601", new BigDecimal("78.00"));
+        long personId = createPersonAndReturnId("Pham Thi Boundary");
+        long feeTypeId = insertFeeTypeAndReturnId("WATER_TEST", "Nuoc sinh hoat test", "PER_USAGE");
+        long periodId = insertBillingPeriodAndReturnId("Ky 01/2027", LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 31), "OPEN");
+
+        String invalidDateRangeHh = """
+                {
+                  "apartmentId": %d,
+                  "householdCode": "HH-F601",
+                  "activeFrom": "2026-06-01",
+                  "activeTo": "2026-05-01",
+                  "status": "INACTIVE"
+                }
+                """.formatted(aptId);
+        mockMvc.perform(post("/api/v1/households")
+                        .with(authUser())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidDateRangeHh))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code", is("INVALID_REQUEST")));
+
+        String invalidDateRangeOwner = """
+                {
+                  "apartmentId": %d,
+                  "personId": %d,
+                  "activeFrom": "2026-06-01",
+                  "activeTo": "2026-05-01"
+                }
+                """.formatted(aptId, personId);
+        mockMvc.perform(post("/api/v1/apartment-owners")
+                        .with(authUser())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidDateRangeOwner))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code", is("INVALID_REQUEST")));
+
+        String zeroReadingBody = """
+                {
+                  "apartmentId": %d,
+                  "feeTypeId": %d,
+                  "periodId": %d,
+                  "previousValue": 0.000,
+                  "currentValue": 0.000,
+                  "readAt": "2027-01-05"
+                }
+                """.formatted(aptId, feeTypeId, periodId);
+        mockMvc.perform(post("/api/v1/meter-readings")
+                        .with(authUser())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(zeroReadingBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.usage", is(0.0)));
+
+        long period2Id = insertBillingPeriodAndReturnId("Ky 02/2027", LocalDate.of(2027, 2, 1), LocalDate.of(2027, 2, 28), "OPEN");
+        String negativeReadingBody = """
+                {
+                  "apartmentId": %d,
+                  "feeTypeId": %d,
+                  "periodId": %d,
+                  "previousValue": -1.000,
+                  "currentValue": 5.000,
+                  "readAt": "2027-02-05"
+                }
+                """.formatted(aptId, feeTypeId, period2Id);
+        mockMvc.perform(post("/api/v1/meter-readings")
+                        .with(authUser())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(negativeReadingBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code", is("VALIDATION_FAILED")));
     }
 
     private long createApartmentAndReturnId(String code, BigDecimal areaM2) throws Exception {

@@ -1,11 +1,12 @@
 package vn.bluemoon.api.resident.person;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import vn.bluemoon.api.common.ResourceNotFoundException;
 
 @Service
 @Transactional(readOnly = true)
@@ -28,7 +29,7 @@ public class PersonService {
 
     public PersonResponse findById(Long id) {
         Person person = personRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Person not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Person not found: " + id));
         return PersonResponse.from(person);
     }
 
@@ -46,7 +47,7 @@ public class PersonService {
     @Transactional
     public PersonResponse update(Long id, PersonRequest request) {
         Person person = personRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Person not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Person not found: " + id));
 
         person.setDisplayName(normalizeDisplayName(request.displayName()));
         if (request.status() != null) {
@@ -58,7 +59,7 @@ public class PersonService {
     @Transactional
     public PersonResponse deactivate(Long id) {
         Person person = personRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Person not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Person not found: " + id));
         person.setStatus("INACTIVE");
         return PersonResponse.from(personRepository.save(person));
     }

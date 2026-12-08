@@ -1,12 +1,13 @@
 package vn.bluemoon.api.vehicle;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import vn.bluemoon.api.common.ConflictException;
+import vn.bluemoon.api.common.ResourceNotFoundException;
 import vn.bluemoon.api.resident.household.HouseholdRepository;
 
 @Service
@@ -46,14 +47,14 @@ public class VehicleService {
 
     public VehicleResponse findById(Long id) {
         Vehicle vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Vehicle not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found: " + id));
         return VehicleResponse.from(vehicle);
     }
 
     @Transactional
     public VehicleResponse create(VehicleRequest request) {
         if (!householdRepository.existsById(request.householdId())) {
-            throw new NoSuchElementException("Household not found: " + request.householdId());
+            throw new ResourceNotFoundException("Household not found: " + request.householdId());
         }
 
         String normalizedType = normalizeVehicleType(request.vehicleType());
@@ -61,7 +62,7 @@ public class VehicleService {
         String targetStatus = normalizeStatus(request.status() != null ? request.status() : "ACTIVE");
         if ("ACTIVE".equals(targetStatus)
                 && vehicleRepository.existsByPlateNumberAndStatus(normalizedPlate, "ACTIVE")) {
-            throw new IllegalStateException("Active vehicle with plate number already exists: " + normalizedPlate);
+            throw new ConflictException("Active vehicle with plate number already exists: " + normalizedPlate);
         }
 
         Vehicle vehicle = new Vehicle();
@@ -75,9 +76,9 @@ public class VehicleService {
     @Transactional
     public VehicleResponse update(Long id, VehicleRequest request) {
         Vehicle vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Vehicle not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found: " + id));
         if (!householdRepository.existsById(request.householdId())) {
-            throw new NoSuchElementException("Household not found: " + request.householdId());
+            throw new ResourceNotFoundException("Household not found: " + request.householdId());
         }
 
         String normalizedType = normalizeVehicleType(request.vehicleType());
@@ -85,7 +86,7 @@ public class VehicleService {
         String targetStatus = normalizeStatus(request.status() != null ? request.status() : vehicle.getStatus());
         if ("ACTIVE".equals(targetStatus)
                 && vehicleRepository.existsByPlateNumberAndStatusAndIdNot(normalizedPlate, "ACTIVE", id)) {
-            throw new IllegalStateException("Active vehicle with plate number already exists: " + normalizedPlate);
+            throw new ConflictException("Active vehicle with plate number already exists: " + normalizedPlate);
         }
 
         vehicle.setHouseholdId(request.householdId());
@@ -98,7 +99,7 @@ public class VehicleService {
     @Transactional
     public VehicleResponse deactivate(Long id) {
         Vehicle vehicle = vehicleRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Vehicle not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found: " + id));
         vehicle.setStatus("INACTIVE");
         return VehicleResponse.from(vehicleRepository.save(vehicle));
     }

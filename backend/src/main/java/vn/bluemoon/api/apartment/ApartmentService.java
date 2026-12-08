@@ -2,11 +2,13 @@ package vn.bluemoon.api.apartment;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import vn.bluemoon.api.common.ConflictException;
+import vn.bluemoon.api.common.ResourceNotFoundException;
 
 @Service
 @Transactional(readOnly = true)
@@ -29,7 +31,7 @@ public class ApartmentService {
 
     public ApartmentResponse findById(Long id) {
         Apartment apartment = apartmentRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Apartment not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Apartment not found: " + id));
         return ApartmentResponse.from(apartment);
     }
 
@@ -40,7 +42,7 @@ public class ApartmentService {
         String status = normalizeStatus(request.status() != null ? request.status() : "ACTIVE");
 
         if (apartmentRepository.existsByCodeIgnoreCase(normalizedCode)) {
-            throw new IllegalStateException("Apartment code already exists: " + normalizedCode);
+            throw new ConflictException("Apartment code already exists: " + normalizedCode);
         }
 
         Apartment apartment = new Apartment();
@@ -56,13 +58,13 @@ public class ApartmentService {
     @Transactional
     public ApartmentResponse update(Long id, ApartmentRequest request) {
         Apartment apartment = apartmentRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Apartment not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Apartment not found: " + id));
 
         String normalizedCode = normalizeCode(request.code());
         validateArea(request.areaM2());
 
         if (apartmentRepository.existsByCodeIgnoreCaseAndIdNot(normalizedCode, id)) {
-            throw new IllegalStateException("Apartment code already exists: " + normalizedCode);
+            throw new ConflictException("Apartment code already exists: " + normalizedCode);
         }
 
         apartment.setCode(normalizedCode);
@@ -79,7 +81,7 @@ public class ApartmentService {
     @Transactional
     public ApartmentResponse deactivate(Long id) {
         Apartment apartment = apartmentRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Apartment not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Apartment not found: " + id));
         apartment.setStatus("INACTIVE");
         return ApartmentResponse.from(apartmentRepository.save(apartment));
     }

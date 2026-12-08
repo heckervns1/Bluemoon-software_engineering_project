@@ -2,12 +2,13 @@ package vn.bluemoon.api.resident.owner;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import vn.bluemoon.api.apartment.ApartmentRepository;
+import vn.bluemoon.api.common.ConflictException;
+import vn.bluemoon.api.common.ResourceNotFoundException;
 import vn.bluemoon.api.resident.person.PersonRepository;
 
 @Service
@@ -29,7 +30,7 @@ public class ApartmentOwnerService {
 
     public List<ApartmentOwnerResponse> findByApartmentId(Long apartmentId) {
         if (!apartmentRepository.existsById(apartmentId)) {
-            throw new NoSuchElementException("Apartment not found: " + apartmentId);
+            throw new ResourceNotFoundException("Apartment not found: " + apartmentId);
         }
         return apartmentOwnerRepository.findByApartmentIdOrderByActiveFromDesc(apartmentId)
                 .stream().map(ApartmentOwnerResponse::from).toList();
@@ -37,7 +38,7 @@ public class ApartmentOwnerService {
 
     public List<ApartmentOwnerResponse> findByPersonId(Long personId) {
         if (!personRepository.existsById(personId)) {
-            throw new NoSuchElementException("Person not found: " + personId);
+            throw new ResourceNotFoundException("Person not found: " + personId);
         }
         return apartmentOwnerRepository.findByPersonIdOrderByActiveFromDesc(personId)
                 .stream().map(ApartmentOwnerResponse::from).toList();
@@ -46,10 +47,10 @@ public class ApartmentOwnerService {
     @Transactional
     public ApartmentOwnerResponse add(ApartmentOwnerRequest request) {
         if (!apartmentRepository.existsById(request.apartmentId())) {
-            throw new NoSuchElementException("Apartment not found: " + request.apartmentId());
+            throw new ResourceNotFoundException("Apartment not found: " + request.apartmentId());
         }
         if (!personRepository.existsById(request.personId())) {
-            throw new NoSuchElementException("Person not found: " + request.personId());
+            throw new ResourceNotFoundException("Person not found: " + request.personId());
         }
         if (request.activeFrom() == null) {
             throw new IllegalArgumentException("activeFrom is required.");
@@ -58,11 +59,11 @@ public class ApartmentOwnerService {
 
         if (apartmentOwnerRepository.existsByApartmentIdAndPersonIdAndActiveFrom(
                 request.apartmentId(), request.personId(), request.activeFrom())) {
-            throw new IllegalStateException("Ownership record already exists for this start date.");
+            throw new ConflictException("Ownership record already exists for this start date.");
         }
         if (request.activeTo() == null
                 && apartmentOwnerRepository.existsByApartmentIdAndActiveToIsNull(request.apartmentId())) {
-            throw new IllegalStateException("Apartment already has a current owner.");
+            throw new ConflictException("Apartment already has a current owner.");
         }
 
         ApartmentOwner owner = new ApartmentOwner();
@@ -85,9 +86,9 @@ public class ApartmentOwnerService {
         validateDateRange(activeFrom, activeTo);
         ApartmentOwnerId id = new ApartmentOwnerId(apartmentId, personId, activeFrom);
         ApartmentOwner owner = apartmentOwnerRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Ownership record not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Ownership record not found."));
         if (owner.getActiveTo() != null) {
-            throw new IllegalStateException("Ownership record has already ended.");
+            throw new ConflictException("Ownership record has already ended.");
         }
         owner.setActiveTo(activeTo);
         return ApartmentOwnerResponse.from(apartmentOwnerRepository.save(owner));

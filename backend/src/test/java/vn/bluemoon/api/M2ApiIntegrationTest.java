@@ -56,6 +56,7 @@ class M2ApiIntegrationTest {
 
     private MockMvc mockMvc;
     private String testerUsername;
+    private String accountantUsername;
     private Long staffUserId;
 
     @BeforeEach
@@ -76,10 +77,22 @@ class M2ApiIntegrationTest {
                 Long.class,
                 testerUsername
         );
+
+        this.accountantUsername = "m2_accountant_" + System.nanoTime();
+        jdbcTemplate.update(
+                "INSERT INTO app_users (username, password_hash, role, enabled) VALUES (?, ?, 'ACCOUNTANT', TRUE)",
+                accountantUsername,
+                passwordEncoder.encode("TestPass123!")
+        );
     }
 
     private RequestPostProcessor authUser() {
         AppUser principal = appUserRepository.findByUsername(testerUsername).orElseThrow();
+        return user(principal);
+    }
+
+    private RequestPostProcessor accountantUser() {
+        AppUser principal = appUserRepository.findByUsername(accountantUsername).orElseThrow();
         return user(principal);
     }
 
@@ -96,7 +109,7 @@ class M2ApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("SEC-02: Role ACCOUNTANT bị chặn sửa/xóa mềm/ghi trên căn hộ, cư dân, hộ, xe, đồng hồ -> trả 403 Forbidden")
+    @DisplayName("SEC-02: Role ACCOUNTANT bị chặn sửa/xóa mềm/ghi căn hộ, cư dân, hộ, xe (403) nhưng được ghi chỉ số điện/nước theo FR-06")
     void sec02_accountantForbiddenOnAdminMutations() throws Exception {
         long aptId = createApartmentAndReturnId("SEC-101", new BigDecimal("70.00"));
         long personId = createPersonAndReturnId("Tran Van Accountant Target");
@@ -114,14 +127,14 @@ class M2ApiIntegrationTest {
                 }
                 """;
         mockMvc.perform(put("/api/v1/apartments/{id}", aptId)
-                        .with(user("accountant_user").roles("ACCOUNTANT"))
+                        .with(accountantUser())
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(aptUpdateBody))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(patch("/api/v1/apartments/{id}/deactivate", aptId)
-                        .with(user("accountant_user").roles("ACCOUNTANT"))
+                        .with(accountantUser())
                         .with(csrf()))
                 .andExpect(status().isForbidden());
 
@@ -132,7 +145,7 @@ class M2ApiIntegrationTest {
                 }
                 """;
         mockMvc.perform(put("/api/v1/persons/{id}", personId)
-                        .with(user("accountant_user").roles("ACCOUNTANT"))
+                        .with(accountantUser())
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(personUpdateBody))
@@ -147,7 +160,7 @@ class M2ApiIntegrationTest {
                 }
                 """.formatted(aptId);
         mockMvc.perform(post("/api/v1/households")
-                        .with(user("accountant_user").roles("ACCOUNTANT"))
+                        .with(accountantUser())
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(householdBody))
@@ -162,7 +175,7 @@ class M2ApiIntegrationTest {
                 }
                 """.formatted(hhId);
         mockMvc.perform(post("/api/v1/vehicles")
-                        .with(user("accountant_user").roles("ACCOUNTANT"))
+                        .with(accountantUser())
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(vehicleBody))
@@ -178,12 +191,33 @@ class M2ApiIntegrationTest {
                   "readAt": "2026-12-07"
                 }
                 """.formatted(aptId, feeTypeId, periodId);
-        mockMvc.perform(post("/api/v1/meter-readings")
-                        .with(user("accountant_user").roles("ACCOUNTANT"))
+        MvcResult meterRes = mockMvc.perform(post("/api/v1/meter-readings")
+                        .with(accountantUser())
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(meterBody))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.usage", is(10.0)))
+                .andReturn();
+
+        long meterId = extractId(meterRes);
+        String meterUpdateBody = """
+                {
+                  "apartmentId": %d,
+                  "feeTypeId": %d,
+                  "periodId": %d,
+                  "previousValue": 10.000,
+                  "currentValue": 25.000,
+                  "readAt": "2026-12-08"
+                }
+                """.formatted(aptId, feeTypeId, periodId);
+        mockMvc.perform(put("/api/v1/meter-readings/{id}", meterId)
+                        .with(accountantUser())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(meterUpdateBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.usage", is(15.0)));
     }
 
     @Test

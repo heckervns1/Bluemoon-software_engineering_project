@@ -40,14 +40,14 @@ public class MeterReadingController {
         return ResponseEntity.ok(meterReadingService.findById(id));
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @PostMapping
     public ResponseEntity<MeterReadingResponse> create(@Valid @RequestBody MeterReadingRequest request) {
         MeterReadingResponse created = meterReadingService.create(request);
         return ResponseEntity.created(URI.create("/api/v1/meter-readings/" + created.id())).body(created);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @PutMapping("/{id}")
     public ResponseEntity<MeterReadingResponse> update(
             @PathVariable Long id,

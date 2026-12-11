@@ -1,0 +1,229 @@
+/* Giao diện quản lý (M4): dùng lại bảng màu của App.css */
+.mgmt {
+  width: 100%;
+  align-self: start;
+}
+
+.mgmt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.mgmt-head h1 {
+  margin-bottom: 0.4rem;
+  font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+}
+
+.mgmt-head p {
+  margin-bottom: 0;
+  color: #627471;
+  font-size: 0.9rem;
+}
+
+.mgmt .button {
+  margin-top: 0;
+  padding: 0.65rem 1rem;
+  white-space: nowrap;
+}
+
+.mgmt-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid #e1ebe8;
+}
+
+.mgmt-tab {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: #627471;
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 650;
+  padding: 0.8rem 1.1rem;
+  white-space: nowrap;
+}
+
+.mgmt-tab:hover {
+  color: #176b61;
+}
+
+.mgmt-tab:focus-visible,
+.mgmt select:focus-visible,
+.mgmt input:focus-visible {
+  outline: 3px solid rgb(49 139 126 / 25%);
+  outline-offset: 2px;
+}
+
+.mgmt-tab-active {
+  border-bottom-color: #176b61;
+  color: #176b61;
+}
+
+.mgmt-body {
+  padding-top: 1.5rem;
+}
+
+.mgmt-stack {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.mgmt-card,
+.mgmt-form {
+  border: 1px solid #e1ebe8;
+  border-radius: 1rem;
+  background: #fff;
+  padding: 1.25rem;
+}
+
+.mgmt-card h2,
+.mgmt-form h2 {
+  margin-bottom: 1rem;
+  color: #193d39;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.mgmt-form {
+  margin-bottom: 1.25rem;
+  background: #fbfdfc;
+}
+
+.mgmt-card .mgmt-form {
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
+.mgmt-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.9rem;
+}
+
+.mgmt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.8rem;
+  margin-bottom: 1.1rem;
+}
+
+.mgmt-toolbar input[type='search'] {
+  flex: 1 1 16rem;
+}
+
+.mgmt-field {
+  display: grid;
+  gap: 0.35rem;
+  color: #324d49;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.mgmt input,
+.mgmt select {
+  width: 100%;
+  border: 1px solid #d5e0dd;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #183c38;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 400;
+  padding: 0.65rem 0.8rem;
+}
+
+.mgmt select:disabled {
+  background: #f0f4f3;
+  color: #71817e;
+}
+
+.mgmt-error {
+  color: #a53d33;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.mgmt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.mgmt-table .mgmt-actions {
+  justify-content: flex-end;
+  margin-top: 0;
+}
+
+.mgmt-hint {
+  margin: 0.9rem 0 0;
+  color: #526a66;
+  font-size: 0.88rem;
+}
+
+.mgmt-note {
+  border: 1px dashed #cddbd7;
+  border-radius: 0.8rem;
+  color: #627471;
+  font-size: 0.92rem;
+  padding: 1.6rem 1rem;
+  text-align: center;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e1ebe8;
+  border-radius: 0.9rem;
+  background: #fff;
+}
+
+.mgmt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.mgmt-table th,
+.mgmt-table td {
+  border-bottom: 1px solid #edf3f1;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mgmt-table th {
+  background: #f3f8f7;
+  color: #526a66;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mgmt-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.mgmt-badge {
+  border-radius: 99px;
+  background: #e4f3ef;
+  color: #176b61;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+}
+
+.mgmt-badge-off {
+  background: #eef0f0;
+  color: #66736f;
+}
+
+@media (max-width: 600px) {
+  .mgmt-head {
+    flex-direction: column;
+  }
+}

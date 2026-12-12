@@ -174,12 +174,25 @@ async function sendJson<T>(method: 'POST' | 'PUT' | 'PATCH', path: string, body?
   })
 }
 
+// Căn hộ: M2 cho biết dữ liệu có biến boolean `active`, trong khi báo cáo M2 ghi `status`.
+// CHƯA XÁC NHẬN tên trường thật: nhận cả hai khi đọc, gửi cả hai khi ghi (Spring bỏ qua trường thừa).
+type RawApartment = Omit<Apartment, 'status'> & { status?: Status; active?: boolean }
+
+function toApartment(raw: RawApartment): Apartment {
+  const { status, active, ...rest } = raw
+  return { ...rest, status: status ?? (active === false ? 'INACTIVE' : 'ACTIVE') }
+}
+
+const apartmentBody = (d: ApartmentInput) => ({ ...d, active: d.status === 'ACTIVE' })
+
 // Giả định: các endpoint danh sách trả về mảng JSON (CHƯA XÁC NHẬN, có thể có phân trang)
 export const realApi: ManagementApi = {
-  listApartments: () => request('/apartments'),
-  createApartment: (d) => sendJson('POST', '/apartments', d),
-  updateApartment: (id, d) => sendJson('PUT', `/apartments/${id}`, d),
-  deactivateApartment: (id) => sendJson('PATCH', `/apartments/${id}/deactivate`),
+  listApartments: async () => (await request<RawApartment[]>('/apartments')).map(toApartment),
+  createApartment: async (d) => toApartment(await sendJson<RawApartment>('POST', '/apartments', apartmentBody(d))),
+  updateApartment: async (id, d) =>
+    toApartment(await sendJson<RawApartment>('PUT', `/apartments/${id}`, apartmentBody(d))),
+  deactivateApartment: async (id) =>
+    toApartment(await sendJson<RawApartment>('PATCH', `/apartments/${id}/deactivate`)),
 
   listPersons: (q) => request(`/persons?q=${encodeURIComponent(q)}`),
   createPerson: (displayName) => sendJson('POST', '/persons', { displayName, status: 'ACTIVE' }),

@@ -26,6 +26,19 @@ export default function ApartmentsView() {
     }
   }
 
+  // Kích hoạt lại = cập nhật căn hộ với trạng thái ACTIVE (CHƯA XÁC NHẬN M2 có cho phép qua PUT)
+  async function reactivate(apartment: Apartment) {
+    if (!window.confirm(`Kích hoạt lại căn hộ ${apartment.code}?`)) return
+    setActionError('')
+    try {
+      const { id, ...rest } = apartment
+      await api.updateApartment(id, { ...rest, status: 'ACTIVE' })
+      reload()
+    } catch (reason) {
+      setActionError(errorMessage(reason))
+    }
+  }
+
   return (
     <section>
       <div className="mgmt-toolbar">
@@ -72,8 +85,10 @@ export default function ApartmentsView() {
                     {canEdit && (
                       <>
                         <button className="button button-secondary" onClick={() => setEditing(a)} type="button">Sửa</button>
-                        {a.status === 'ACTIVE' && (
+                        {a.status === 'ACTIVE' ? (
                           <button className="button button-secondary" onClick={() => deactivate(a)} type="button">Ngừng</button>
+                        ) : (
+                          <button className="button button-secondary" onClick={() => reactivate(a)} type="button">Kích hoạt lại</button>
                         )}
                       </>
                     )}

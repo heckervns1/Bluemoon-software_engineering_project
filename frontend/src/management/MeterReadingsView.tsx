@@ -2,12 +2,13 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Apartment, FeeType, MeterReading, MeterReadingInput } from '../api'
 import { api } from './client'
-import { Field, StateBlock, errorMessage, today, useLoad } from './ui'
+import { Field, StateBlock, errorMessage, today, useCanEdit, useLoad } from './ui'
 
 // /fee-types trả về mọi loại khoản thu; chỉ điện và nước có chỉ số để nhập
 const METER_FEE_CODES = ['ELECTRICITY', 'WATER']
 
 export default function MeterReadingsView() {
+  const canEdit = useCanEdit()
   const feeTypes = useLoad(() => api.listFeeTypes(), [])
   const periods = useLoad(() => api.listPeriods(), [])
   const apartments = useLoad(() => api.listApartments(), [])
@@ -41,10 +42,10 @@ export default function MeterReadingsView() {
               {meterFeeTypes.map((f) => <option key={f.id} value={f.id}>{f.name} ({f.unit})</option>)}
             </select>
           </Field>
-          <button className="button" onClick={() => setEditing('new')} type="button">Nhập chỉ số</button>
+          {canEdit && <button className="button" onClick={() => setEditing('new')} type="button">Nhập chỉ số</button>}
         </div>
 
-        {editing && feeType && periodId !== null && (
+        {editing && canEdit && feeType && periodId !== null && (
           <ReadingForm
             all={readings.data ?? []}
             apartments={(apartments.data ?? []).filter((a) => a.status === 'ACTIVE')}
@@ -74,7 +75,9 @@ export default function MeterReadingsView() {
                     <td>{r.usage}</td>
                     <td>{r.readAt}</td>
                     <td className="mgmt-actions">
-                      <button className="button button-secondary" onClick={() => setEditing(r)} type="button">Sửa</button>
+                      {canEdit && (
+                        <button className="button button-secondary" onClick={() => setEditing(r)} type="button">Sửa</button>
+                      )}
                     </td>
                   </tr>
                 ))}

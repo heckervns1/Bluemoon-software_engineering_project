@@ -132,6 +132,14 @@ export const mockApi: ManagementApi = {
     residents.push(created)
     return copy(created)
   },
+  async endResident(householdId, personId, activeFrom, activeTo) {
+    await delay()
+    const item = residents.find((r) => r.householdId === householdId && r.personId === personId && r.activeFrom === activeFrom)
+    if (!item) throw new ApiError(404, 'Không tìm thấy bản ghi cư trú này.', 'NOT_FOUND')
+    if (activeTo < item.activeFrom) throw invalid('Ngày kết thúc không được trước ngày bắt đầu cư trú.')
+    item.activeTo = activeTo
+    return copy(item)
+  },
 
   async listVehicles() { await delay(); return vehicles.map(copy) },
   async createVehicle(data) {

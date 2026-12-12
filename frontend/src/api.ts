@@ -28,7 +28,12 @@ const API_BASE = '/api/v1'
 
 // Bật dữ liệu mẫu: tạo file .env.local ở thư mục frontend, ghi VITE_USE_MOCK=true
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
-const MOCK_USER: SessionUser = { id: 0, username: 'demo', role: 'ADMIN' }
+// Thử giao diện của kế toán: thêm VITE_MOCK_ROLE=ACCOUNTANT vào .env.local
+const MOCK_USER: SessionUser = {
+  id: 0,
+  username: 'demo',
+  role: import.meta.env.VITE_MOCK_ROLE === 'ACCOUNTANT' ? 'ACCOUNTANT' : 'ADMIN',
+}
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
@@ -122,7 +127,8 @@ export type VehicleInput = Omit<Vehicle, 'id' | 'status'>
 // GET /fee-types do M3 cung cấp (có SANITATION, SERVICE, MANAGEMENT, PARKING, ELECTRICITY, WATER, CONTRIBUTION).
 // CHƯA XÁC NHẬN: tên và kiểu các trường code/name/unit, hãy đối chiếu với response thật.
 export interface FeeType { id: number; code: string; name: string; unit: string }
-// CHƯA XÁC NHẬN: chưa có endpoint liệt kê kỳ thu (M3 chỉ có POST /billing-periods)
+// CHƯA CÓ endpoint liệt kê kỳ thu: M3 chỉ có POST /billing-periods và GET /billing-periods/{id}/summary
+// (thống kê tình trạng nộp, không dùng để chọn kỳ). Cần đề nghị bổ sung GET /billing-periods.
 export interface BillingPeriod { id: number; label: string }
 
 export interface MeterReading {
@@ -145,6 +151,7 @@ export interface ManagementApi {
   createHousehold(data: HouseholdInput): Promise<Household>
   listResidents(householdId: number): Promise<HouseholdResident[]>
   addResident(data: ResidentInput): Promise<HouseholdResident>
+  endResident(householdId: number, personId: number, activeFrom: string, activeTo: string): Promise<HouseholdResident>
 
   listVehicles(): Promise<Vehicle[]>
   createVehicle(data: VehicleInput): Promise<Vehicle>
@@ -183,6 +190,13 @@ export const realApi: ManagementApi = {
   createHousehold: (d) => sendJson('POST', '/households', { ...d, status: 'ACTIVE' }),
   listResidents: (householdId) => request(`/households/${householdId}/residents`),
   addResident: (d) => sendJson('POST', '/household-residents', d),
+  // M2 xác nhận: PATCH với tham số trên query (không có body). Bản ghi được xác định bởi
+  // (householdId, personId, activeFrom); endpoint này chỉ dành cho ADMIN.
+  endResident: (householdId, personId, activeFrom, activeTo) =>
+    sendJson(
+      'PATCH',
+      `/household-residents/${householdId}/${personId}?activeFrom=${encodeURIComponent(activeFrom)}&activeTo=${encodeURIComponent(activeTo)}`,
+    ),
 
   listVehicles: () => request('/vehicles'),
   createVehicle: (d) => sendJson('POST', '/vehicles', { ...d, status: 'ACTIVE' }),
@@ -190,7 +204,7 @@ export const realApi: ManagementApi = {
   deactivateVehicle: (id) => sendJson('PATCH', `/vehicles/${id}/deactivate`),
 
   listFeeTypes: () => request('/fee-types'),          // M3 đã có endpoint
-  listPeriods: () => request('/billing-periods'),     // CHƯA XÁC NHẬN
+  listPeriods: () => request('/billing-periods'),     // CHƯA CÓ: cần đề nghị M2/M3 bổ sung
   listMeterReadings: () => request('/meter-readings'),
   createMeterReading: (d) => sendJson('POST', '/meter-readings', d),
   updateMeterReading: (id, d) => sendJson('PUT', `/meter-readings/${id}`, d),

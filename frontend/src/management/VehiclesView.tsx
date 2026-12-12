@@ -2,9 +2,9 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Apartment, Household, Vehicle, VehicleInput } from '../api'
 import { api } from './client'
-import { Field, StateBlock, StatusBadge, errorMessage, useLoad } from './ui'
+import { Field, StateBlock, StatusBadge, errorMessage, useCanEdit, useLoad } from './ui'
 
-// CHƯA XÁC NHẬN với M2: giá trị hợp lệ của vehicleType
+// Loại xe theo M3: phí gửi xe được tính theo MOTORBIKE và CAR
 const VEHICLE_TYPES = [
   { value: 'MOTORBIKE', label: 'Xe máy' },
   { value: 'CAR', label: 'Ô tô' },
@@ -15,6 +15,7 @@ export default function VehiclesView() {
   const vehicles = useLoad(() => api.listVehicles(), [])
   const apartments = useLoad(() => api.listApartments(), [])
   const households = useLoad(() => api.listHouseholds(), [])
+  const canEdit = useCanEdit()
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<Vehicle | 'new' | null>(null)
   const [actionError, setActionError] = useState('')
@@ -46,10 +47,10 @@ export default function VehiclesView() {
     <section>
       <div className="mgmt-toolbar">
         <input aria-label="Tìm biển số" onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo biển số" type="search" value={q} />
-        <button className="button" onClick={() => setEditing('new')} type="button">Đăng ký xe</button>
+        {canEdit && <button className="button" onClick={() => setEditing('new')} type="button">Đăng ký xe</button>}
       </div>
 
-      {editing && (
+      {editing && canEdit && (
         <VehicleForm
           apartments={apartments.data ?? []}
           households={households.data ?? []}
@@ -78,7 +79,7 @@ export default function VehiclesView() {
                   <td>{apartmentCodeOf(v.householdId)}</td>
                   <td><StatusBadge status={v.status} /></td>
                   <td className="mgmt-actions">
-                    {v.status === 'ACTIVE' && (
+                    {canEdit && v.status === 'ACTIVE' && (
                       <>
                         <button className="button button-secondary" onClick={() => setEditing(v)} type="button">Sửa</button>
                         <button className="button button-secondary" onClick={() => deactivate(v)} type="button">Ngừng</button>
@@ -105,6 +106,10 @@ function VehicleForm(props: {
     .filter((h) => h.status === 'ACTIVE' || h.id === initial?.householdId)
     .map((h) => ({ id: h.id, label: `${props.apartments.find((a) => a.id === h.apartmentId)?.code ?? '?'} (hộ ${h.householdCode})` }))
 
+  // Xe cũ có loại ngoài danh sách vẫn được giữ nguyên khi sửa
+  const legacyTypes = initial && !VEHICLE_TYPES.some((t) => t.value === initial.vehicleType)
+    ? [{ value: initial.vehicleType, label: initial.vehicleType }]
+    : []
   const [householdId, setHouseholdId] = useState(initial ? String(initial.householdId) : '')
   const [vehicleType, setVehicleType] = useState(initial?.vehicleType ?? '')
   const [plateNumber, setPlateNumber] = useState(initial?.plateNumber ?? '')
@@ -123,7 +128,7 @@ function VehicleForm(props: {
     setServerError('')
     if (Object.keys(next).length > 0) return
 
-    const payload: VehicleInput = { householdId: Number(householdId), vehicleType, plateNumber: plateNumber.trim() }
+    const payload: VehicleInput = { householdId: Number(householdId), vehicleType: vehicleType.trim(), plateNumber: plateNumber.trim() }
     setSaving(true)
     try {
       if (initial) await api.updateVehicle(initial.id, payload)
@@ -149,7 +154,7 @@ function VehicleForm(props: {
         <Field error={errors.vehicleType} label="Loại xe">
           <select onChange={(e) => setVehicleType(e.target.value)} value={vehicleType}>
             <option value="">Chọn loại xe</option>
-            {VEHICLE_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            {[...VEHICLE_TYPES, ...legacyTypes].map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </select>
         </Field>
         <Field error={errors.plateNumber} label="Biển số">

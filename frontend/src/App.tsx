@@ -66,7 +66,6 @@ function App() {
             <small>Quản lý căn hộ & thu phí</small>
           </span>
         </a>
-        <span className="topbar-note">Nền ứng dụng · M1</span>
       </header>
 
       <section className="content" aria-labelledby="page-title">

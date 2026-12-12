@@ -2,10 +2,11 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Apartment, ApartmentInput } from '../api'
 import { api } from './client'
-import { Field, StateBlock, StatusBadge, errorMessage, useLoad } from './ui'
+import { Field, StateBlock, StatusBadge, errorMessage, useCanEdit, useLoad } from './ui'
 
 export default function ApartmentsView() {
   const { data, loading, error, reload } = useLoad(() => api.listApartments(), [])
+  const canEdit = useCanEdit()
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<Apartment | 'new' | null>(null)
   const [actionError, setActionError] = useState('')
@@ -35,10 +36,10 @@ export default function ApartmentsView() {
           type="search"
           value={q}
         />
-        <button className="button" onClick={() => setEditing('new')} type="button">Thêm căn hộ</button>
+        {canEdit && <button className="button" onClick={() => setEditing('new')} type="button">Thêm căn hộ</button>}
       </div>
 
-      {editing && (
+      {editing && canEdit && (
         <ApartmentForm
           initial={editing === 'new' ? null : editing}
           key={editing === 'new' ? 'new' : editing.id}
@@ -68,9 +69,13 @@ export default function ApartmentsView() {
                   <td>{a.areaM2}</td>
                   <td><StatusBadge status={a.status} /></td>
                   <td className="mgmt-actions">
-                    <button className="button button-secondary" onClick={() => setEditing(a)} type="button">Sửa</button>
-                    {a.status === 'ACTIVE' && (
-                      <button className="button button-secondary" onClick={() => deactivate(a)} type="button">Ngừng</button>
+                    {canEdit && (
+                      <>
+                        <button className="button button-secondary" onClick={() => setEditing(a)} type="button">Sửa</button>
+                        {a.status === 'ACTIVE' && (
+                          <button className="button button-secondary" onClick={() => deactivate(a)} type="button">Ngừng</button>
+                        )}
+                      </>
                     )}
                   </td>
                 </tr>

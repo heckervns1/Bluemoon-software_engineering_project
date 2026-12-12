@@ -1,6 +1,12 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import type { DependencyList, ReactNode } from 'react'
 import { ApiError } from '../api'
+
+// Chỉ ADMIN được thêm/sửa/ngừng; ACCOUNTANT chỉ xem. Mặc định false (chỉ xem) cho an toàn.
+export const CanEditContext = createContext(false)
+export function useCanEdit() {
+  return useContext(CanEditContext)
+}
 
 export function errorMessage(reason: unknown, fallback = 'Có lỗi xảy ra. Vui lòng thử lại.') {
   return reason instanceof ApiError ? reason.message : fallback

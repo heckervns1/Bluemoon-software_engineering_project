@@ -1,0 +1,345 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Field, StateBlock, errorMessage, today, useLoad } from '../management/ui'
+import { billingApi } from './billingApi'
+import type { BillingPeriodDto, FeeTypeDto, GenerateResult } from './billingApi'
+import {
+  ChargeStatusBadge, PeriodStatusBadge, formatDate, useHouseholdNames, vnd,
+} from './shared'
+
+// Màn hình khoản thu & kỳ thu (Wireframe §5): tạo kỳ, cấu hình đơn giá, lập khoản phải thu
+export default function PeriodsView() {
+  const feeTypes = useLoad(() => billingApi.listFeeTypes(), [])
+  const periods = useLoad(() => billingApi.listPeriods(), [])
+  const [panel, setPanel] = useState<'period' | 'rate' | null>(null)
+  const [generating, setGenerating] = useState<BillingPeriodDto | null>(null)
+  const [viewing, setViewing] = useState<number | null>(null)
+  const [tick, setTick] = useState(0)
+
+  return (
+    <section className="mgmt-stack">
+      <div>
+        <div className="mgmt-toolbar">
+          <button className="button" onClick={() => setPanel(panel === 'period' ? null : 'period')} type="button">Tạo kỳ thu</button>
+          <button className="button button-secondary" onClick={() => setPanel(panel === 'rate' ? null : 'rate')} type="button">Cấu hình đơn giá</button>
+        </div>
+
+        {panel === 'period' && (
+          <PeriodForm
+            feeTypes={feeTypes.data ?? []}
+            onCancel={() => setPanel(null)}
+            onSaved={() => { setPanel(null); periods.reload() }}
+          />
+        )}
+        {panel === 'rate' && <FeeRateForm feeTypes={feeTypes.data ?? []} onDone={() => setPanel(null)} />}
+
+        <StateBlock
+          empty={(periods.data ?? []).length === 0}
+          emptyText="Chưa có kỳ thu nào. Chọn “Tạo kỳ thu” để bắt đầu."
+          error={periods.error || feeTypes.error}
+          loading={periods.loading}
+        >
+          <div className="table-wrap">
+            <table className="mgmt-table">
+              <thead>
+                <tr><th>Tên kỳ/đợt</th><th>Loại thu</th><th>Thời gian</th><th>Trạng thái</th><th /></tr>
+              </thead>
+              <tbody>
+                {(periods.data ?? []).map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.name}</td>
+                    <td>{p.feeTypeName}</td>
+                    <td>{formatDate(p.startsOn)} – {formatDate(p.endsOn)}</td>
+                    <td><PeriodStatusBadge status={p.status} /></td>
+                    <td className="mgmt-actions">
+                      <button className="button button-secondary" onClick={() => setViewing(p.id)} type="button">Xem khoản thu</button>
+                      {p.status !== 'CLOSED' && (
+                        <button className="button" onClick={() => { setGenerating(p); setViewing(p.id) }} type="button">Lập khoản phải thu</button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </StateBlock>
+      </div>
+
+      {generating && (
+        <GeneratePanel
+          feeType={feeTypes.data?.find((f) => f.code === generating.feeTypeCode) ?? null}
+          key={generating.id}
+          onClose={() => setGenerating(null)}
+          onGenerated={() => setTick((t) => t + 1)}
+          period={generating}
+        />
+      )}
+
+      {viewing !== null && (
+        <ChargesOfPeriod
+          key={`${viewing}-${tick}`}
+          period={(periods.data ?? []).find((p) => p.id === viewing) ?? null}
+        />
+      )}
+    </section>
+  )
+}
+
+function PeriodForm(props: { feeTypes: FeeTypeDto[]; onCancel: () => void; onSaved: () => void }) {
+  const [name, setName] = useState('')
+  const [feeTypeCode, setFeeTypeCode] = useState(props.feeTypes[0]?.code ?? '')
+  const [startsOn, setStartsOn] = useState(today())
+  const [endsOn, setEndsOn] = useState(today())
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    if (!name.trim()) { setError('Tên kỳ thu không được để trống.'); return }
+    if (endsOn < startsOn) { setError('Ngày kết thúc không được trước ngày bắt đầu.'); return }
+    setSaving(true)
+    try {
+      await billingApi.createPeriod({ name: name.trim(), feeTypeCode, startsOn, endsOn })
+      props.onSaved()
+    } catch (reason) {
+      setError(errorMessage(reason))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className="mgmt-form" onSubmit={submit}>
+      <h2>Tạo kỳ thu</h2>
+      <div className="mgmt-form-grid">
+        <Field label="Tên kỳ/đợt">
+          <input onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Phí dịch vụ T12/2026" value={name} />
+        </Field>
+        <Field label="Loại khoản thu">
+          <select onChange={(e) => setFeeTypeCode(e.target.value)} value={feeTypeCode}>
+            {props.feeTypes.map((f) => <option key={f.code} value={f.code}>{f.name}</option>)}
+          </select>
+        </Field>
+        <Field label="Từ ngày"><input onChange={(e) => setStartsOn(e.target.value)} type="date" value={startsOn} /></Field>
+        <Field label="Đến ngày"><input onChange={(e) => setEndsOn(e.target.value)} type="date" value={endsOn} /></Field>
+      </div>
+      {error && <p className="error-message" role="alert">{error}</p>}
+      <div className="mgmt-actions">
+        <button className="button" disabled={saving} type="submit">{saving ? 'Đang lưu…' : 'Lưu kỳ thu'}</button>
+        <button className="button button-secondary" onClick={props.onCancel} type="button">Hủy</button>
+      </div>
+    </form>
+  )
+}
+
+function FeeRateForm(props: { feeTypes: FeeTypeDto[]; onDone: () => void }) {
+  const rated = props.feeTypes.filter((f) => f.calculationBasis !== 'VOLUNTARY')
+  const [feeTypeCode, setFeeTypeCode] = useState(rated.find((f) => f.code === 'ELECTRICITY')?.code ?? rated[0]?.code ?? '')
+  const [vehicleType, setVehicleType] = useState('MOTORBIKE')
+  const [unit, setUnit] = useState('VND/kWh')
+  const [amount, setAmount] = useState('')
+  const [effectiveFrom, setEffectiveFrom] = useState(today())
+  const [error, setError] = useState('')
+  const [done, setDone] = useState('')
+  const [saving, setSaving] = useState(false)
+  const isParking = feeTypeCode === 'PARKING'
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setDone('')
+    const amountVnd = Number(amount)
+    if (!Number.isInteger(amountVnd) || amountVnd < 0) { setError('Đơn giá phải là số nguyên không âm.'); return }
+    if (!unit.trim()) { setError('Đơn vị không được để trống.'); return }
+    setSaving(true)
+    try {
+      await billingApi.createFeeRate({
+        feeTypeCode, unit: unit.trim(), amountVnd, effectiveFrom,
+        ...(isParking ? { vehicleType } : {}),
+      })
+      setDone('Đã lưu đơn giá. Các khoản phải thu đã lập trước đó giữ nguyên số tiền cũ.')
+      setAmount('')
+    } catch (reason) {
+      setError(errorMessage(reason))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className="mgmt-form" onSubmit={submit}>
+      <h2>Cấu hình đơn giá</h2>
+      <p className="mgmt-hint">Điện và nước chưa có đơn giá mặc định: cần cấu hình trước khi lập khoản phải thu.</p>
+      <div className="mgmt-form-grid">
+        <Field label="Loại khoản thu">
+          <select onChange={(e) => setFeeTypeCode(e.target.value)} value={feeTypeCode}>
+            {rated.map((f) => <option key={f.code} value={f.code}>{f.name}</option>)}
+          </select>
+        </Field>
+        {isParking && (
+          <Field label="Loại xe">
+            <select onChange={(e) => setVehicleType(e.target.value)} value={vehicleType}>
+              <option value="MOTORBIKE">Xe máy</option>
+              <option value="CAR">Ô tô</option>
+            </select>
+          </Field>
+        )}
+        <Field label="Đơn vị"><input onChange={(e) => setUnit(e.target.value)} value={unit} /></Field>
+        <Field label="Đơn giá (VND)"><input inputMode="numeric" onChange={(e) => setAmount(e.target.value)} value={amount} /></Field>
+        <Field label="Hiệu lực từ"><input onChange={(e) => setEffectiveFrom(e.target.value)} type="date" value={effectiveFrom} /></Field>
+      </div>
+      {error && <p className="error-message" role="alert">{error}</p>}
+      {done && <p className="bill-success" role="status">{done}</p>}
+      <div className="mgmt-actions">
+        <button className="button" disabled={saving} type="submit">{saving ? 'Đang lưu…' : 'Lưu đơn giá'}</button>
+        <button className="button button-secondary" onClick={props.onDone} type="button">Đóng</button>
+      </div>
+    </form>
+  )
+}
+
+function GeneratePanel(props: {
+  period: BillingPeriodDto; feeType: FeeTypeDto | null; onClose: () => void; onGenerated: () => void
+}) {
+  const voluntary = props.feeType?.calculationBasis === 'VOLUNTARY'
+  const households = useLoad(() => billingApi.listHouseholds(), [])
+  const { nameOf } = useHouseholdNames()
+  const [runDate, setRunDate] = useState(props.period.endsOn)
+  const [amounts, setAmounts] = useState<Record<number, string>>({})
+  const [result, setResult] = useState<GenerateResult | null>(null)
+  const [error, setError] = useState('')
+  const [running, setRunning] = useState(false)
+
+  async function run() {
+    setError('')
+    const voluntaryAmountsByHousehold: Record<number, number> = {}
+    if (voluntary) {
+      for (const [id, value] of Object.entries(amounts)) {
+        const n = Number(value)
+        if (value.trim() && (!Number.isInteger(n) || n <= 0)) { setError('Số tiền đóng góp phải là số nguyên dương.'); return }
+        if (n > 0) voluntaryAmountsByHousehold[Number(id)] = n
+      }
+      if (Object.keys(voluntaryAmountsByHousehold).length === 0) { setError('Nhập số tiền cho ít nhất một hộ.'); return }
+    }
+    if (!window.confirm(`Lập khoản phải thu cho kỳ “${props.period.name}”? Thao tác này không hoàn tác được.`)) return
+    setRunning(true)
+    try {
+      setResult(await billingApi.generateCharges(props.period.id, { runDate, ...(voluntary ? { voluntaryAmountsByHousehold } : {}) }))
+      props.onGenerated()
+    } catch (reason) {
+      setError(errorMessage(reason))
+    } finally {
+      setRunning(false)
+    }
+  }
+
+  return (
+    <div className="mgmt-card">
+      <h2>Lập khoản phải thu · {props.period.name}</h2>
+      {!result && (
+        <>
+          <div className="mgmt-form-grid">
+            <Field label="Ngày chạy (ảnh hưởng phí vệ sinh: người mới đến tính từ ngày 28)">
+              <input onChange={(e) => setRunDate(e.target.value)} type="date" value={runDate} />
+            </Field>
+          </div>
+          {voluntary && (
+            <StateBlock empty={(households.data ?? []).length === 0} emptyText="Chưa có hộ nào." error={households.error} loading={households.loading}>
+              <p className="mgmt-hint">Đóng góp tự nguyện: nhập số tiền cho từng hộ, để trống nếu hộ không đóng góp.</p>
+              <div className="table-wrap">
+                <table className="mgmt-table">
+                  <thead><tr><th>Hộ</th><th>Căn hộ</th><th>Số tiền (VND)</th></tr></thead>
+                  <tbody>
+                    {(households.data ?? []).filter((h) => h.status === 'ACTIVE').map((h) => (
+                      <tr key={h.id}>
+                        <td>{h.householdCode}</td>
+                        <td>{nameOf(h.id).apartment}</td>
+                        <td>
+                          <input
+                            aria-label={`Số tiền đóng góp của hộ ${h.householdCode}`}
+                            inputMode="numeric"
+                            onChange={(e) => setAmounts({ ...amounts, [h.id]: e.target.value })}
+                            value={amounts[h.id] ?? ''}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </StateBlock>
+          )}
+          {error && <p className="error-message" role="alert">{error}</p>}
+          <div className="mgmt-actions">
+            <button className="button" disabled={running} onClick={run} type="button">{running ? 'Đang lập…' : 'Xác nhận lập khoản phải thu'}</button>
+            <button className="button button-secondary" onClick={props.onClose} type="button">Hủy</button>
+          </div>
+        </>
+      )}
+      {result && (
+        <>
+          <p className="bill-success" role="status">
+            Đã lập {result.createdCount} khoản phải thu, tổng {vnd(result.totalAmountDueVnd)}.
+          </p>
+          {result.skippedWarnings.length > 0 && (
+            <div className="bill-warnings">
+              <strong>Hộ/căn hộ được bỏ qua ({result.skippedWarnings.length}):</strong>
+              <ul>{result.skippedWarnings.map((w) => <li key={w}>{w}</li>)}</ul>
+            </div>
+          )}
+          <div className="mgmt-actions">
+            <button className="button button-secondary" onClick={props.onClose} type="button">Đóng</button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+function ChargesOfPeriod(props: { period: BillingPeriodDto | null }) {
+  const periodId = props.period?.id ?? null
+  const charges = useLoad(() => (periodId === null ? Promise.resolve([]) : billingApi.listCharges(periodId)), [periodId])
+  const { nameOf } = useHouseholdNames()
+  if (!props.period) return null
+
+  return (
+    <div className="mgmt-card">
+      <div className="bill-card-head">
+        <h2>Khoản phải thu · {props.period.name}</h2>
+        <button className="button button-secondary" onClick={charges.reload} type="button">Tải lại</button>
+      </div>
+      <StateBlock
+        empty={(charges.data ?? []).length === 0}
+        emptyText="Kỳ này chưa có khoản phải thu. Chọn “Lập khoản phải thu”."
+        error={charges.error}
+        loading={charges.loading}
+      >
+        <div className="table-wrap">
+          <table className="mgmt-table">
+            <thead>
+              <tr><th>Căn hộ</th><th>Hộ</th><th>Số lượng</th><th>Đơn giá (snapshot)</th><th>Phải thu</th><th>Đã nộp</th><th>Còn lại</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody>
+              {(charges.data ?? []).map((c) => {
+                const n = nameOf(c.householdId)
+                return (
+                  <tr key={c.id}>
+                    <td>{n.apartment}</td>
+                    <td>{n.household}</td>
+                    <td>{c.quantity}</td>
+                    <td>{vnd(c.unitRateSnapshotVnd)}</td>
+                    <td>{vnd(c.amountDueVnd)}</td>
+                    <td>{vnd(c.allocatedAmountVnd)}</td>
+                    <td>{vnd(c.remainingBalanceVnd)}</td>
+                    <td><ChargeStatusBadge charge={c} /></td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </StateBlock>
+    </div>
+  )
+}

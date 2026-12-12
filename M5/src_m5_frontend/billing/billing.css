@@ -1,0 +1,93 @@
+/* Giao diện thu phí (M5): dùng lại bảng màu và lớp mgmt-* của M4 */
+.bill-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.9rem;
+}
+
+.bill-stat {
+  display: grid;
+  gap: 0.3rem;
+  border: 1px solid #e1ebe8;
+  border-radius: 1rem;
+  background: #fff;
+  padding: 1rem 1.15rem;
+}
+
+.bill-stat span {
+  color: #627471;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.bill-stat strong {
+  color: #193d39;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.bill-stat small {
+  color: #526a66;
+  font-size: 0.78rem;
+}
+
+.mgmt-badge.bill-badge-due {
+  background: #fdf0e6;
+  color: #9a4c12;
+}
+
+.bill-success {
+  border-radius: 0.7rem;
+  background: #e4f3ef;
+  color: #176b61;
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.bill-warnings {
+  border-radius: 0.7rem;
+  background: #fdf6ea;
+  color: #6b4a14;
+  font-size: 0.88rem;
+  padding: 0.75rem 1rem;
+}
+
+.bill-warnings ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.bill-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #324d49;
+  font-size: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.mgmt .bill-check input {
+  width: auto;
+}
+
+.mgmt-toolbar .bill-check {
+  margin-top: 0;
+  padding-bottom: 0.6rem;
+}
+
+.bill-pay {
+  border-color: #b9d8d1;
+}
+
+.bill-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.bill-card-head h2 {
+  margin-bottom: 0;
+}

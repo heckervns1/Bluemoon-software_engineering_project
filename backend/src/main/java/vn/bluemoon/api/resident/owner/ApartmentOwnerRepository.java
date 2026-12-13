@@ -11,6 +11,8 @@ public interface ApartmentOwnerRepository extends JpaRepository<ApartmentOwner, 
 
     boolean existsByApartmentIdAndActiveToIsNull(Long apartmentId);
 
+    List<ApartmentOwner> findAllByOrderByApartmentIdAscActiveFromDesc();
+
     List<ApartmentOwner> findByApartmentIdOrderByActiveFromDesc(Long apartmentId);
 
     List<ApartmentOwner> findByPersonIdOrderByActiveFromDesc(Long personId);

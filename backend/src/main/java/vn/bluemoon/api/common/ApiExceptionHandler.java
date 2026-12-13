@@ -25,7 +25,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
+import vn.bluemoon.api.billing.BillingBusinessException;
 
+/**
+ * Bộ xử lý lỗi chung (bản gộp M2 + M3).
+ * Nền là bản của M2; thêm handler BillingBusinessException của M3.
+ */
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class ApiExceptionHandler {
@@ -213,6 +218,19 @@ public class ApiExceptionHandler {
 				"Not found",
 				"The requested resource was not found.",
 				"NOT_FOUND",
+				request));
+	}
+
+	// M3: lỗi nghiệp vụ thu phí (EXACT_AMOUNT_REQUIRED, INVALID_PAYMENT_METHOD, ...)
+	@ExceptionHandler(BillingBusinessException.class)
+	public ResponseEntity<ProblemDetail> billingError(
+			BillingBusinessException exception,
+			HttpServletRequest request) {
+		return response(exception.getStatus(), problem(
+				exception.getStatus(),
+				exception.getStatus().getReasonPhrase(),
+				exception.getMessage(),
+				exception.getCode(),
 				request));
 	}
 

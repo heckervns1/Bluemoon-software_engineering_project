@@ -28,6 +28,11 @@ public class ApartmentOwnerService {
         this.personRepository = personRepository;
     }
 
+    public List<ApartmentOwnerResponse> findAll() {
+        return apartmentOwnerRepository.findAllByOrderByApartmentIdAscActiveFromDesc()
+                .stream().map(ApartmentOwnerResponse::from).toList();
+    }
+
     public List<ApartmentOwnerResponse> findByApartmentId(Long apartmentId) {
         if (!apartmentRepository.existsById(apartmentId)) {
             throw new ResourceNotFoundException("Apartment not found: " + apartmentId);

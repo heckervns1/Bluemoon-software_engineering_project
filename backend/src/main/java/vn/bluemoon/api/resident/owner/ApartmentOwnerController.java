@@ -29,6 +29,12 @@ public class ApartmentOwnerController {
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
+    @GetMapping("/apartment-owners")
+    public ResponseEntity<List<ApartmentOwnerResponse>> getAll() {
+        return ResponseEntity.ok(apartmentOwnerService.findAll());
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
     @GetMapping("/apartments/{apartmentId}/owners")
     public ResponseEntity<List<ApartmentOwnerResponse>> getByApartment(@PathVariable Long apartmentId) {
         return ResponseEntity.ok(apartmentOwnerService.findByApartmentId(apartmentId));

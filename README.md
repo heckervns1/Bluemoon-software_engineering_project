@@ -6,6 +6,7 @@ Web app MVP cho Ban quản trị và kế toán quản lý căn hộ/cư dân, c
 
 Tài liệu T03: [SRS Blue Moon](docs/T03-SRS-Blue-Moon.md), [ERD và mô hình dữ liệu](docs/ERD-Blue-Moon.md), [wireframe low-fidelity MVP](docs/Wireframe-MVP-Blue-Moon.md). Đây là bản nháp để review; các quyết định đang chờ PO/nhóm được liệt kê trong từng tài liệu.
 
+- [Báo cáo tổng hợp bài tập lớn Blue Moon](docs/Bao-cao-tong-hop-Blue-Moon.md)
 - [Kế hoạch 10 ngày](docs/Ke-hoach-10-ngay-Blue-Moon.md)
 - [Báo cáo M1 — khung ứng dụng, xác thực và tích hợp](reports/M1-khung-ung-dung-tich-hop.md)
 - [Báo cáo M2 — database và API quản lý dữ liệu](reports/M2-du-lieu-va-api.md)
@@ -22,7 +23,7 @@ Phí vệ sinh theo slide môn học là 6.000đ/người/tháng, thu gộp mỗ
 - **API:** Java 17, Spring Boot 4.2, Spring Security, JPA/Flyway.
 - **Web:** React, TypeScript, Vite.
 - **Database:** PostgreSQL cho profile triển khai; H2 trong bộ nhớ để phát triển/kiểm thử cục bộ.
-- **Trạng thái hiện tại:** M1 xây nền ứng dụng/xác thực/API lỗi; các module nghiệp vụ M2–M5 được phát triển riêng, chưa giả định đã tích hợp.
+- **Trạng thái hiện tại:** Đã tích hợp hoàn chỉnh **M1–M5** (xác thực/phân quyền M1, 14 bảng & 6 nhóm API dữ liệu M2, engine tính phí/công nợ/thanh toán QR M3, 4 tab quản lý dữ liệu M4 kèm chủ sở hữu & bộ lọc, 3 tab khoản thu/thanh toán/thống kê & xuất Excel M5). Toàn bộ **36/36 test backend** và build production frontend đều đạt.
 
 ## Yêu cầu môi trường
 

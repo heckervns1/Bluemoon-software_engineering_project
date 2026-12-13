@@ -172,13 +172,13 @@ class M2DatabaseSchemaIntegrationTest {
                 personId, feeTypeId, chargeId
         ));
 
-        // method != 'QR' bị chặn bởi chk_payments_method; received_amount_vnd <= 0 bị chặn bởi chk_payments_amount
+        // method != 'STATIC_QR' bị chặn bởi chk_payments_method; received_amount_vnd <= 0 bị chặn bởi chk_payments_amount
         assertThrows(DataAccessException.class, () -> jdbcTemplate.update(
                 "INSERT INTO payments (household_id, received_amount_vnd, received_at, method, reference, recorded_by) VALUES (?, 155000, ?, 'CASH', 'REF-1', ?)",
                 hhId, Timestamp.from(Instant.now()), testUserId
         ));
         assertThrows(DataAccessException.class, () -> jdbcTemplate.update(
-                "INSERT INTO payments (household_id, received_amount_vnd, received_at, method, reference, recorded_by) VALUES (?, 0, ?, 'QR', 'REF-2', ?)",
+                "INSERT INTO payments (household_id, received_amount_vnd, received_at, method, reference, recorded_by) VALUES (?, 0, ?, 'STATIC_QR', 'REF-2', ?)",
                 hhId, Timestamp.from(Instant.now()), testUserId
         ));
     }
@@ -197,7 +197,7 @@ class M2DatabaseSchemaIntegrationTest {
 
         // Hộ cư trú đang có payment tham chiếu -> không thể DELETE trực tiếp
         jdbcTemplate.update(
-                "INSERT INTO payments (household_id, received_amount_vnd, received_at, method, reference, recorded_by) VALUES (?, 200000, ?, 'QR', 'REF-RESTRICT', ?)",
+                "INSERT INTO payments (household_id, received_amount_vnd, received_at, method, reference, recorded_by) VALUES (?, 200000, ?, 'STATIC_QR', 'REF-RESTRICT', ?)",
                 hhId, Timestamp.from(Instant.now()), testUserId
         );
         assertThrows(DataAccessException.class, () -> jdbcTemplate.update(
@@ -252,7 +252,7 @@ class M2DatabaseSchemaIntegrationTest {
 
     private Long insertBillingPeriodAndGetId(String name, LocalDate startsOn, LocalDate endsOn, String status) {
         jdbcTemplate.update(
-                "INSERT INTO billing_periods (name, starts_on, ends_on, status, created_by) VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO billing_periods (name, fee_type_id, starts_on, ends_on, status, created_by) VALUES (?, (SELECT id FROM fee_types WHERE code = 'WATER'), ?, ?, ?, ?)",
                 name, Date.valueOf(startsOn), Date.valueOf(endsOn), status, testUserId
         );
         return jdbcTemplate.queryForObject(

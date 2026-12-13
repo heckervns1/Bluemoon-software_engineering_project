@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError, getCurrentUser, login, logout } from './api'
 import type { SessionUser } from './api'
+import Management from './management/Management'
 import './App.css'
 
 function App() {
@@ -65,25 +66,13 @@ function App() {
             <small>Quản lý căn hộ & thu phí</small>
           </span>
         </a>
-        <span className="topbar-note">Nền ứng dụng · M1</span>
       </header>
 
       <section className="content" aria-labelledby="page-title">
         {loading ? (
           <div className="status-card" role="status">Đang kiểm tra phiên đăng nhập…</div>
         ) : user ? (
-          <div className="welcome-card">
-            <div className="eyebrow">Phiên làm việc</div>
-            <h1 id="page-title">Xin chào, {user.username}</h1>
-            <p>Đăng nhập thành công. Các màn hình quản lý sẽ được bổ sung bởi M4 và M5.</p>
-            <div className="role-row">
-              <span className="role-label">Vai trò</span>
-              <span className="role-pill">{user.role === 'ADMIN' ? 'Quản trị viên' : 'Kế toán'}</span>
-            </div>
-            <button className="button button-secondary" type="button" onClick={handleLogout}>
-              Đăng xuất
-            </button>
-          </div>
+          <Management onLogout={handleLogout} user={user} />
         ) : (
           <div className="login-layout">
             <div className="intro">

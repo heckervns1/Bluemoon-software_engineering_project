@@ -1,7 +1,7 @@
 # Báo cáo cá nhân M1 – Khung ứng dụng, xác thực và tích hợp
 
 > **Người thực hiện:** Trương Đỗ Quốc Anh
-> **Cập nhật:** 05/12/2026
+> **Cập nhật:** 13/12/2026
 
 ## 1. Mục tiêu, phân công và phạm vi
 
@@ -14,7 +14,7 @@
 - Định nghĩa API contract chung, xác thực đầu vào và định dạng lỗi dùng thống nhất.
 - Thiết lập kiểm thử API/tích hợp; xác minh contract khi các module bàn giao.
 
-**Không thuộc phần M1:** CRUD căn hộ/cư dân/xe/chỉ số (M2), nghiệp vụ tính phí/công nợ/thanh toán (M3), giao diện quản lý (M4) và khoản thu/thống kê (M5). Các module này chưa tích hợp vào nền M1.
+**Không thuộc phần M1:** CRUD căn hộ/chủ sở hữu/cư dân/xe/chỉ số (M2), nghiệp vụ tính phí/công nợ/thanh toán (M3), giao diện quản lý (M4) và giao diện thu phí/thống kê (M5). Các module này do từng owner triển khai và đã được M1 rà soát, xử lý lệch contract và tích hợp hoàn chỉnh ở T08.
 
 ## 2. Bối cảnh, người dùng và quy tắc phạm vi
 
@@ -139,10 +139,10 @@ Các tiêu chí dưới đây nối nhu cầu → yêu cầu → kiểm chứng.
 | AC-01 | Với vai trò Developer, tôi muốn khởi chạy ứng dụng từ README để cả nhóm có môi trường tích hợp thống nhất. | Lệnh cài/build/run được ghi rõ; build sạch trên môi trường yêu cầu; không cần secret commit. | Maven test và frontend lint/build đạt trên workspace; PostgreSQL 17 profile/migration smoke-test đạt; clean checkout chưa xác nhận |
 | AC-02 | Với vai trò ADMIN/ACCOUNTANT, tôi muốn đăng nhập an toàn để dùng đúng phần được phép. | Tài khoản chỉ có từ bootstrap/env hoặc tạo bởi ADMIN; mật khẩu không lưu plaintext; login đúng tạo phiên; sai thông tin trả `401` chung. | Đạt trong MockMvc; bootstrap không có credential mặc định |
 | AC-03 | Với vai trò người dùng, tôi muốn xem phiên và đăng xuất để biết ai đang dùng hệ thống và kết thúc phiên. | `/auth/me` trả username/role, không trả password/hash; logout hủy phiên; request tiếp theo không xác thực trả `401`. | Đạt trong MockMvc/session test |
-| AC-04 | Với vai trò kế toán, tôi chỉ muốn dùng API nghiệp vụ chứ không quản trị tài khoản. | `/admin/**` trả `403` cho `ACCOUNTANT`; ADMIN được phép qua security filter; API nghiệp vụ vẫn bắt buộc login. | Đạt cho quyền `/admin/users`; API nghiệp vụ M2–M5 chưa có |
-| AC-05 | Với vai trò API client, tôi muốn lỗi cùng format để giao diện hiển thị nhất quán. | Auth/validation/not-found/conflict có status và Problem Detail/code đúng; không lộ stack trace/secret. | Đạt cho lỗi auth, validation và conflict đã kiểm thử; not-found chưa có test chuyên biệt |
-| AC-06 | Với vai trò ứng dụng SPA, tôi muốn request thay đổi dữ liệu chống CSRF. | Endpoint CSRF cấp token; request ghi thiếu/sai token bị từ chối; request đúng token qua security filter. | Đạt trong MockMvc cho POST quản trị và logout |
-| AC-07 | Với vai trò M2–M5, tôi muốn hợp đồng ổn định để phát triển song song. | Endpoint/role/request/response/error được ghi rõ; mock được phân biệt với API thật. | Contract M1 được ghi lại; module nghiệp vụ chưa tích hợp |
+| AC-04 | Với vai trò kế toán, tôi chỉ muốn dùng API nghiệp vụ chứ không quản trị tài khoản. | `/admin/**` trả `403` cho `ACCOUNTANT`; ADMIN được phép qua security filter; API nghiệp vụ vẫn bắt buộc login. | Đạt trong MockMvc & `T08EndToEndIntegrationTest` cho `/admin/users`, `/apartments`, `/meter-readings` và nhóm `/billing-periods` |
+| AC-05 | Với vai trò API client, tôi muốn lỗi cùng format để giao diện hiển thị nhất quán. | Auth/validation/not-found/conflict có status và Problem Detail/code đúng; không lộ stack trace/secret. | Đạt cho toàn bộ lỗi auth, validation, not-found, conflict và `BillingBusinessException` trong 36/36 test |
+| AC-06 | Với vai trò ứng dụng SPA, tôi muốn request thay đổi dữ liệu chống CSRF. | Endpoint CSRF cấp token; request ghi thiếu/sai token bị từ chối; request đúng token qua security filter. | Đạt trong MockMvc cho POST/PUT/PATCH trên toàn bộ module M1–M3 |
+| AC-07 | Với vai trò M2–M5, tôi muốn hợp đồng ổn định để phát triển song song. | Endpoint/role/request/response/error được ghi rõ; mock được phân biệt với API thật. | Đạt: M2, M3, M4 và M5 đã tích hợp thành công trên cùng contract `/api/v1` |
 
 ## 5. Kiểm thử và trạng thái tích hợp
 
@@ -171,10 +171,10 @@ Các tiêu chí dưới đây nối nhu cầu → yêu cầu → kiểm chứng.
 
 | Module | Tích hợp hiện tại |
 |---|---|
-| M2 | Đã review, hoàn thiện và tích hợp lên `main` (schema `V2` + 6 nhóm API + 14 test tích hợp) |
-| M3 | Chưa tích hợp vào nền M1 |
-| M4 | Chưa tích hợp vào nền M1 |
-| M5 | Chưa tích hợp vào nền M1 |
+| M2 | Đã tích hợp hoàn chỉnh: schema `V2` hợp nhất (14 bảng + 6 index + seed loại thu/đơn giá demo), 6 nhóm API kèm `GET /api/v1/apartment-owners` và 14 test tích hợp |
+| M3 | Đã tích hợp hoàn chỉnh: engine 5 cách tính phí, snapshot đơn giá, chống trùng vệ sinh năm, thanh toán `STATIC_QR` đúng 100%, lọc kết hợp `charges?periodId=&householdId=`, đóng kỳ và 7 test tích hợp |
+| M4 | Đã tích hợp hoàn chỉnh: 4 tab quản lý (Căn hộ kèm Chủ sở hữu/Hộ hiện tại/Số cư dân/lọc Tòa & Trạng thái, Cư dân/Hộ/Nhân khẩu, Xe đăng ký, Chỉ số điện/nước mở quyền `ACCOUNTANT`), sửa `endOwner` truyền đủ `activeFrom` & `activeTo` |
+| M5 | Đã tích hợp hoàn chỉnh: 3 tab Khoản thu & kỳ thu, Thanh toán QR, Công nợ & thống kê (có xuất `.xlsx`) nối chung vào `Management.tsx` có giữ nguyên `CanEditContext` của M4 |
 
 M1 cung cấp DTO/contract và khung kiểm thử; mỗi owner vẫn phải bổ sung test cho module mình. Không tạo success-shaped mock hoặc ghi “đã nối API” khi chưa có endpoint thực. Mock phía UI phải đặt ở adapter rõ ràng để thay bằng API thật, không trộn dữ liệu mẫu vào service production.
 
@@ -182,18 +182,18 @@ M1 cung cấp DTO/contract và khung kiểm thử; mỗi owner vẫn phải bổ
 
 | Kiểm tra | Lệnh / môi trường | Kết quả |
 |---|---|---|
-| Backend | `./backend/mvnw -f backend/pom.xml test -q` · Java 27 runtime, Java release 17 · H2 + Flyway | Đạt: 14/14 test. |
-| PostgreSQL migration smoke | PostgreSQL 17.12 · profile `postgresql` · endpoint CSRF | Đạt: ứng dụng khởi động, endpoint trả `200`, Flyway V1 được áp dụng và cột `id` là identity. |
-| Frontend | `cd frontend && npm run lint && npm run build` · Node/npm | Đạt: oxlint, TypeScript check và Vite production build. |
-| Chưa xác minh | Tích hợp end-to-end M2–M5 | Phụ thuộc môi trường/module tương ứng. |
+| Backend toàn hệ thống (M1–M5 + T08 E2E) | `cd backend && ./mvnw test` · Java 17.0.19 · H2 2.5 + Flyway (`V1` + `V2`) | Đạt: **36/36 test** (14 M1 + 4 M2 DB + 10 M2 API + 7 M3/M5 billing + 1 T08 E2E). |
+| PostgreSQL migration smoke | PostgreSQL 17.12 · profile `postgresql` · endpoint CSRF | Đạt cho nền V1; cần chạy lại smoke-test `V2` hợp nhất trước khi deploy Postgres thật. |
+| Frontend hợp nhất (M1 + M4 + M5, 7 tab) | `cd frontend && npm run lint && npm run build` · Vite 8.4 / TypeScript | Đạt: `oxlint` 0 error (12 warning nhẹ), `tsc -b && vite build` thành công. |
 
-### Hạn chế tích hợp
+### Hạn chế còn lại sau tích hợp
 
 | Hạng mục | Trạng thái |
 |---|---|
-| API nghiệp vụ M2–M5 | Chưa có trong source được kiểm tra; end-to-end phụ thuộc module tương ứng. |
-| Quy tắc/config T03 | Xem [SRS §§2.2 và 7](../docs/T03-SRS-Blue-Moon.md); không thuộc phạm vi auth M1. |
-| Giới hạn đăng nhập | Rate limiting/lockout chưa được triển khai. |
+| Ảnh QR thật / cổng thanh toán tự động | Ngoài phạm vi MVP (SRS §2.2); kế toán xác nhận thủ công qua 1 kênh `STATIC_QR`. |
+| Lịch sử giao dịch chi tiết (`GET /api/v1/payments`) | Chưa có endpoint liệt kê lịch sử giao dịch độc lập; hiện xem số đã nộp/còn lại theo từng khoản thu và kỳ. |
+| Giới hạn đăng nhập (rate limit/lockout) | Chưa triển khai trong MVP. |
+| Smoke-test `V2` trên PostgreSQL thật | Đã xác minh trên H2 2.5 (36/36 test); khuyến nghị chạy lại profile `postgresql` khi dựng server thật. |
 
 ## 7. Tài liệu tham khảo kỹ thuật
 

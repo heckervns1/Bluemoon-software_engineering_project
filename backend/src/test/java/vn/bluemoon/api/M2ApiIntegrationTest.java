@@ -878,7 +878,7 @@ class M2ApiIntegrationTest {
 
     private long insertBillingPeriodAndReturnId(String name, LocalDate startsOn, LocalDate endsOn, String status) {
         jdbcTemplate.update(
-                "INSERT INTO billing_periods (name, starts_on, ends_on, status, created_by) VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO billing_periods (name, fee_type_id, starts_on, ends_on, status, created_by) VALUES (?, (SELECT id FROM fee_types WHERE code = 'ELECTRICITY'), ?, ?, ?, ?)",
                 name, java.sql.Date.valueOf(startsOn), java.sql.Date.valueOf(endsOn), status, staffUserId
         );
         Long id = jdbcTemplate.queryForObject(

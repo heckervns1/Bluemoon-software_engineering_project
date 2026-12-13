@@ -610,7 +610,7 @@ function RatesTable(props: {
 const BASIS_NOTES: Record<FeeTypeDto['calculationBasis'], { need: string; formula: string }> = {
   PER_PERSON: {
     need: 'Nhân khẩu đang hoạt động, ở trong khoảng thời gian của kỳ và chưa bị thu phí vệ sinh trong năm đó.',
-    formula: 'Số người × 72.000 đ/người/năm. Người mới đến chỉ được tính khi ngày chạy từ ngày 28 trở đi; người chuyển đi được tính ngay. Mỗi người tối đa một lần/năm.',
+    formula: 'Số người × đơn giá phí vệ sinh đang áp dụng (xem “Bảng đơn giá”). Người mới đến chỉ được tính khi ngày chạy từ ngày 28 trở đi; người chuyển đi được tính ngay. Mỗi người tối đa một lần/năm.',
   },
   PER_AREA: {
     need: 'Căn hộ có diện tích lớn hơn 0.',

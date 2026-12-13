@@ -16,4 +16,12 @@ public interface FeeRateRepository extends JpaRepository<FeeRate, Long> {
         ORDER BY r.effectiveFrom DESC, r.id DESC
     """)
     List<FeeRate> findActiveRates(Long feeTypeId, LocalDate onDate);
+
+    // Mọi đơn giá còn ACTIVE của một loại phí, bất kể ngày hiệu lực (dùng khi thay thế bằng đơn giá mới)
+    @Query("""
+        SELECT r FROM FeeRate r
+        WHERE r.feeType.id = :feeTypeId
+          AND r.status = 'ACTIVE'
+    """)
+    List<FeeRate> findAllActiveByFeeType(Long feeTypeId);
 }

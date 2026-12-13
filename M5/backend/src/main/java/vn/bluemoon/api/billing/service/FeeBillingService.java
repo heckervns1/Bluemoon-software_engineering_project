@@ -82,10 +82,18 @@ public class FeeBillingService {
                 : null;
 
         // Đóng hiệu lực các rate cũ cùng loại (và cùng loại xe nếu là phí gửi xe) để bảo đảm snapshot lịch sử (BR-04)
-        List<FeeRate> existing = feeRates.findActiveRates(type.getId(), req.effectiveFrom());
+        // Thay thế MỌI đơn giá ACTIVE cùng loại (kể cả đơn giá bắt đầu sau ngày hiệu lực mới),
+        // để mỗi loại phí / loại xe chỉ còn một đơn giá ACTIVE.
+        LocalDate dayBefore = req.effectiveFrom().minusDays(1);
+        List<FeeRate> existing = feeRates.findAllActiveByFeeType(type.getId());
         for (FeeRate old : existing) {
             if (Objects.equals(old.getVehicleType(), normalizedVehicle)) {
-                old.setEffectiveTo(req.effectiveFrom().minusDays(1));
+                // Chỉ cắt ngày kết thúc khi đơn giá cũ bắt đầu trước ngày hiệu lực mới,
+                // tránh khoảng hiệu lực vô lý kiểu 01/12 – 30/11.
+                if (old.getEffectiveFrom().isBefore(req.effectiveFrom())
+                        && (old.getEffectiveTo() == null || !old.getEffectiveTo().isBefore(req.effectiveFrom()))) {
+                    old.setEffectiveTo(dayBefore);
+                }
                 old.setStatus("SUPERSEDED");
                 feeRates.save(old);
             }

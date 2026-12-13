@@ -67,6 +67,17 @@ export interface PeriodSummary {
   totalRemainingVnd: number
 }
 
+export interface FeeRateDto {
+  id: number
+  feeTypeCode: string
+  vehicleType: string | null
+  unit: string
+  amountVnd: number
+  effectiveFrom: string
+  effectiveTo: string | null
+  status: string
+}
+
 export interface FeeRateInput {
   feeTypeCode: string
   vehicleType?: string
@@ -112,7 +123,8 @@ async function postJson<T>(path: string, body?: unknown): Promise<T> {
 
 export const billingApi = {
   listFeeTypes: () => request<FeeTypeDto[]>('/fee-types'),
-  createFeeRate: (data: FeeRateInput) => postJson<unknown>('/fee-rates', data),
+  listFeeRates: () => request<FeeRateDto[]>('/fee-rates'),
+  createFeeRate: (data: FeeRateInput) => postJson<FeeRateDto>('/fee-rates', data),
 
   listPeriods: () => request<BillingPeriodDto[]>('/billing-periods'),
   createPeriod: (data: { name: string; feeTypeCode: string; startsOn: string; endsOn: string }) =>

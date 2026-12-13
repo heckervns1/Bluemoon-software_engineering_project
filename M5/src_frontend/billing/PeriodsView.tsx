@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Field, StateBlock, errorMessage, today, useLoad } from '../management/ui'
 import { billingApi } from './billingApi'
-import type { BillingPeriodDto, FeeTypeDto, GenerateResult } from './billingApi'
+import type { BillingPeriodDto, FeeRateDto, FeeTypeDto, GenerateResult } from './billingApi'
 import {
   ChargeStatusBadge, PeriodStatusBadge, formatDate, useHouseholdNames, vnd,
 } from './shared'
@@ -11,6 +11,7 @@ import {
 export default function PeriodsView() {
   const feeTypes = useLoad(() => billingApi.listFeeTypes(), [])
   const periods = useLoad(() => billingApi.listPeriods(), [])
+  const rates = useLoad(() => billingApi.listFeeRates(), [])
   const [panel, setPanel] = useState<'period' | 'rate' | null>(null)
   const [generating, setGenerating] = useState<BillingPeriodDto | null>(null)
   const [viewing, setViewing] = useState<number | null>(null)
@@ -31,7 +32,7 @@ export default function PeriodsView() {
             onSaved={() => { setPanel(null); periods.reload() }}
           />
         )}
-        {panel === 'rate' && <FeeRateForm feeTypes={feeTypes.data ?? []} onDone={() => setPanel(null)} />}
+        {panel === 'rate' && <FeeRateForm feeTypes={feeTypes.data ?? []} onDone={() => setPanel(null)} onSaved={rates.reload} />}
 
         <StateBlock
           empty={(periods.data ?? []).length === 0}
@@ -74,6 +75,14 @@ export default function PeriodsView() {
           period={generating}
         />
       )}
+
+      <RatesTable
+        error={rates.error}
+        feeTypes={feeTypes.data ?? []}
+        loading={rates.loading}
+        rates={rates.data ?? []}
+        reload={rates.reload}
+      />
 
       {viewing !== null && (
         <ChargesOfPeriod
@@ -133,7 +142,7 @@ function PeriodForm(props: { feeTypes: FeeTypeDto[]; onCancel: () => void; onSav
   )
 }
 
-function FeeRateForm(props: { feeTypes: FeeTypeDto[]; onDone: () => void }) {
+function FeeRateForm(props: { feeTypes: FeeTypeDto[]; onDone: () => void; onSaved: () => void }) {
   const rated = props.feeTypes.filter((f) => f.calculationBasis !== 'VOLUNTARY')
   const [feeTypeCode, setFeeTypeCode] = useState(rated.find((f) => f.code === 'ELECTRICITY')?.code ?? rated[0]?.code ?? '')
   const [vehicleType, setVehicleType] = useState('MOTORBIKE')
@@ -159,6 +168,7 @@ function FeeRateForm(props: { feeTypes: FeeTypeDto[]; onDone: () => void }) {
         ...(isParking ? { vehicleType } : {}),
       })
       setDone('Đã lưu đơn giá. Các khoản phải thu đã lập trước đó giữ nguyên số tiền cũ.')
+      props.onSaved()
       setAmount('')
     } catch (reason) {
       setError(errorMessage(reason))
@@ -340,6 +350,83 @@ function ChargesOfPeriod(props: { period: BillingPeriodDto | null }) {
           </table>
         </div>
       </StateBlock>
+    </div>
+  )
+}
+
+const VEHICLE_NAME: Record<string, string> = { MOTORBIKE: 'Xe máy', CAR: 'Ô tô' }
+
+// Trạng thái hiển thị khớp cách engine M3 chọn đơn giá (findActiveRates):
+// chỉ đơn giá status ACTIVE và còn hiệu lực tại ngày bắt đầu kỳ mới được dùng.
+function rateState(r: FeeRateDto, onDate: string): { label: string; current: boolean; off: boolean } {
+  if (r.status !== 'ACTIVE') return { label: 'Đã thay thế', current: false, off: true }
+  if (r.effectiveFrom > onDate) return { label: 'Sắp áp dụng', current: false, off: false }
+  if (r.effectiveTo && r.effectiveTo < onDate) return { label: 'Hết hiệu lực', current: false, off: true }
+  return { label: 'Đang áp dụng', current: true, off: false }
+}
+
+function RatesTable(props: {
+  rates: FeeRateDto[]
+  feeTypes: FeeTypeDto[]
+  loading: boolean
+  error: string
+  reload: () => void
+}) {
+  const [showHistory, setShowHistory] = useState(false)
+  const now = today()
+  const typeName = (code: string) => props.feeTypes.find((f) => f.code === code)?.name ?? code
+  const rows = props.rates.filter((r) => showHistory || !rateState(r, now).off)
+  // Loại thu tính theo đơn giá nhưng chưa có đơn giá đang áp dụng (thường là điện, nước)
+  const missing = props.feeTypes.filter((f) =>
+    f.calculationBasis !== 'VOLUNTARY' && !props.rates.some((r) => r.feeTypeCode === f.code && rateState(r, now).current))
+
+  return (
+    <div className="mgmt-card">
+      <div className="bill-card-head">
+        <h2>Bảng đơn giá</h2>
+        <div className="mgmt-actions bill-inline-actions">
+          <label className="bill-check">
+            <input checked={showHistory} onChange={(e) => setShowHistory(e.target.checked)} type="checkbox" />
+            Hiện cả đơn giá cũ
+          </label>
+          <button className="button button-secondary" onClick={props.reload} type="button">Tải lại</button>
+        </div>
+      </div>
+      <StateBlock
+        empty={rows.length === 0}
+        emptyText="Chưa có đơn giá nào. Chọn “Cấu hình đơn giá” để thêm."
+        error={props.error}
+        loading={props.loading}
+      >
+        <div className="table-wrap">
+          <table className="mgmt-table">
+            <thead>
+              <tr><th>Loại khoản thu</th><th>Loại xe</th><th>Đơn giá</th><th>Đơn vị</th><th>Hiệu lực</th><th>Tình trạng</th></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => {
+                const state = rateState(r, now)
+                return (
+                  <tr key={r.id}>
+                    <td>{typeName(r.feeTypeCode)}</td>
+                    <td>{r.vehicleType ? VEHICLE_NAME[r.vehicleType] ?? r.vehicleType : '—'}</td>
+                    <td><strong>{vnd(r.amountVnd)}</strong></td>
+                    <td>{r.unit}</td>
+                    <td>{formatDate(r.effectiveFrom)} – {r.effectiveTo ? formatDate(r.effectiveTo) : 'nay'}</td>
+                    <td><span className={state.off ? 'mgmt-badge mgmt-badge-off' : state.current ? 'mgmt-badge' : 'mgmt-badge bill-badge-due'}>{state.label}</span></td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </StateBlock>
+      {!props.loading && !props.error && missing.length > 0 && (
+        <p className="mgmt-hint">
+          Chưa có đơn giá đang áp dụng cho: <strong>{missing.map((f) => f.name).join(', ')}</strong>.
+          Cần cấu hình trước khi lập khoản phải thu cho các loại này.
+        </p>
+      )}
     </div>
   )
 }

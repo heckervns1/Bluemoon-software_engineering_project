@@ -61,7 +61,7 @@ export default function Management(props: { user: SessionUser; onLogout: () => v
         {tab === 'meters' && <MeterReadingsView />}
         {tab === 'periods' && <PeriodsView />}
         {tab === 'payments' && <PaymentsView />}
-        {tab === 'report' && <ReportView />}
+        {tab === 'report' && <ReportView isAdmin={props.user.role === 'ADMIN'} username={props.user.username} />}
       </div>
     </div>
   )

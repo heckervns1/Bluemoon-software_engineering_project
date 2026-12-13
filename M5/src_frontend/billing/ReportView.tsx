@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { StateBlock, useLoad } from '../management/ui'
 import { billingApi } from './billingApi'
-import { ChargeStatusBadge, PeriodPicker, StatCard, useHouseholdNames, vnd } from './shared'
+import type { BillingPeriodDto, ChargeItem, PeriodSummary } from './billingApi'
+import { ChargeStatusBadge, PeriodPicker, StatCard, formatDate, useHouseholdNames, vnd } from './shared'
+import { downloadXlsx } from './xlsx'
+import type { Row } from './xlsx'
 
 // Màn hình công nợ & thống kê (Wireframe §7).
 // Số liệu tổng lấy từ GET /billing-periods/{id}/summary, bảng chi tiết lấy từ GET /charges.
-export default function ReportView() {
+// Xuất Excel: chỉ hiện cho tài khoản ADMIN (quyết định của nhóm).
+export default function ReportView(props: { isAdmin: boolean; username: string }) {
   const periods = useLoad(() => billingApi.listPeriods(), [])
   const [picked, setPicked] = useState<number | null>(null)
   const periodId = picked ?? periods.data?.[0]?.id ?? null
@@ -20,17 +24,22 @@ export default function ReportView() {
       >
         <div className="mgmt-toolbar">
           <PeriodPicker onChange={setPicked} periods={periods.data ?? []} value={periodId} />
-          <button className="button button-secondary" disabled title="Chờ nhóm chốt định dạng xuất báo cáo" type="button">
-            Xuất báo cáo
-          </button>
         </div>
-        {periodId !== null && <PeriodReport key={periodId} periodId={periodId} />}
+        {periodId !== null && (
+          <PeriodReport
+            isAdmin={props.isAdmin}
+            key={periodId}
+            period={(periods.data ?? []).find((p) => p.id === periodId) ?? null}
+            periodId={periodId}
+            username={props.username}
+          />
+        )}
       </StateBlock>
     </section>
   )
 }
 
-function PeriodReport(props: { periodId: number }) {
+function PeriodReport(props: { periodId: number; period: BillingPeriodDto | null; isAdmin: boolean; username: string }) {
   const summary = useLoad(() => billingApi.getSummary(props.periodId), [props.periodId])
   const charges = useLoad(() => billingApi.listCharges(props.periodId), [props.periodId])
   const { nameOf } = useHouseholdNames()
@@ -52,11 +61,25 @@ function PeriodReport(props: { periodId: number }) {
   const sumPaid = all.reduce((t, c) => t + c.allocatedAmountVnd, 0)
   const matched = s !== null && sumDue === s.totalAmountDueVnd && sumPaid === s.totalCollectedVnd
 
+  function exportExcel() {
+    if (!s || !props.period) return
+    exportPeriodReport(props.period, s, all, nameOf, props.username)
+  }
+
   return (
     <div className="mgmt-stack">
       <StateBlock empty={false} emptyText="" error={summary.error} loading={summary.loading}>
         {s && (
           <>
+            <div className="bill-export">
+              {props.isAdmin ? (
+                <button className="button" disabled={charges.loading || !!charges.error} onClick={exportExcel} type="button">
+                  Xuất Excel (.xlsx)
+                </button>
+              ) : (
+                <span className="mgmt-hint">Chỉ tài khoản quản trị viên được xuất báo cáo Excel.</span>
+              )}
+            </div>
             <div className="bill-stats">
               <StatCard label="Tổng phải thu" value={vnd(s.totalAmountDueVnd)} />
               <StatCard label="Tổng đã thu" value={vnd(s.totalCollectedVnd)} />
@@ -122,4 +145,71 @@ function PeriodReport(props: { periodId: number }) {
       </div>
     </div>
   )
+}
+
+// Tạo file Excel 1 trang: thông tin kỳ -> danh sách căn CHƯA đóng -> danh sách căn ĐÃ đóng -> tổng kết
+function exportPeriodReport(
+  period: BillingPeriodDto,
+  summary: PeriodSummary,
+  charges: ChargeItem[],
+  nameOf: (householdId: number) => { household: string; apartment: string },
+  username: string,
+) {
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const stamp = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`
+  const money = (v: number) => ({ value: v, style: 'money' as const })
+  const bold = (v: string) => ({ value: v, style: 'bold' as const })
+  const sum = (list: ChargeItem[], pick: (c: ChargeItem) => number) => list.reduce((t, c) => t + pick(c), 0)
+
+  const withNames = charges
+    .map((c) => ({ c, n: nameOf(c.householdId) }))
+    .sort((a, b) => a.n.apartment.localeCompare(b.n.apartment, 'vi', { numeric: true }))
+  const unpaid = withNames.filter((x) => x.c.remainingBalanceVnd > 0)
+  const paid = withNames.filter((x) => x.c.remainingBalanceVnd <= 0)
+
+  const header = ['STT', 'Căn hộ', 'Hộ', 'Phải đóng (VND)', 'Đã đóng (VND)', 'Còn thiếu (VND)', 'Tình trạng'].map(bold)
+  const section = (title: string, list: typeof withNames, status: string): Row[] => {
+    const items = list.map((c) => c.c)
+    return [
+      [bold(`${title} (${list.length} căn)`)],
+      header,
+      ...(list.length === 0
+        ? [['', '(không có)']]
+        : list.map((x, i) => [
+            String(i + 1), x.n.apartment, x.n.household,
+            money(x.c.amountDueVnd), money(x.c.allocatedAmountVnd), money(x.c.remainingBalanceVnd), status,
+          ])),
+      [
+        '', bold('Cộng'), '',
+        money(sum(items, (c) => c.amountDueVnd)), money(sum(items, (c) => c.allocatedAmountVnd)),
+        money(sum(items, (c) => c.remainingBalanceVnd)), '',
+      ],
+      [],
+    ]
+  }
+
+  const rows: Row[] = [
+    [bold('BÁO CÁO CÔNG NỢ KỲ THU - BLUE MOON')],
+    ['Kỳ thu', period.name],
+    ['Loại khoản thu', period.feeTypeName],
+    ['Thời gian', `${formatDate(period.startsOn)} - ${formatDate(period.endsOn)}`],
+    ['Xuất lúc', `${stamp} - người xuất: ${username}`],
+    [],
+    ...section('A. CĂN HỘ CHƯA ĐÓNG', unpaid, 'Chưa đóng'),
+    ...section('B. CĂN HỘ ĐÃ ĐÓNG ĐỦ', paid, 'Đã đóng'),
+    [bold('C. TỔNG KẾT')],
+    ['', bold('Tổng phải thu'), '', money(summary.totalAmountDueVnd)],
+    ['', bold('Tổng đã thu'), '', money(summary.totalCollectedVnd)],
+    ['', bold('Tổng còn thiếu'), '', money(summary.totalRemainingVnd)],
+    ['', bold('Số căn đã đóng đủ'), '', `${paid.length}/${withNames.length}`],
+    ['', bold('Số căn chưa đóng'), '', `${unpaid.length}/${withNames.length}`],
+  ]
+
+  const safeName = period.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')
+  const fileStamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`
+  downloadXlsx(`BaoCao_${safeName || 'KyThu'}_${fileStamp}.xlsx`, [
+    { name: 'Bao cao cong no', rows, colWidths: [16, 22, 16, 18, 18, 18, 14] },
+  ])
 }

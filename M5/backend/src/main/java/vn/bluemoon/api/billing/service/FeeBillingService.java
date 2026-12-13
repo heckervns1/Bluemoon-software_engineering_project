@@ -56,6 +56,18 @@ public class FeeBillingService {
         return feeTypes.findAll();
     }
 
+    // Danh sách toàn bộ đơn giá (cả đơn giá đã bị thay thế) để giao diện hiển thị
+    @Transactional(readOnly = true)
+    public List<FeeRateResponse> listFeeRates() {
+        return feeRates.findAll().stream()
+                .map(this::toFeeRateResponse)
+                .sorted(Comparator.comparing(FeeRateResponse::feeTypeCode)
+                        .thenComparing(r -> r.vehicleType() == null ? "" : r.vehicleType())
+                        .thenComparing(FeeRateResponse::effectiveFrom, Comparator.reverseOrder())
+                        .thenComparing(FeeRateResponse::id, Comparator.reverseOrder()))
+                .toList();
+    }
+
     @Transactional
     public FeeRateResponse createFeeRate(CreateFeeRateRequest req) {
         FeeType type = feeTypes.findByCode(req.feeTypeCode().trim().toUpperCase(Locale.ROOT))

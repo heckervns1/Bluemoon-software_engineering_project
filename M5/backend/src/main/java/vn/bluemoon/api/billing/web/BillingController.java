@@ -27,6 +27,11 @@ public class BillingController {
         return billingService.listFeeTypes();
     }
 
+    @GetMapping("/fee-rates")
+    public List<FeeRateResponse> listFeeRates() {
+        return billingService.listFeeRates();
+    }
+
     @PostMapping("/fee-rates")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")

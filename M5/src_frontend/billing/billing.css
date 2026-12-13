@@ -91,3 +91,22 @@
 .bill-card-head h2 {
   margin-bottom: 0;
 }
+
+.bill-export {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
+.bill-export .mgmt-hint {
+  margin: 0;
+}
+
+.bill-inline-actions {
+  align-items: center;
+  margin-top: 0;
+}
+
+.bill-inline-actions .bill-check {
+  margin-top: 0;
+}

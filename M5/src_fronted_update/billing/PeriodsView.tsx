@@ -7,8 +7,9 @@ import {
   ChargeStatusBadge, PeriodStatusBadge, formatDate, useHouseholdNames, vnd,
 } from './shared'
 
-// Màn hình khoản thu & kỳ thu (Wireframe §5): tạo kỳ, cấu hình đơn giá, lập khoản phải thu
-export default function PeriodsView() {
+// Màn hình khoản thu & kỳ thu (Wireframe §5): tạo kỳ, cấu hình đơn giá, lập khoản phải thu.
+// Lập khoản phải thu và đóng kỳ: chỉ ADMIN (quyết định của nhóm).
+export default function PeriodsView(props: { isAdmin: boolean }) {
   const feeTypes = useLoad(() => billingApi.listFeeTypes(), [])
   const periods = useLoad(() => billingApi.listPeriods(), [])
   const rates = useLoad(() => billingApi.listFeeRates(), [])
@@ -16,6 +17,20 @@ export default function PeriodsView() {
   const [generating, setGenerating] = useState<BillingPeriodDto | null>(null)
   const [viewing, setViewing] = useState<number | null>(null)
   const [tick, setTick] = useState(0)
+  const [showNotes, setShowNotes] = useState(false)
+  const [closeError, setCloseError] = useState('')
+
+  async function closePeriod(p: BillingPeriodDto) {
+    if (!window.confirm(`Đóng kỳ “${p.name}”? Sau khi đóng sẽ không lập thêm khoản phải thu và không sửa chỉ số của kỳ này. Thao tác không hoàn tác được.`)) return
+    setCloseError('')
+    try {
+      await billingApi.closePeriod(p.id)
+      if (generating?.id === p.id) setGenerating(null)
+      periods.reload()
+    } catch (reason) {
+      setCloseError(errorMessage(reason))
+    }
+  }
 
   return (
     <section className="mgmt-stack">
@@ -23,7 +38,16 @@ export default function PeriodsView() {
         <div className="mgmt-toolbar">
           <button className="button" onClick={() => setPanel(panel === 'period' ? null : 'period')} type="button">Tạo kỳ thu</button>
           <button className="button button-secondary" onClick={() => setPanel(panel === 'rate' ? null : 'rate')} type="button">Cấu hình đơn giá</button>
+          <button aria-expanded={showNotes} className="button button-secondary" onClick={() => setShowNotes(!showNotes)} type="button">
+            {showNotes ? 'Ẩn lưu ý' : 'ⓘ Lưu ý về kỳ thu'}
+          </button>
         </div>
+
+        {showNotes && <PeriodNotes onClose={() => setShowNotes(false)} />}
+        {!props.isAdmin && (
+          <p className="mgmt-hint bill-role-note">Tài khoản kế toán xem được kỳ thu và khoản phải thu; chỉ quản trị viên được lập khoản phải thu và đóng kỳ.</p>
+        )}
+        {closeError && <p className="error-message" role="alert">{closeError}</p>}
 
         {panel === 'period' && (
           <PeriodForm
@@ -54,8 +78,11 @@ export default function PeriodsView() {
                     <td><PeriodStatusBadge status={p.status} /></td>
                     <td className="mgmt-actions">
                       <button className="button button-secondary" onClick={() => setViewing(p.id)} type="button">Xem khoản thu</button>
-                      {p.status !== 'CLOSED' && (
-                        <button className="button" onClick={() => { setGenerating(p); setViewing(p.id) }} type="button">Lập khoản phải thu</button>
+                      {props.isAdmin && p.status !== 'CLOSED' && (
+                        <>
+                          <button className="button" onClick={() => { setGenerating(p); setViewing(p.id) }} type="button">Lập khoản phải thu</button>
+                          <button className="button button-secondary" onClick={() => closePeriod(p)} type="button">Đóng kỳ</button>
+                        </>
                       )}
                     </td>
                   </tr>
@@ -249,6 +276,7 @@ function GeneratePanel(props: {
       <h2>Lập khoản phải thu · {props.period.name}</h2>
       {!result && (
         <>
+          {props.feeType && <FeeTypeNote feeType={props.feeType} />}
           <div className="mgmt-form-grid">
             <Field label="Ngày chạy (ảnh hưởng phí vệ sinh: người mới đến tính từ ngày 28)">
               <input onChange={(e) => setRunDate(e.target.value)} type="date" value={runDate} />
@@ -427,6 +455,84 @@ function RatesTable(props: {
           Cần cấu hình trước khi lập khoản phải thu cho các loại này.
         </p>
       )}
+    </div>
+  )
+}
+
+// ---------------- Lưu ý về kỳ thu (theo engine M3: FeeBillingService.generateChargesForPeriod) ----------------
+const BASIS_NOTES: Record<FeeTypeDto['calculationBasis'], { need: string; formula: string }> = {
+  PER_PERSON: {
+    need: 'Nhân khẩu đang hoạt động, ở trong khoảng thời gian của kỳ và chưa bị thu phí vệ sinh trong năm đó.',
+    formula: 'Số người × 72.000 đ/người/năm. Người mới đến chỉ được tính khi ngày chạy từ ngày 28 trở đi; người chuyển đi được tính ngay. Mỗi người tối đa một lần/năm.',
+  },
+  PER_AREA: {
+    need: 'Căn hộ có diện tích lớn hơn 0.',
+    formula: 'Diện tích (m²) × đơn giá.',
+  },
+  PER_VEHICLE: {
+    need: 'Hộ có xe đang hoạt động, và có đơn giá riêng cho từng loại xe (xe máy, ô tô).',
+    formula: 'Số xe từng loại × đơn giá của loại đó. Thiếu đơn giá một loại xe thì không lập được.',
+  },
+  PER_USAGE: {
+    need: 'Chỉ số điện/nước của căn hộ được nhập cho ĐÚNG kỳ thu này và đúng loại phí (tab “Chỉ số điện/nước”).',
+    formula: '(Chỉ số mới − chỉ số cũ) × đơn giá. Điện, nước không có đơn giá mặc định: phải cấu hình trước.',
+  },
+  VOLUNTARY: {
+    need: 'Số tiền lớn hơn 0 được nhập cho từng hộ khi lập.',
+    formula: 'Theo số tiền đã nhập; hộ để trống sẽ bỏ qua.',
+  },
+}
+
+function FeeTypeNote(props: { feeType: FeeTypeDto }) {
+  const note = BASIS_NOTES[props.feeType.calculationBasis]
+  return (
+    <div className="bill-note">
+      <strong>Lưu ý cho loại “{props.feeType.name}”</strong>
+      <ul>
+        <li><b>Cần có:</b> {note.need}</li>
+        <li><b>Cách tính:</b> {note.formula}</li>
+      </ul>
+    </div>
+  )
+}
+
+function PeriodNotes(props: { onClose: () => void }) {
+  return (
+    <div className="mgmt-card bill-note-card">
+      <div className="bill-card-head">
+        <h2>Lưu ý về kỳ thu</h2>
+        <button className="button button-secondary" onClick={props.onClose} type="button">Đóng</button>
+      </div>
+
+      <h3>Điều kiện chung khi lập khoản phải thu</h3>
+      <ul>
+        <li>Chỉ tài khoản <b>quản trị viên (ADMIN)</b> được lập khoản phải thu và đóng kỳ.</li>
+        <li>Kỳ thu phải <b>chưa đóng</b>. Kỳ đã đóng không lập thêm khoản phải thu và không sửa chỉ số được.</li>
+        <li>Phải có <b>đơn giá đang áp dụng tại ngày bắt đầu kỳ</b> (trừ đóng góp tự nguyện). Xem ở “Bảng đơn giá” bên dưới.</li>
+        <li>Mỗi kỳ chỉ lập được <b>một lần</b>. Nếu lần trước không tạo được khoản nào thì được lập lại.</li>
+        <li>Chỉ tính các <b>hộ đang hoạt động</b> thuộc <b>căn hộ đang hoạt động</b>. Hộ không đủ điều kiện được liệt kê ở mục “Hộ/căn hộ được bỏ qua”.</li>
+        <li>Số tiền được <b>chốt tại thời điểm lập</b> (snapshot). Đổi đơn giá sau đó không làm thay đổi khoản đã lập.</li>
+      </ul>
+
+      <h3>Điều kiện riêng theo loại khoản thu</h3>
+      <div className="table-wrap">
+        <table className="mgmt-table bill-note-table">
+          <thead><tr><th>Loại</th><th>Cần có</th><th>Cách tính</th></tr></thead>
+          <tbody>
+            <tr><td>Vệ sinh</td><td>{BASIS_NOTES.PER_PERSON.need}</td><td>{BASIS_NOTES.PER_PERSON.formula}</td></tr>
+            <tr><td>Dịch vụ, quản lý</td><td>{BASIS_NOTES.PER_AREA.need}</td><td>{BASIS_NOTES.PER_AREA.formula}</td></tr>
+            <tr><td>Gửi xe</td><td>{BASIS_NOTES.PER_VEHICLE.need}</td><td>{BASIS_NOTES.PER_VEHICLE.formula}</td></tr>
+            <tr><td>Điện, nước</td><td>{BASIS_NOTES.PER_USAGE.need}</td><td>{BASIS_NOTES.PER_USAGE.formula}</td></tr>
+            <tr><td>Đóng góp</td><td>{BASIS_NOTES.VOLUNTARY.need}</td><td>{BASIS_NOTES.VOLUNTARY.formula}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Thanh toán và đóng kỳ</h3>
+      <ul>
+        <li>Chỉ nhận thanh toán qua <b>một mã QR duy nhất</b>, kế toán xác nhận thủ công khi nhận <b>đúng 100% số dư</b>. Không nhận trả thiếu, trả thừa hay trả một phần.</li>
+        <li>Đóng kỳ khi kỳ thu đã kết thúc. Các khoản còn nợ của kỳ đã đóng <b>vẫn ghi nhận thanh toán được</b>.</li>
+      </ul>
     </div>
   )
 }

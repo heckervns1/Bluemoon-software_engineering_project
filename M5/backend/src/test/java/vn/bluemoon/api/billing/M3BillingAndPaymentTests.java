@@ -55,7 +55,7 @@ class M3BillingAndPaymentTests {
         jdbc.execute("DELETE FROM apartments");
         users.deleteAll();
 
-        users.save(new AppUser("ketoan-m3", passwordEncoder.encode("safe-password-123"), AppRole.ACCOUNTANT));
+        users.save(new AppUser("ketoan-m3", passwordEncoder.encode("safe-password-123"), AppRole.ADMIN));
         accountantSession = loginAs("ketoan-m3");
 
         // Căn hộ 1: 80.5 m2 (80.5 * 10.000 = 805.000đ dịch vụ; 80.5 * 7.000 = 563.500đ quản lý)
@@ -310,6 +310,44 @@ class M3BillingAndPaymentTests {
                 .andExpect(jsonPath("$.totalCollectedVnd").value(563500))
                 .andExpect(jsonPath("$.totalRemainingVnd").value(420000))
                 .andExpect(jsonPath("$.paidHouseholdsCount").value(1));
+    }
+
+    @Test
+    void m5_onlyAdminGeneratesChargesAndClosedPeriodRejectsGeneration() throws Exception {
+        users.save(new AppUser("ketoan-thuong", passwordEncoder.encode("safe-password-123"), AppRole.ACCOUNTANT));
+        MockHttpSession plainAccountant = loginAs("ketoan-thuong");
+
+        String periodRes = mockMvc.perform(post("/api/v1/billing-periods")
+                        .session(accountantSession).with(validCsrf())
+                        .contentType("application/json")
+                        .content("""
+                                {"name":"Phi dich vu dong ky","feeTypeCode":"SERVICE","startsOn":"2026-12-01","endsOn":"2026-12-31"}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Long periodId = com.jayway.jsonpath.JsonPath.parse(periodRes).read("$.id", Long.class);
+
+        // Kế toán không được lập khoản phải thu và không được đóng kỳ
+        mockMvc.perform(post("/api/v1/billing-periods/" + periodId + "/generate-charges")
+                        .session(plainAccountant).with(validCsrf()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/billing-periods/" + periodId + "/close")
+                        .session(plainAccountant).with(validCsrf()))
+                .andExpect(status().isForbidden());
+
+        // ADMIN đóng kỳ; đóng lần hai bị từ chối; kỳ đã đóng không lập thêm khoản phải thu
+        mockMvc.perform(post("/api/v1/billing-periods/" + periodId + "/close")
+                        .session(accountantSession).with(validCsrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CLOSED"));
+        mockMvc.perform(post("/api/v1/billing-periods/" + periodId + "/close")
+                        .session(accountantSession).with(validCsrf()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PERIOD_ALREADY_CLOSED"));
+        mockMvc.perform(post("/api/v1/billing-periods/" + periodId + "/generate-charges")
+                        .session(accountantSession).with(validCsrf()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PERIOD_CLOSED"));
     }
 
     private MockHttpSession loginAs(String username) throws Exception {

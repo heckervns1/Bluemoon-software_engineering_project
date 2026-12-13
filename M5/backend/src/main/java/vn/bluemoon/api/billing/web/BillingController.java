@@ -53,9 +53,16 @@ public class BillingController {
         return billingService.listBillingPeriods();
     }
 
+    // Chỉ quản trị viên được đóng kỳ thu
+    @PostMapping("/billing-periods/{periodId}/close")
+    @PreAuthorize("hasRole('ADMIN')")
+    public BillingPeriodResponse closeBillingPeriod(@PathVariable Long periodId) {
+        return billingService.closeBillingPeriod(periodId);
+    }
+
     @PostMapping("/billing-periods/{periodId}/generate-charges")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'ACCOUNTANT')")
+    @PreAuthorize("hasRole('ADMIN')")
     public GenerateChargesResponse generateCharges(
             @PathVariable Long periodId,
             @RequestBody(required = false) GenerateChargesRequest request,

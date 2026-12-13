@@ -129,6 +129,9 @@ export const billingApi = {
   listPeriods: () => request<BillingPeriodDto[]>('/billing-periods'),
   createPeriod: (data: { name: string; feeTypeCode: string; startsOn: string; endsOn: string }) =>
     postJson<BillingPeriodDto>('/billing-periods', data),
+  // Chỉ ADMIN: đóng kỳ thu (CLOSED)
+  closePeriod: (periodId: number) => postJson<BillingPeriodDto>(`/billing-periods/${periodId}/close`),
+  // Chỉ ADMIN: lập khoản phải thu
   generateCharges: (periodId: number, data: { runDate?: string; voluntaryAmountsByHousehold?: Record<number, number> }) =>
     postJson<GenerateResult>(`/billing-periods/${periodId}/generate-charges`, data),
 

@@ -140,6 +140,23 @@ public class FeeBillingService {
                 .toList();
     }
 
+    // Đóng kỳ thu: sau khi đóng không lập thêm khoản phải thu, không sửa chỉ số của kỳ.
+    // Các khoản còn nợ của kỳ vẫn ghi nhận thanh toán bình thường.
+    @Transactional
+    public BillingPeriodResponse closeBillingPeriod(Long periodId) {
+        BillingPeriod period = periods.findById(periodId)
+                .orElseThrow(() -> new BillingBusinessException(HttpStatus.NOT_FOUND, "PERIOD_NOT_FOUND", "Không tìm thấy kỳ thu."));
+        if ("CLOSED".equalsIgnoreCase(period.getStatus())) {
+            throw new BillingBusinessException(HttpStatus.CONFLICT, "PERIOD_ALREADY_CLOSED", "Kỳ thu này đã được đóng trước đó.");
+        }
+        period.setStatus("CLOSED");
+        BillingPeriod saved = periods.save(period);
+        return new BillingPeriodResponse(
+                saved.getId(), saved.getName(), saved.getFeeType().getCode(), saved.getFeeType().getName(),
+                saved.getStartsOn(), saved.getEndsOn(), saved.getStatus()
+        );
+    }
+
     @Transactional
     public GenerateChargesResponse generateChargesForPeriod(Long periodId, GenerateChargesRequest req, Long actorUserId) {
         BillingPeriod period = periods.findById(periodId)

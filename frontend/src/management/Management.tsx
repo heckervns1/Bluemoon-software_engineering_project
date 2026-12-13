@@ -18,8 +18,10 @@ type TabId = (typeof TABS)[number]['id']
 
 export default function Management(props: { user: SessionUser; onLogout: () => void }) {
   const [tab, setTab] = useState<TabId>('apartments')
-  // Quản trị viên được thêm/sửa/ngừng; kế toán chỉ xem (server vẫn là nơi kiểm soát quyền cuối cùng)
+  // Quản trị viên được thêm/sửa/ngừng; kế toán chỉ xem, riêng tab Chỉ số điện/nước kế toán được nhập và sửa
+  // (server vẫn là nơi kiểm soát quyền cuối cùng)
   const canEdit = props.user.role === 'ADMIN'
+  const canEditMeters = props.user.role === 'ADMIN' || props.user.role === 'ACCOUNTANT'
 
   return (
     <CanEditContext.Provider value={canEdit}>
@@ -53,7 +55,11 @@ export default function Management(props: { user: SessionUser; onLogout: () => v
           {tab === 'apartments' && <ApartmentsView />}
           {tab === 'residents' && <ResidentsView />}
           {tab === 'vehicles' && <VehiclesView />}
-          {tab === 'meters' && <MeterReadingsView />}
+          {tab === 'meters' && (
+            <CanEditContext.Provider value={canEditMeters}>
+              <MeterReadingsView />
+            </CanEditContext.Provider>
+          )}
         </div>
       </div>
     </CanEditContext.Provider>

@@ -38,8 +38,8 @@ const feeTypes: FeeType[] = [
   { id: 3, code: 'PARKING', name: 'Gửi xe', unit: 'xe' },
 ]
 const periods: BillingPeriod[] = [
-  { id: 1, label: 'Tháng 11/2026' },
-  { id: 2, label: 'Tháng 12/2026' },
+  { id: 1, name: 'Tháng 11/2026' },
+  { id: 2, name: 'Tháng 12/2026' },
 ]
 const readings: MeterReading[] = [
   { id: 1, apartmentId: 1, feeTypeId: 1, periodId: 1, previousValue: 1200, currentValue: 1325, readAt: '2026-11-28', usage: 125 },

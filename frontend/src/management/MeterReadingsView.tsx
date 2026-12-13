@@ -34,7 +34,7 @@ export default function MeterReadingsView() {
         <div className="mgmt-toolbar">
           <Field label="Kỳ thu">
             <select onChange={(e) => { setPickedPeriod(Number(e.target.value)); setEditing(null) }} value={periodId ?? ''}>
-              {periods.data?.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+              {periods.data?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </Field>
           <Field label="Loại chỉ số">

@@ -125,11 +125,11 @@ export interface Vehicle { id: number; householdId: number; vehicleType: string;
 export type VehicleInput = Omit<Vehicle, 'id' | 'status'>
 
 // GET /fee-types do M3 cung cấp (có SANITATION, SERVICE, MANAGEMENT, PARKING, ELECTRICITY, WATER, CONTRIBUTION).
-// CHƯA XÁC NHẬN: tên và kiểu các trường code/name/unit, hãy đối chiếu với response thật.
+// Các trường code/name/unit đã được xác nhận (M3).
 export interface FeeType { id: number; code: string; name: string; unit: string }
 // CHƯA CÓ endpoint liệt kê kỳ thu: M3 chỉ có POST /billing-periods và GET /billing-periods/{id}/summary
 // (thống kê tình trạng nộp, không dùng để chọn kỳ). Cần đề nghị bổ sung GET /billing-periods.
-export interface BillingPeriod { id: number; label: string }
+export interface BillingPeriod { id: number; name: string } // BE trả trường `name`
 
 export interface MeterReading {
   id: number; apartmentId: number; feeTypeId: number; periodId: number
@@ -185,6 +185,11 @@ function toApartment(raw: RawApartment): Apartment {
 
 const apartmentBody = (d: ApartmentInput) => ({ ...d, active: d.status === 'ACTIVE' })
 
+// Loại phí: nếu BE không trả `unit` thì dùng đơn vị mặc định của điện/nước để không hiện "undefined"
+const UNIT_FALLBACK: Record<string, string> = { ELECTRICITY: 'kWh', WATER: 'm³' }
+type RawFeeType = Omit<FeeType, 'unit'> & { unit?: string | null }
+const toFeeType = (raw: RawFeeType): FeeType => ({ ...raw, unit: raw.unit || UNIT_FALLBACK[raw.code] || '' })
+
 // Giả định: các endpoint danh sách trả về mảng JSON (CHƯA XÁC NHẬN, có thể có phân trang)
 export const realApi: ManagementApi = {
   listApartments: async () => (await request<RawApartment[]>('/apartments')).map(toApartment),
@@ -216,7 +221,7 @@ export const realApi: ManagementApi = {
   updateVehicle: (id, d) => sendJson('PUT', `/vehicles/${id}`, { ...d, status: 'ACTIVE' }),
   deactivateVehicle: (id) => sendJson('PATCH', `/vehicles/${id}/deactivate`),
 
-  listFeeTypes: () => request('/fee-types'),          // M3 đã có endpoint
+  listFeeTypes: async () => (await request<RawFeeType[]>('/fee-types')).map(toFeeType), // M3 đã có endpoint
   listPeriods: () => request('/billing-periods'),     // CHƯA CÓ: cần đề nghị M2/M3 bổ sung
   listMeterReadings: () => request('/meter-readings'),
   createMeterReading: (d) => sendJson('POST', '/meter-readings', d),

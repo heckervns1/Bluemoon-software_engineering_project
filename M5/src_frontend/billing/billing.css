@@ -110,3 +110,11 @@
 .bill-inline-actions .bill-check {
   margin-top: 0;
 }
+
+.mgmt-toolbar .bill-search {
+  flex: 1 1 16rem;
+}
+
+.bill-count {
+  margin: 0 0 0.75rem;
+}

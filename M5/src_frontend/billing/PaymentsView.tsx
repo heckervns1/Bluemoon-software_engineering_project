@@ -1,59 +1,79 @@
 import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { Field, StateBlock, errorMessage, useLoad } from '../management/ui'
 import { billingApi } from './billingApi'
 import type { ChargeItem, PaymentDto } from './billingApi'
-import { PeriodPicker, formatDate, useHouseholdNames, vnd } from './shared'
+import { ChargeStatusBadge, formatDate, periodLabel, useHouseholdNames, vnd } from './shared'
 
 // Màn hình ghi nhận thanh toán (Wireframe §6).
 // MVP: một kênh QR duy nhất, kế toán xác nhận THỦ CÔNG khi đã nhận đúng 100% số dư.
 // Không có thanh toán trực tuyến, tự động đối soát, trả một phần hay trả thừa.
 export default function PaymentsView() {
   const periods = useLoad(() => billingApi.listPeriods(), [])
-  const [picked, setPicked] = useState<number | null>(null)
-  const periodId = picked ?? periods.data?.[0]?.id ?? null
-
-  return (
-    <section>
-      <StateBlock
-        empty={(periods.data ?? []).length === 0}
-        emptyText="Chưa có kỳ thu nào. Tạo kỳ thu ở tab “Khoản thu & kỳ thu”."
-        error={periods.error}
-        loading={periods.loading}
-      >
-        <div className="mgmt-toolbar">
-          <PeriodPicker onChange={setPicked} periods={periods.data ?? []} value={periodId} />
-        </div>
-        {periodId !== null && <OutstandingCharges key={periodId} periodId={periodId} />}
-      </StateBlock>
-    </section>
-  )
-}
-
-function OutstandingCharges(props: { periodId: number }) {
-  const charges = useLoad(() => billingApi.listCharges(props.periodId), [props.periodId])
+  const charges = useLoad(() => billingApi.listCharges(), [])
   const { nameOf } = useHouseholdNames()
-  const [q, setQ] = useState('')
-  const [showPaid, setShowPaid] = useState(false)
+
+  // Bộ lọc đang nhập (chưa áp dụng) và bộ lọc đã áp dụng khi bấm "Tìm kiếm"
+  const [draft, setDraft] = useState<Filter>(EMPTY_FILTER)
+  const [applied, setApplied] = useState<Filter>(EMPTY_FILTER)
   const [paying, setPaying] = useState<ChargeItem | null>(null)
   const [receipt, setReceipt] = useState<PaymentDto | null>(null)
 
-  const keyword = q.trim().toLowerCase()
+  const periodName = (id: number) => periods.data?.find((p) => p.id === id)?.name ?? `Kỳ #${id}`
+  const keyword = applied.q.trim().toLowerCase()
   const rows = (charges.data ?? [])
-    .filter((c) => showPaid || c.remainingBalanceVnd > 0)
+    .filter((c) => applied.periodId === 'ALL' || c.periodId === Number(applied.periodId))
+    .filter((c) => applied.status === 'ALL' || (applied.status === 'PAID' ? c.remainingBalanceVnd <= 0 : c.remainingBalanceVnd > 0))
     .filter((c) => {
+      if (!keyword) return true
       const n = nameOf(c.householdId)
       return `${n.household} ${n.apartment}`.toLowerCase().includes(keyword)
     })
+    .map((c) => ({ c, n: nameOf(c.householdId) }))
+    // Khoản chưa thanh toán lên trước, sau đó theo kỳ và mã căn
+    .sort((a, b) =>
+      Number(a.c.remainingBalanceVnd <= 0) - Number(b.c.remainingBalanceVnd <= 0)
+      || b.c.periodId - a.c.periodId
+      || a.n.apartment.localeCompare(b.n.apartment, 'vi', { numeric: true }))
+
+  const unpaidCount = rows.filter((x) => x.c.remainingBalanceVnd > 0).length
+  const filtering = applied.q.trim() !== '' || applied.status !== 'ALL' || applied.periodId !== 'ALL'
+
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setApplied(draft)
+  }
+
+  function clearFilter() {
+    setDraft(EMPTY_FILTER)
+    setApplied(EMPTY_FILTER)
+  }
 
   return (
-    <>
-      <div className="mgmt-toolbar">
-        <input aria-label="Tìm hộ" onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo mã hộ hoặc mã căn" type="search" value={q} />
-        <label className="bill-check">
-          <input checked={showPaid} onChange={(e) => setShowPaid(e.target.checked)} type="checkbox" />
-          Hiện cả khoản đã nộp
+    <section>
+      <form className="mgmt-toolbar" onSubmit={search}>
+        <label className="mgmt-field">
+          <span>Kỳ thu</span>
+          <select onChange={(e) => setDraft({ ...draft, periodId: e.target.value })} value={draft.periodId}>
+            <option value="ALL">Tất cả kỳ thu</option>
+            {(periods.data ?? []).map((p) => <option key={p.id} value={p.id}>{periodLabel(p)}</option>)}
+          </select>
         </label>
-      </div>
+        <label className="mgmt-field">
+          <span>Tình trạng</span>
+          <select onChange={(e) => setDraft({ ...draft, status: e.target.value as Filter['status'] })} value={draft.status}>
+            <option value="ALL">Tất cả</option>
+            <option value="DUE">Chưa thanh toán</option>
+            <option value="PAID">Đã thanh toán</option>
+          </select>
+        </label>
+        <label className="mgmt-field bill-search">
+          <span>Căn hộ / hộ</span>
+          <input onChange={(e) => setDraft({ ...draft, q: e.target.value })} placeholder="Nhập mã căn hoặc mã hộ, ví dụ A-101" type="search" value={draft.q} />
+        </label>
+        <button className="button" type="submit">Tìm kiếm</button>
+        {filtering && <button className="button button-secondary" onClick={clearFilter} type="button">Xóa lọc</button>}
+      </form>
 
       {receipt && (
         <p className="bill-success" role="status">
@@ -65,7 +85,7 @@ function OutstandingCharges(props: { periodId: number }) {
       {paying && (
         <PaymentDialog
           charge={paying}
-          householdName={`${nameOf(paying.householdId).household} · căn ${nameOf(paying.householdId).apartment}`}
+          householdName={`${nameOf(paying.householdId).household} · căn ${nameOf(paying.householdId).apartment} · ${periodName(paying.periodId)}`}
           key={paying.id}
           onCancel={() => setPaying(null)}
           onPaid={(payment) => { setPaying(null); setReceipt(payment); charges.reload() }}
@@ -74,40 +94,47 @@ function OutstandingCharges(props: { periodId: number }) {
 
       <StateBlock
         empty={rows.length === 0}
-        emptyText={(charges.data ?? []).length === 0 ? 'Kỳ này chưa có khoản phải thu.' : 'Không còn khoản nào cần thu khớp bộ lọc.'}
-        error={charges.error}
+        emptyText={(charges.data ?? []).length === 0
+          ? 'Chưa có khoản phải thu nào. Lập khoản phải thu ở tab “Khoản thu & kỳ thu”.'
+          : 'Không có khoản nào khớp điều kiện tìm kiếm.'}
+        error={charges.error || periods.error}
         loading={charges.loading}
       >
+        <p className="mgmt-hint bill-count">
+          {rows.length} khoản · <strong>{unpaidCount} chưa thanh toán</strong> · {rows.length - unpaidCount} đã thanh toán
+        </p>
         <div className="table-wrap">
           <table className="mgmt-table">
             <thead>
-              <tr><th>Căn hộ</th><th>Hộ</th><th>Phải thu</th><th>Đã phân bổ</th><th>Còn lại</th><th /></tr>
+              <tr><th>Kỳ thu</th><th>Căn hộ</th><th>Hộ</th><th>Phải thu</th><th>Đã nộp</th><th>Còn lại</th><th>Tình trạng</th><th /></tr>
             </thead>
             <tbody>
-              {rows.map((c) => {
-                const n = nameOf(c.householdId)
-                return (
-                  <tr key={c.id}>
-                    <td>{n.apartment}</td>
-                    <td>{n.household}</td>
-                    <td>{vnd(c.amountDueVnd)}</td>
-                    <td>{vnd(c.allocatedAmountVnd)}</td>
-                    <td><strong>{vnd(c.remainingBalanceVnd)}</strong></td>
-                    <td className="mgmt-actions">
-                      {c.remainingBalanceVnd > 0
-                        ? <button className="button" onClick={() => { setReceipt(null); setPaying(c) }} type="button">Ghi nhận tiền</button>
-                        : <span className="mgmt-badge">Đã nộp</span>}
-                    </td>
-                  </tr>
-                )
-              })}
+              {rows.map(({ c, n }) => (
+                <tr key={c.id}>
+                  <td>{periodName(c.periodId)}</td>
+                  <td>{n.apartment}</td>
+                  <td>{n.household}</td>
+                  <td>{vnd(c.amountDueVnd)}</td>
+                  <td>{vnd(c.allocatedAmountVnd)}</td>
+                  <td><strong>{vnd(c.remainingBalanceVnd)}</strong></td>
+                  <td><ChargeStatusBadge charge={c} /></td>
+                  <td className="mgmt-actions">
+                    {c.remainingBalanceVnd > 0 && (
+                      <button className="button" onClick={() => { setReceipt(null); setPaying(c) }} type="button">Ghi nhận tiền</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       </StateBlock>
-    </>
+    </section>
   )
 }
+
+interface Filter { periodId: string; status: 'ALL' | 'DUE' | 'PAID'; q: string }
+const EMPTY_FILTER: Filter = { periodId: 'ALL', status: 'ALL', q: '' }
 
 function PaymentDialog(props: {
   charge: ChargeItem

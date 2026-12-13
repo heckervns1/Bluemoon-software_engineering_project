@@ -132,7 +132,9 @@ export const billingApi = {
   generateCharges: (periodId: number, data: { runDate?: string; voluntaryAmountsByHousehold?: Record<number, number> }) =>
     postJson<GenerateResult>(`/billing-periods/${periodId}/generate-charges`, data),
 
-  listCharges: (periodId: number) => request<ChargeItem[]>(`/charges?periodId=${periodId}`),
+  // Không truyền periodId: lấy khoản phải thu của tất cả các kỳ
+  listCharges: (periodId?: number) =>
+    request<ChargeItem[]>(periodId === undefined ? '/charges' : `/charges?periodId=${periodId}`),
   getSummary: (periodId: number) => request<PeriodSummary>(`/billing-periods/${periodId}/summary`),
 
   // BR-06: chỉ một kênh QR duy nhất, số tiền phải đúng 100% số dư

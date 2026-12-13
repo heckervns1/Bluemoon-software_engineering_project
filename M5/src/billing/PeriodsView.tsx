@@ -9,11 +9,20 @@ import {
 
 // Màn hình khoản thu & kỳ thu (Wireframe §5): tạo kỳ, cấu hình đơn giá, lập khoản phải thu.
 // Lập khoản phải thu và đóng kỳ: chỉ ADMIN (quyết định của nhóm).
+type SubView = 'periods' | 'rates' | 'notes'
+const SUB_VIEWS: { id: SubView; label: string }[] = [
+  { id: 'periods', label: 'Kỳ thu' },
+  { id: 'rates', label: 'Cấu hình đơn giá' },
+  { id: 'notes', label: 'ⓘ Lưu ý về kỳ thu' },
+]
+
 export default function PeriodsView(props: { isAdmin: boolean }) {
   const feeTypes = useLoad(() => billingApi.listFeeTypes(), [])
   const periods = useLoad(() => billingApi.listPeriods(), [])
   const rates = useLoad(() => billingApi.listFeeRates(), [])
-  const [panel, setPanel] = useState<'period' | 'rate' | null>(null)
+  const [view, setView] = useState<SubView>('periods')
+  const [showPeriodForm, setShowPeriodForm] = useState(false)
+  const [showRateForm, setShowRateForm] = useState(false)
   const [generating, setGenerating] = useState<BillingPeriodDto | null>(null)
   const [viewing, setViewing] = useState<number | null>(null)
   const [tick, setTick] = useState(0)
@@ -21,7 +30,6 @@ export default function PeriodsView(props: { isAdmin: boolean }) {
   const allCharges = useLoad(() => billingApi.listCharges(), [tick])
   const chargeCount = new Map<number, number>()
   for (const c of allCharges.data ?? []) chargeCount.set(c.periodId, (chargeCount.get(c.periodId) ?? 0) + 1)
-  const [showNotes, setShowNotes] = useState(false)
   const [closeError, setCloseError] = useState('')
 
   async function closePeriod(p: BillingPeriodDto) {
@@ -38,30 +46,72 @@ export default function PeriodsView(props: { isAdmin: boolean }) {
 
   return (
     <section className="mgmt-stack">
-      <div>
-        <div className="mgmt-toolbar">
-          <button className="button" onClick={() => setPanel(panel === 'period' ? null : 'period')} type="button">Tạo kỳ thu</button>
-          <button className="button button-secondary" onClick={() => setPanel(panel === 'rate' ? null : 'rate')} type="button">Cấu hình đơn giá</button>
-          <button aria-expanded={showNotes} className="button button-secondary" onClick={() => setShowNotes(!showNotes)} type="button">
-            {showNotes ? 'Ẩn lưu ý' : 'ⓘ Lưu ý về kỳ thu'}
+      {/* Mục con: Kỳ thu | Cấu hình đơn giá | Lưu ý — mỗi mục chỉ hiện nội dung của mục đó */}
+      <div className="bill-subtabs" role="tablist" aria-label="Chọn mục">
+        {SUB_VIEWS.map((v) => (
+          <button
+            aria-selected={view === v.id}
+            className={view === v.id ? 'bill-subtab bill-subtab-active' : 'bill-subtab'}
+            key={v.id}
+            onClick={() => setView(v.id)}
+            role="tab"
+            type="button"
+          >
+            {v.label}
           </button>
-        </div>
+        ))}
+      </div>
 
-        {showNotes && <PeriodNotes onClose={() => setShowNotes(false)} />}
-        {!props.isAdmin && (
-          <p className="mgmt-hint bill-role-note">Tài khoản kế toán xem được kỳ thu và khoản phải thu; chỉ quản trị viên được lập khoản phải thu và đóng kỳ.</p>
-        )}
-        {closeError && <p className="error-message" role="alert">{closeError}</p>}
+      {view === 'notes' && <PeriodNotes />}
 
-        {panel === 'period' && (
-          <PeriodForm
+      {view === 'rates' && (
+        <>
+          {(
+            <div className="mgmt-toolbar">
+              <button className="button" onClick={() => setShowRateForm(!showRateForm)} type="button">
+                {showRateForm ? 'Ẩn form thêm đơn giá' : 'Thêm đơn giá'}
+              </button>
+            </div>
+          )}
+          {showRateForm && (
+            <FeeRateForm
+              chargeCount={chargeCount}
+              feeTypes={feeTypes.data ?? []}
+              onDone={() => setShowRateForm(false)}
+              onSaved={rates.reload}
+              periods={periods.data ?? []}
+              rates={rates.data ?? []}
+            />
+          )}
+          <RatesTable
+            error={rates.error}
             feeTypes={feeTypes.data ?? []}
-            onCancel={() => setPanel(null)}
-            onSaved={() => { setPanel(null); periods.reload() }}
+            loading={rates.loading}
+            rates={rates.data ?? []}
+            reload={rates.reload}
           />
-        )}
-        {panel === 'rate' && <FeeRateForm feeTypes={feeTypes.data ?? []} onDone={() => setPanel(null)} onSaved={rates.reload} />}
+        </>
+      )}
 
+      {view === 'periods' && (
+        <>
+          <div>
+            <div className="mgmt-toolbar">
+              <button className="button" onClick={() => setShowPeriodForm(!showPeriodForm)} type="button">
+                {showPeriodForm ? 'Ẩn form tạo kỳ' : 'Tạo kỳ thu'}
+              </button>
+            </div>
+            {!props.isAdmin && (
+              <p className="mgmt-hint bill-role-note">Tài khoản kế toán xem được kỳ thu và khoản phải thu; chỉ quản trị viên được lập khoản phải thu và đóng kỳ.</p>
+            )}
+            {closeError && <p className="error-message" role="alert">{closeError}</p>}
+            {showPeriodForm && (
+              <PeriodForm
+                feeTypes={feeTypes.data ?? []}
+                onCancel={() => setShowPeriodForm(false)}
+                onSaved={() => { setShowPeriodForm(false); periods.reload() }}
+              />
+            )}
         <StateBlock
           empty={(periods.data ?? []).length === 0}
           emptyText="Chưa có kỳ thu nào. Chọn “Tạo kỳ thu” để bắt đầu."
@@ -89,6 +139,12 @@ export default function PeriodsView(props: { isAdmin: boolean }) {
                         : generated
                           ? <span className="mgmt-badge">Đã lập · {count} khoản</span>
                           : <span className="mgmt-badge bill-badge-due">Chưa lập</span>}
+                      {!generated && p.status !== 'CLOSED' && !rates.loading && (() => {
+                        const lack = missingRatesForPeriod(p, feeTypes.data ?? [], rates.data ?? [])
+                        return lack.length > 0
+                          ? <span className="mgmt-badge bill-badge-error" title={`Không có đơn giá hiệu lực tại ngày bắt đầu kỳ ${formatDate(p.startsOn)}. Xem mục “Cấu hình đơn giá”.`}>Thiếu đơn giá{lack[0] === '' ? '' : `: ${lack.join(', ')}`}</span>
+                          : null
+                      })()}
                     </td>
                     <td className="mgmt-actions">
                       {/* Chưa lập thì danh sách trống: chỉ hiện nút Xem khi kỳ đã có khoản phải thu */}
@@ -112,7 +168,7 @@ export default function PeriodsView(props: { isAdmin: boolean }) {
             </table>
           </div>
         </StateBlock>
-      </div>
+          </div>
 
       {generating && (
         <GeneratePanel
@@ -124,19 +180,13 @@ export default function PeriodsView(props: { isAdmin: boolean }) {
         />
       )}
 
-      <RatesTable
-        error={rates.error}
-        feeTypes={feeTypes.data ?? []}
-        loading={rates.loading}
-        rates={rates.data ?? []}
-        reload={rates.reload}
-      />
-
       {viewing !== null && (
         <ChargesOfPeriod
           key={`${viewing}-${tick}`}
           period={(periods.data ?? []).find((p) => p.id === viewing) ?? null}
         />
+      )}
+        </>
       )}
     </section>
   )
@@ -190,17 +240,41 @@ function PeriodForm(props: { feeTypes: FeeTypeDto[]; onCancel: () => void; onSav
   )
 }
 
-function FeeRateForm(props: { feeTypes: FeeTypeDto[]; onDone: () => void; onSaved: () => void }) {
+// Đơn vị gợi ý theo loại phí (khớp dữ liệu mẫu của M3)
+const DEFAULT_UNIT: Record<string, string> = {
+  SANITATION: 'VND/người/năm',
+  SERVICE: 'VND/m2/tháng',
+  MANAGEMENT: 'VND/m2/tháng',
+  PARKING: 'VND/xe/tháng',
+  ELECTRICITY: 'VND/kWh',
+  WATER: 'VND/m3',
+}
+
+function FeeRateForm(props: {
+  feeTypes: FeeTypeDto[]
+  periods: BillingPeriodDto[]
+  rates: FeeRateDto[]
+  chargeCount: Map<number, number>
+  onDone: () => void
+  onSaved: () => void
+}) {
   const rated = props.feeTypes.filter((f) => f.calculationBasis !== 'VOLUNTARY')
   const [feeTypeCode, setFeeTypeCode] = useState(rated.find((f) => f.code === 'ELECTRICITY')?.code ?? rated[0]?.code ?? '')
   const [vehicleType, setVehicleType] = useState('MOTORBIKE')
-  const [unit, setUnit] = useState('VND/kWh')
+  const [unit, setUnit] = useState(DEFAULT_UNIT[feeTypeCode] ?? '')
   const [amount, setAmount] = useState('')
   const [effectiveFrom, setEffectiveFrom] = useState(today())
   const [error, setError] = useState('')
   const [done, setDone] = useState('')
   const [saving, setSaving] = useState(false)
   const isParking = feeTypeCode === 'PARKING'
+  // Kỳ chưa đóng, chưa lập, cùng loại phí, bắt đầu TRƯỚC ngày hiệu lực mới -> sẽ mất đơn giá khi lưu
+  const affected = props.periods
+    .filter((p) => p.feeTypeCode === feeTypeCode && p.status !== 'CLOSED' && !(props.chargeCount.get(p.id) ?? 0))
+    .filter((p) => p.startsOn < effectiveFrom)
+    .filter(() => props.rates.some((r) =>
+      r.feeTypeCode === feeTypeCode && r.status === 'ACTIVE' && (!isParking || r.vehicleType === vehicleType)))
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -229,9 +303,20 @@ function FeeRateForm(props: { feeTypes: FeeTypeDto[]; onDone: () => void; onSave
     <form className="mgmt-form" onSubmit={submit}>
       <h2>Cấu hình đơn giá</h2>
       <p className="mgmt-hint">Điện và nước chưa có đơn giá mặc định: cần cấu hình trước khi lập khoản phải thu.</p>
+      {affected.length > 0 && (
+        <div className="bill-note bill-note-warn">
+          <strong>Cẩn thận: ngày “Hiệu lực từ” muộn hơn ngày bắt đầu của kỳ chưa lập</strong>
+          <p className="bill-note-text">
+            Khi lưu, đơn giá đang dùng sẽ bị chuyển sang “Đã thay thế” ngay. Các kỳ dưới đây bắt đầu <b>trước</b> {formatDate(effectiveFrom)} nên sẽ
+            <b> không lập được khoản phải thu</b> (lỗi “Chưa cấu hình đơn giá hiệu lực”):
+          </p>
+          <ul>{affected.map((p) => <li key={p.id}>{p.name} (bắt đầu {formatDate(p.startsOn)})</li>)}</ul>
+          <p className="bill-note-text">Nên chọn “Hiệu lực từ” ≤ {formatDate(affected[0].startsOn)}, hoặc lập khoản phải thu cho các kỳ đó trước rồi mới đổi đơn giá.</p>
+        </div>
+      )}
       <div className="mgmt-form-grid">
         <Field label="Loại khoản thu">
-          <select onChange={(e) => setFeeTypeCode(e.target.value)} value={feeTypeCode}>
+          <select onChange={(e) => { setFeeTypeCode(e.target.value); setUnit(DEFAULT_UNIT[e.target.value] ?? '') }} value={feeTypeCode}>
             {rated.map((f) => <option key={f.code} value={f.code}>{f.name}</option>)}
           </select>
         </Field>
@@ -423,6 +508,27 @@ function ChargesOfPeriod(props: { period: BillingPeriodDto | null }) {
   )
 }
 
+// Giống engine M3 (FeeRateRepository.findActiveRates): đơn giá ACTIVE và còn hiệu lực tại ngày onDate
+function rateUsableOn(r: FeeRateDto, feeTypeCode: string, onDate: string, vehicleType?: string) {
+  return r.feeTypeCode === feeTypeCode
+    && r.status === 'ACTIVE'
+    && r.effectiveFrom <= onDate
+    && (!r.effectiveTo || r.effectiveTo >= onDate)
+    && (vehicleType === undefined || r.vehicleType === vehicleType)
+}
+
+// Trả về danh sách thiếu: [''] nếu thiếu đơn giá chung; với gửi xe trả tên loại xe còn thiếu
+function missingRatesForPeriod(p: BillingPeriodDto, feeTypes: FeeTypeDto[], rates: FeeRateDto[]): string[] {
+  const type = feeTypes.find((f) => f.code === p.feeTypeCode)
+  if (!type || type.calculationBasis === 'VOLUNTARY') return []
+  if (type.calculationBasis === 'PER_VEHICLE') {
+    return (['MOTORBIKE', 'CAR'] as const)
+      .filter((v) => !rates.some((r) => rateUsableOn(r, p.feeTypeCode, p.startsOn, v)))
+      .map((v) => VEHICLE_NAME[v])
+  }
+  return rates.some((r) => rateUsableOn(r, p.feeTypeCode, p.startsOn)) ? [] : ['']
+}
+
 const VEHICLE_NAME: Record<string, string> = { MOTORBIKE: 'Xe máy', CAR: 'Ô tô' }
 
 // Trạng thái hiển thị khớp cách engine M3 chọn đơn giá (findActiveRates):
@@ -463,7 +569,7 @@ function RatesTable(props: {
       </div>
       <StateBlock
         empty={rows.length === 0}
-        emptyText="Chưa có đơn giá nào. Chọn “Cấu hình đơn giá” để thêm."
+        emptyText="Chưa có đơn giá nào. Chọn “Thêm đơn giá” để thêm."
         error={props.error}
         loading={props.loading}
       >
@@ -547,19 +653,16 @@ function FeeTypeNote(props: { feeType: FeeTypeDto }) {
   )
 }
 
-function PeriodNotes(props: { onClose: () => void }) {
+function PeriodNotes() {
   return (
     <div className="mgmt-card bill-note-card">
-      <div className="bill-card-head">
-        <h2>Lưu ý về kỳ thu</h2>
-        <button className="button button-secondary" onClick={props.onClose} type="button">Đóng</button>
-      </div>
+      <h2>Lưu ý về kỳ thu</h2>
 
       <h3>Điều kiện chung khi lập khoản phải thu</h3>
       <ul>
         <li>Chỉ tài khoản <b>quản trị viên (ADMIN)</b> được lập khoản phải thu và đóng kỳ.</li>
         <li>Kỳ thu phải <b>chưa đóng</b>. Kỳ đã đóng không lập thêm khoản phải thu và không sửa chỉ số được.</li>
-        <li>Phải có <b>đơn giá đang áp dụng tại ngày bắt đầu kỳ</b> (trừ đóng góp tự nguyện). Xem ở “Bảng đơn giá” bên dưới.</li>
+        <li>Phải có <b>đơn giá đang áp dụng tại ngày bắt đầu kỳ</b> (trừ đóng góp tự nguyện). Xem “Bảng đơn giá” trong mục “Cấu hình đơn giá”.</li>
         <li>Mỗi kỳ chỉ lập được <b>một lần</b>. Nếu lần trước không tạo được khoản nào thì được lập lại.</li>
         <li>Chỉ tính các <b>hộ đang hoạt động</b> thuộc <b>căn hộ đang hoạt động</b>. Hộ không đủ điều kiện được liệt kê ở mục “Hộ/căn hộ được bỏ qua”.</li>
         <li>Số tiền được <b>chốt tại thời điểm lập</b> (snapshot). Đổi đơn giá sau đó không làm thay đổi khoản đã lập.</li>

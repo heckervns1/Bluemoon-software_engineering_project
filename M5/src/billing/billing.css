@@ -172,3 +172,43 @@
 .bill-warnings + .bill-note {
   margin-top: 0.75rem;
 }
+
+.mgmt-badge.bill-badge-error {
+  background: #fde8e8;
+  color: #a32020;
+  margin-left: 0.35rem;
+}
+
+/* Mục con trong tab Khoản thu & kỳ thu */
+.bill-subtabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  width: fit-content;
+  border: 1px solid #dce8e5;
+  border-radius: 999px;
+  background: #f3f8f7;
+  padding: 0.25rem;
+}
+
+.bill-subtab {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #526a66;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  padding: 0.5rem 1.1rem;
+}
+
+.bill-subtab:hover {
+  color: #193d39;
+}
+
+.bill-subtab-active {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(25 61 57 / 12%);
+  color: #176b61;
+}

@@ -17,6 +17,10 @@ export default function PeriodsView(props: { isAdmin: boolean }) {
   const [generating, setGenerating] = useState<BillingPeriodDto | null>(null)
   const [viewing, setViewing] = useState<number | null>(null)
   const [tick, setTick] = useState(0)
+  // Đếm số khoản phải thu của từng kỳ: kỳ đã lập (>= 1 khoản) thì ẩn nút "Lập khoản phải thu"
+  const allCharges = useLoad(() => billingApi.listCharges(), [tick])
+  const chargeCount = new Map<number, number>()
+  for (const c of allCharges.data ?? []) chargeCount.set(c.periodId, (chargeCount.get(c.periodId) ?? 0) + 1)
   const [showNotes, setShowNotes] = useState(false)
   const [closeError, setCloseError] = useState('')
 
@@ -67,26 +71,40 @@ export default function PeriodsView(props: { isAdmin: boolean }) {
           <div className="table-wrap">
             <table className="mgmt-table">
               <thead>
-                <tr><th>Tên kỳ/đợt</th><th>Loại thu</th><th>Thời gian</th><th>Trạng thái</th><th /></tr>
+                <tr><th>Tên kỳ/đợt</th><th>Loại thu</th><th>Thời gian</th><th>Trạng thái</th><th>Khoản phải thu</th><th /></tr>
               </thead>
               <tbody>
-                {(periods.data ?? []).map((p) => (
+                {(periods.data ?? []).map((p) => {
+                  const count = chargeCount.get(p.id) ?? 0
+                  const generated = count > 0
+                  return (
                   <tr key={p.id}>
                     <td>{p.name}</td>
                     <td>{p.feeTypeName}</td>
                     <td>{formatDate(p.startsOn)} – {formatDate(p.endsOn)}</td>
                     <td><PeriodStatusBadge status={p.status} /></td>
+                    <td>
+                      {allCharges.loading
+                        ? '…'
+                        : generated
+                          ? <span className="mgmt-badge">Đã lập · {count} khoản</span>
+                          : <span className="mgmt-badge bill-badge-due">Chưa lập</span>}
+                    </td>
                     <td className="mgmt-actions">
                       <button className="button button-secondary" onClick={() => setViewing(p.id)} type="button">Xem khoản thu</button>
                       {props.isAdmin && p.status !== 'CLOSED' && (
                         <>
-                          <button className="button" onClick={() => { setGenerating(p); setViewing(p.id) }} type="button">Lập khoản phải thu</button>
+                          {/* Mỗi kỳ chỉ lập một lần: đã có khoản phải thu thì chỉ còn Xem và Đóng kỳ */}
+                          {!generated && !allCharges.loading && (
+                            <button className="button" onClick={() => { setGenerating(p); setViewing(p.id) }} type="button">Lập khoản phải thu</button>
+                          )}
                           <button className="button button-secondary" onClick={() => closePeriod(p)} type="button">Đóng kỳ</button>
                         </>
                       )}
                     </td>
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>

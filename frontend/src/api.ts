@@ -109,6 +109,10 @@ export type ApartmentInput = Omit<Apartment, 'id'>
 
 export interface Person { id: number; displayName: string; status: Status }
 
+// Chủ sở hữu căn hộ: mỗi căn hộ có tối đa một chủ sở hữu hiện hành; một người có thể sở hữu nhiều căn
+export interface ApartmentOwner { apartmentId: number; personId: number; activeFrom: string; activeTo: string | null }
+export type OwnerInput = Pick<ApartmentOwner, 'apartmentId' | 'personId' | 'activeFrom'>
+
 export interface Household {
   id: number; apartmentId: number; householdCode: string
   activeFrom: string; activeTo: string | null; status: Status
@@ -142,6 +146,10 @@ export interface ManagementApi {
   createApartment(data: ApartmentInput): Promise<Apartment>
   updateApartment(id: number, data: ApartmentInput): Promise<Apartment>
   deactivateApartment(id: number): Promise<Apartment>
+
+  listOwners(apartmentId?: number): Promise<ApartmentOwner[]>
+  addOwner(data: OwnerInput): Promise<ApartmentOwner>
+  endOwner(apartmentId: number, personId: number, activeTo: string): Promise<ApartmentOwner>
 
   listPersons(q: string): Promise<Person[]>
   createPerson(displayName: string): Promise<Person>
@@ -198,6 +206,13 @@ export const realApi: ManagementApi = {
     toApartment(await sendJson<RawApartment>('PUT', `/apartments/${id}`, apartmentBody(d))),
   deactivateApartment: async (id) =>
     toApartment(await sendJson<RawApartment>('PATCH', `/apartments/${id}/deactivate`)),
+
+  // CHƯA XÁC NHẬN: GET /apartment-owners (lấy tất cả) và cách gửi ngày khi kết thúc sở hữu
+  listOwners: (apartmentId) =>
+    request(apartmentId === undefined ? '/apartment-owners' : `/apartments/${apartmentId}/owners`),
+  addOwner: (d) => sendJson('POST', '/apartment-owners', d),
+  endOwner: (apartmentId, personId, activeTo) =>
+    sendJson('PATCH', `/apartment-owners/${apartmentId}/${personId}/end?activeTo=${encodeURIComponent(activeTo)}`),
 
   listPersons: (q) => request(`/persons?q=${encodeURIComponent(q)}`),
   createPerson: (displayName) => sendJson('POST', '/persons', { displayName, status: 'ACTIVE' }),

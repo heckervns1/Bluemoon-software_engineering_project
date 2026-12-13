@@ -68,6 +68,10 @@
   padding-top: 1.5rem;
 }
 
+.mgmt-owner-panel {
+  margin-bottom: 1.25rem;
+}
+
 .mgmt-stack {
   display: grid;
   gap: 1.5rem;

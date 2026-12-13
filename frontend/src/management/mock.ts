@@ -1,6 +1,6 @@
 import { ApiError } from '../api'
 import type {
-  Apartment, BillingPeriod, FeeType, Household, HouseholdResident, ManagementApi,
+  Apartment, ApartmentOwner, BillingPeriod, FeeType, Household, HouseholdResident, ManagementApi,
   MeterReading, Person, Vehicle,
 } from '../api'
 
@@ -18,6 +18,11 @@ const persons: Person[] = [
   { id: 2, displayName: 'Trần Thị B', status: 'ACTIVE' },
   { id: 3, displayName: 'Lê Văn C', status: 'ACTIVE' },
   { id: 4, displayName: 'Phạm Thị D', status: 'ACTIVE' },
+]
+const owners: ApartmentOwner[] = [
+  { apartmentId: 1, personId: 1, activeFrom: '2025-01-01', activeTo: null },
+  { apartmentId: 2, personId: 3, activeFrom: '2025-03-01', activeTo: null },
+  { apartmentId: 3, personId: 4, activeFrom: '2024-01-01', activeTo: '2025-12-31' },
 ]
 const households: Household[] = [
   { id: 1, apartmentId: 1, householdCode: 'HH-A-101', activeFrom: '2025-01-01', activeTo: null, status: 'ACTIVE' },
@@ -84,6 +89,28 @@ export const mockApi: ManagementApi = {
     await delay()
     const item = find(apartments, id, 'căn hộ')
     item.status = 'INACTIVE'
+    return copy(item)
+  },
+
+  async listOwners(apartmentId) {
+    await delay()
+    return owners.filter((o) => apartmentId === undefined || o.apartmentId === apartmentId).map(copy)
+  },
+  async addOwner(data) {
+    await delay()
+    if (owners.some((o) => o.apartmentId === data.apartmentId && o.activeTo === null)) {
+      throw conflict('Căn hộ đã có chủ sở hữu hiện tại. Hãy kết thúc sở hữu hiện tại trước.')
+    }
+    const created: ApartmentOwner = { ...data, activeTo: null }
+    owners.push(created)
+    return copy(created)
+  },
+  async endOwner(apartmentId, personId, activeTo) {
+    await delay()
+    const item = owners.find((o) => o.apartmentId === apartmentId && o.personId === personId && o.activeTo === null)
+    if (!item) throw new ApiError(404, 'Không tìm thấy chủ sở hữu hiện tại.', 'NOT_FOUND')
+    if (activeTo < item.activeFrom) throw invalid('Ngày kết thúc không được trước ngày bắt đầu sở hữu.')
+    item.activeTo = activeTo
     return copy(item)
   },
 

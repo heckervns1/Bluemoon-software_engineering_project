@@ -91,12 +91,15 @@ export default function PeriodsView(props: { isAdmin: boolean }) {
                           : <span className="mgmt-badge bill-badge-due">Chưa lập</span>}
                     </td>
                     <td className="mgmt-actions">
-                      <button className="button button-secondary" onClick={() => setViewing(p.id)} type="button">Xem khoản thu</button>
+                      {/* Chưa lập thì danh sách trống: chỉ hiện nút Xem khi kỳ đã có khoản phải thu */}
+                      {generated && (
+                        <button className="button button-secondary" onClick={() => setViewing(p.id)} type="button">Xem khoản thu</button>
+                      )}
                       {props.isAdmin && p.status !== 'CLOSED' && (
                         <>
                           {/* Mỗi kỳ chỉ lập một lần: đã có khoản phải thu thì chỉ còn Xem và Đóng kỳ */}
                           {!generated && !allCharges.loading && (
-                            <button className="button" onClick={() => { setGenerating(p); setViewing(p.id) }} type="button">Lập khoản phải thu</button>
+                            <button className="button" onClick={() => { setGenerating(p); setViewing(null) }} type="button">Lập khoản phải thu</button>
                           )}
                           <button className="button button-secondary" onClick={() => closePeriod(p)} type="button">Đóng kỳ</button>
                         </>
@@ -116,7 +119,7 @@ export default function PeriodsView(props: { isAdmin: boolean }) {
           feeType={feeTypes.data?.find((f) => f.code === generating.feeTypeCode) ?? null}
           key={generating.id}
           onClose={() => setGenerating(null)}
-          onGenerated={() => setTick((t) => t + 1)}
+          onGenerated={(result) => { setTick((t) => t + 1); if (result.createdCount > 0) setViewing(result.periodId) }}
           period={generating}
         />
       )}
@@ -255,7 +258,7 @@ function FeeRateForm(props: { feeTypes: FeeTypeDto[]; onDone: () => void; onSave
 }
 
 function GeneratePanel(props: {
-  period: BillingPeriodDto; feeType: FeeTypeDto | null; onClose: () => void; onGenerated: () => void
+  period: BillingPeriodDto; feeType: FeeTypeDto | null; onClose: () => void; onGenerated: (result: GenerateResult) => void
 }) {
   const voluntary = props.feeType?.calculationBasis === 'VOLUNTARY'
   const households = useLoad(() => billingApi.listHouseholds(), [])
@@ -277,11 +280,12 @@ function GeneratePanel(props: {
       }
       if (Object.keys(voluntaryAmountsByHousehold).length === 0) { setError('Nhập số tiền cho ít nhất một hộ.'); return }
     }
-    if (!window.confirm(`Lập khoản phải thu cho kỳ “${props.period.name}”? Thao tác này không hoàn tác được.`)) return
+    if (!window.confirm(`Lập khoản phải thu cho kỳ “${props.period.name}”?\n\nMỗi kỳ chỉ lập được MỘT lần và không hoàn tác được. Hộ bị bỏ qua vì thiếu dữ liệu sẽ không lập bổ sung được trong kỳ này.`)) return
     setRunning(true)
     try {
-      setResult(await billingApi.generateCharges(props.period.id, { runDate, ...(voluntary ? { voluntaryAmountsByHousehold } : {}) }))
-      props.onGenerated()
+      const generated = await billingApi.generateCharges(props.period.id, { runDate, ...(voluntary ? { voluntaryAmountsByHousehold } : {}) })
+      setResult(generated)
+      props.onGenerated(generated)
     } catch (reason) {
       setError(errorMessage(reason))
     } finally {
@@ -326,6 +330,14 @@ function GeneratePanel(props: {
               </div>
             </StateBlock>
           )}
+          <div className="bill-note bill-note-warn">
+            <strong>Mỗi kỳ chỉ lập được một lần</strong>
+            <ul>
+              <li>Sau khi lập, số tiền của từng hộ được <b>chốt</b>; sửa dữ liệu hay đơn giá sau đó không làm thay đổi kỳ này.</li>
+              <li>Hộ bị bỏ qua vì thiếu dữ liệu <b>không lập bổ sung được trong cùng kỳ</b>. Hãy kiểm tra đủ dữ liệu trước khi bấm.</li>
+              {props.feeType && <li><b>Nếu cần thu bổ sung sau này:</b> {SUPPLEMENT_NOTES[props.feeType.calculationBasis]}</li>}
+            </ul>
+          </div>
           {error && <p className="error-message" role="alert">{error}</p>}
           <div className="mgmt-actions">
             <button className="button" disabled={running} onClick={run} type="button">{running ? 'Đang lập…' : 'Xác nhận lập khoản phải thu'}</button>
@@ -344,6 +356,17 @@ function GeneratePanel(props: {
               <ul>{result.skippedWarnings.map((w) => <li key={w}>{w}</li>)}</ul>
             </div>
           )}
+          {result.createdCount === 0 ? (
+            <div className="bill-note">
+              <strong>Chưa tạo được khoản nào</strong>
+              <p className="bill-note-text">Kỳ này vẫn ở trạng thái “Chưa lập”. Bổ sung dữ liệu còn thiếu (xem danh sách trên) rồi bấm “Lập khoản phải thu” lại.</p>
+            </div>
+          ) : result.skippedWarnings.length > 0 && props.feeType ? (
+            <div className="bill-note bill-note-warn">
+              <strong>Muốn thu thêm các hộ bị bỏ qua?</strong>
+              <p className="bill-note-text">Kỳ này đã lập nên không lập lại được. {SUPPLEMENT_NOTES[props.feeType.calculationBasis]}</p>
+            </div>
+          ) : null}
           <div className="mgmt-actions">
             <button className="button button-secondary" onClick={props.onClose} type="button">Đóng</button>
           </div>
@@ -501,6 +524,16 @@ const BASIS_NOTES: Record<FeeTypeDto['calculationBasis'], { need: string; formul
   },
 }
 
+// Cách thu bổ sung theo từng loại phí. Lưu ý: tạo kỳ mới cùng loại sẽ tính lại cho MỌI hộ đủ điều kiện,
+// nên chỉ an toàn với loại phí mà engine M3 tự loại trừ hộ đã thu hoặc hộ không có dữ liệu.
+const SUPPLEMENT_NOTES: Record<FeeTypeDto['calculationBasis'], string> = {
+  PER_USAGE: 'Tạo kỳ mới cùng loại (ví dụ “… - bổ sung”), chỉ nhập chỉ số cho căn bị bỏ qua và gắn với kỳ mới đó, rồi lập. Các căn khác không có chỉ số trong kỳ mới nên sẽ không bị tính lại.',
+  PER_PERSON: 'Tạo đợt mới (ví dụ “đợt 28/12”) rồi lập. Hệ thống chỉ tính người chưa bị thu phí vệ sinh trong năm, không thu trùng ai.',
+  VOLUNTARY: 'Tạo đợt mới và chỉ nhập số tiền cho hộ cần thu thêm; hộ để trống sẽ được bỏ qua.',
+  PER_AREA: 'KHÔNG tạo kỳ bổ sung cùng loại, vì hệ thống sẽ tính lại cho tất cả các hộ (thu trùng). Hãy tính hộ đó ở kỳ sau, hoặc đề nghị nhóm bổ sung chức năng “lập bổ sung” ở backend.',
+  PER_VEHICLE: 'KHÔNG tạo kỳ bổ sung cùng loại, vì hệ thống sẽ tính lại cho tất cả các hộ có xe (thu trùng). Hãy tính hộ đó ở kỳ sau, hoặc đề nghị nhóm bổ sung chức năng “lập bổ sung” ở backend.',
+}
+
 function FeeTypeNote(props: { feeType: FeeTypeDto }) {
   const note = BASIS_NOTES[props.feeType.calculationBasis]
   return (
@@ -545,6 +578,15 @@ function PeriodNotes(props: { onClose: () => void }) {
           </tbody>
         </table>
       </div>
+
+      <h3>Nếu cần thu bổ sung sau khi đã lập</h3>
+      <p className="bill-note-text">Kỳ đã lập không lập lại được. Cách thu bổ sung tùy loại phí:</p>
+      <ul>
+        <li><b>Điện, nước:</b> {SUPPLEMENT_NOTES.PER_USAGE}</li>
+        <li><b>Vệ sinh:</b> {SUPPLEMENT_NOTES.PER_PERSON}</li>
+        <li><b>Đóng góp:</b> {SUPPLEMENT_NOTES.VOLUNTARY}</li>
+        <li><b>Dịch vụ, quản lý, gửi xe:</b> {SUPPLEMENT_NOTES.PER_AREA}</li>
+      </ul>
 
       <h3>Thanh toán và đóng kỳ</h3>
       <ul>

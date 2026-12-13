@@ -159,3 +159,16 @@
 .bill-role-note {
   margin: 0 0 1rem;
 }
+
+.bill-note-warn {
+  border-left-color: #c47a2c;
+  background: #fdf6ea;
+}
+
+.bill-note-text {
+  margin: 0.35rem 0 0;
+}
+
+.bill-warnings + .bill-note {
+  margin-top: 0.75rem;
+}

@@ -341,7 +341,9 @@ public class FeeBillingService {
     @Transactional(readOnly = true)
     public List<ChargeItemResponse> listCharges(Long periodId, Long householdId) {
         List<Charge> list;
-        if (periodId != null) {
+        if (periodId != null && householdId != null) {
+            list = charges.findByPeriodIdAndHouseholdId(periodId, householdId);
+        } else if (periodId != null) {
             list = charges.findByPeriodId(periodId);
         } else if (householdId != null) {
             list = charges.findByHouseholdId(householdId);

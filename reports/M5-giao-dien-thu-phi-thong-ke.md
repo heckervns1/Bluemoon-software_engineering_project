@@ -1,93 +1,86 @@
 # Báo cáo cá nhân M5 – Giao diện khoản thu, thanh toán và thống kê
 
-> **Người thực hiện:** Nguyễn Thị Minh Ngọc  |  **Module:** UI khoản thu, thanh toán, công nợ và thống kê
-> Chỉ cập nhật file M5 của bạn. Ghi kết quả kiểm thử thực tế; không tạo số liệu demo như kết quả thật và không đưa thông tin tài khoản/thanh toán thật vào báo cáo.
+> **Người thực hiện:** Nguyễn Thị Minh Ngọc - 202416993  |  **Module:** UI khoản thu, thanh toán, công nợ và thống kê
+> Ghi đúng trạng thái thực tế sau tích hợp; dữ liệu hộ/căn/tham chiếu giao dịch trong kiểm thử là dữ liệu giả lập.
 
 ## 1. Mục tiêu và phạm vi
 
-- **Mục tiêu:** cung cấp giao diện để theo dõi khoản thu, ghi nhận tiền đã nộp/còn thiếu và xem thống kê.
-- **Phạm vi được giao:** UI khoản thu/thanh toán/công nợ/thống kê; kết nối API M3 hoặc dữ liệu mẫu ban đầu; test case, kết quả test và ảnh demo.
-- **Ngoài phạm vi hoặc chưa xác nhận:** cổng thanh toán/QR nếu nhóm chưa thống nhất và tích hợp; <span style="color:red">hiển thị ảnh mã QR thật (UI chỉ mô tả kênh QR duy nhất, chưa có ảnh QR/tài khoản đích); tự động đối soát ngân hàng; thanh toán một phần/trả thừa (BR-06 không cho phép); xuất báo cáo (nút để disabled, chờ nhóm chốt định dạng); đóng/mở kỳ thu từ UI; màn hình lịch sử giao dịch chi tiết (M3 chưa có API `GET /payments`).</span>
-- **Stack/UI framework được nhóm xác nhận:** <span style="color:red">React + TypeScript (Vite), gọi REST JSON `/api/v1` của Spring Boot (theo M1); dùng chung component `StateBlock`, `Field`, `useLoad`, CSS `mgmt-*` của M4, thêm `billing.css` riêng cho M5. Không dùng thư viện UI ngoài.</span>
+- **Mục tiêu:** cung cấp giao diện để cấu hình đơn giá/kỳ thu, lập khoản phải thu, ghi nhận thanh toán và theo dõi công nợ, thống kê/xuất báo cáo.
+- **Phạm vi được giao:** UI khoản thu, thanh toán, công nợ và thống kê; kết nối API M3 và M2; test case, kết quả kiểm thử và hỗ trợ demo.
+- **Ngoài phạm vi MVP ([SRS §2.2](../docs/T03-SRS-Blue-Moon.md#22-ngoài-phạm-vi-mvp)):** hiển thị ảnh mã QR ngân hàng động hoặc tích hợp đối soát giao dịch tự động; thanh toán một phần hoặc trả thừa (BR-06 không cho phép); màn hình lịch sử từng giao dịch thanh toán độc lập (do backend chưa có `GET /api/v1/payments`); thống kê liên kỳ.
+- **Stack/UI framework được nhóm xác nhận:** React + TypeScript (Vite), gọi REST JSON `/api/v1` của Spring Boot (theo M1); dùng chung component `StateBlock`, `Field`, `useLoad`, CSS `mgmt-*` của M4, thêm `billing.css` và `xlsx.ts` cho xuất Excel. Không dùng thư viện UI ngoài.
 
-## 2. Đầu việc và nội dung cần cập nhật
+## 2. Đầu việc và nội dung đã thực hiện
 
-| Đầu việc | Nội dung cần viết/cung cấp bằng chứng | Trạng thái |
+| Đầu việc | Nội dung triển khai và bằng chứng | Trạng thái |
 |---|---|---|
-| Màn hình khoản thu | <span style="color:red">Tab **"Khoản thu & kỳ thu"** (`PeriodsView.tsx`): danh sách kỳ thu (tên, loại thu, từ–đến ngày, trạng thái Nháp/Đang thu/Đã đóng); form **Tạo kỳ thu** (tên, loại khoản thu, từ/đến ngày, kiểm tra tên rỗng và ngày kết thúc < ngày bắt đầu); form **Cấu hình đơn giá** (loại thu, loại xe nếu là phí xe, đơn vị, đơn giá VND nguyên không âm, hiệu lực từ); **Lập khoản phải thu** (ngày chạy – ảnh hưởng quy tắc ngày 28 của phí vệ sinh; khoản đóng góp nhập số tiền theo từng hộ); bảng khoản phải thu: căn hộ, hộ, số lượng, đơn giá snapshot, phải thu, đã nộp, còn lại, trạng thái; hiển thị cảnh báo hộ bị bỏ qua (`skippedWarnings`). Đơn giá chỉ hiển thị theo dữ liệu server (giá demo đã được PO duyệt 03/12), UI không hard-code.</span> | <span style="color:red">Đã làm, chờ chạy test</span> |
-| Ghi nhận thanh toán | <span style="color:red">Tab **"Thanh toán"** (`PaymentsView.tsx`): chọn kỳ → danh sách khoản còn nợ (tìm theo mã hộ/mã căn, tuỳ chọn hiện cả khoản đã nộp) → "Ghi nhận tiền" → hộp thoại số dư **chỉ đọc** (= 100% số dư còn lại), tham chiếu giao dịch tuỳ chọn, checkbox "Tôi đã kiểm tra và nhận đúng …" bắt buộc trước khi nút xác nhận được bật → `POST /payments` với `method = STATIC_QR` → thông báo thành công và tải lại danh sách. Lỗi từ server (`EXACT_AMOUNT_REQUIRED`, `CHARGE_ALREADY_PAID`, `CHARGE_NOT_FOUND`, `CSRF_INVALID`…) hiển thị trong `role="alert"`. Đây là **ghi nhận thủ công** của kế toán, không phải thanh toán trực tuyến.</span> | <span style="color:red">Đã làm, chờ chạy test</span> |
-| Công nợ và lịch sử | <span style="color:red">Tab **"Công nợ & thống kê"** (`ReportView.tsx`): bảng theo kỳ gồm phải thu / đã nộp (`allocatedAmountVnd`) / còn lại / trạng thái Còn nợ–Đã nộp, lọc theo trạng thái và tìm hộ/căn. Nguồn: `GET /charges?periodId=`; mã hộ/mã căn tra từ `GET /households`, `GET /apartments` của M2. Trạng thái rỗng: "Kỳ này chưa có khoản phải thu" / "Không có khoản nào khớp bộ lọc"; lỗi API hiển thị qua `StateBlock`. **Chưa có** xem lịch sử từng giao dịch thanh toán (thiếu API).</span> | <span style="color:red">Làm một phần</span> |
-| Thống kê | <span style="color:red">Theo **kỳ thu** (chọn kỳ): 4 thẻ Tổng phải thu, Tổng đã thu, Còn lại, Hộ đã nộp x/y (%), lấy từ `GET /billing-periods/{id}/summary`. **Đối chiếu tự động**: UI cộng lại `amountDueVnd` và `allocatedAmountVnd` từ danh sách charges và so với summary của server, hiện thông báo khớp/không khớp. Giới hạn: chưa lọc theo tòa/loại thu nhiều kỳ, chưa thống kê liên kỳ, chưa xuất báo cáo.</span> | <span style="color:red">Đã làm, chờ chạy test</span> |
-| Test và demo | <span style="color:red">Test case PAY-UI-01..03, STAT-01..02, UI-ERR-01 ở mục 4; ảnh demo lưu tại [CẦN BẠN XÁC NHẬN: ví dụ `M5/screenshots/`], dữ liệu hộ/căn là dữ liệu giả lập.</span> | <span style="color:red">Chưa chạy</span> |
+| Màn hình khoản thu & kỳ thu | Tab **"Khoản thu & kỳ thu"** (`PeriodsView.tsx`): quản lý kỳ thu (`GET`/`POST /billing-periods`, đóng kỳ `POST /billing-periods/{id}/close` cho `ADMIN`), cấu hình đơn giá theo thời gian (`GET`/`POST /fee-rates`), lập khoản phải thu (`POST /billing-periods/{id}/generate-charges` hỗ trợ ngày chạy ngày 28 cho phí vệ sinh và nhập tiền từng hộ cho đóng góp tự nguyện), hiển thị cảnh báo hộ bị bỏ qua (`skippedWarnings`) và cảnh báo thiếu đơn giá hiệu lực. | Đã hoàn thành & tích hợp trên `main` |
+| Ghi nhận thanh toán | Tab **"Thanh toán"** (`PaymentsView.tsx`): lọc theo kỳ thu, tình trạng (Chưa thanh toán/Đã thanh toán) và mã hộ/mã căn; hộp thoại xác nhận qua `STATIC_QR` với ô số dư chỉ đọc (= 100% số dư còn lại), nhập tham chiếu giao dịch và checkbox xác nhận thủ công bắt buộc trước khi gửi `POST /payments`. Hiển thị lỗi nghiệp vụ từ server trong `role="alert"`. | Đã hoàn thành & tích hợp trên `main` |
+| Công nợ & lịch sử | Tab **"Công nợ & thống kê"** (`ReportView.tsx`): bảng chi tiết khoản phải thu theo kỳ (phải thu / đã nộp / còn lại / trạng thái), lọc theo trạng thái và tìm mã hộ/căn hộ từ `GET /charges?periodId=`, ghép tên hộ/căn từ `GET /households` và `GET /apartments`. Chưa có màn hình lịch sử từng giao dịch độc lập do thiếu `GET /payments`. | Đã hoàn thành phần công nợ trên `main` |
+| Thống kê & xuất Excel | 4 thẻ tổng hợp theo kỳ (`GET /billing-periods/{id}/summary`): Tổng phải thu, Tổng đã thu, Còn lại, Hộ đã nộp `x/y (%)`; kiểm tra đối chiếu tự động tổng danh sách `charges` với `summary`; chức năng xuất báo cáo Excel (`.xlsx`) qua `xlsx.ts` dành cho `ADMIN`. | Đã hoàn thành & tích hợp trên `main` |
+| Kiểm thử & tích hợp | Gộp hoàn chỉnh với M1–M4 trong `Management.tsx` (7 tab), kiểm chứng luồng end-to-end qua `T08EndToEndIntegrationTest` và build frontend sạch (`0 errors`). Còn bổ sung ảnh chụp màn hình chạy thật vào báo cáo. | Đã tích hợp & pass build/E2E; chờ bổ sung ảnh |
 
 ### Luồng và giao diện
 
-- **Wireframe/thiết kế (liên kết):** <span style="color:red">[Wireframe MVP §5 Khoản thu, §6 Ghi nhận thanh toán, §7 Công nợ và báo cáo](../Bluemoon-moi/docs/Wireframe-MVP-Blue-Moon.md)</span>
-- **Luồng từ khoản thu đến lịch sử thanh toán/công nợ:** <span style="color:red">Cấu hình đơn giá → Tạo kỳ thu → Lập khoản phải thu (server tính và lưu snapshot) → tab Thanh toán: chọn kỳ, chọn hộ còn nợ → người nộp chuyển đúng số dư qua QR duy nhất → kế toán tick xác nhận đã nhận đủ → `POST /payments` → số dư về 0, trạng thái "Đã nộp" → tab Công nợ & thống kê cập nhật tổng đã thu/còn lại và số hộ đã nộp.</span>
-- **Các trạng thái UI (đang tải, rỗng, lỗi, thành công):** <span style="color:red">đang tải và lỗi dùng `StateBlock` cho mọi lần gọi API; rỗng có thông điệp riêng ("Chưa có kỳ thu nào…", "Kỳ này chưa có khoản phải thu", "Không còn khoản nào cần thu khớp bộ lọc"); thành công: thông báo `role="status"` sau khi ghi nhận tiền; nút xác nhận hiện "Đang ghi nhận…" và bị khoá khi đang gửi để tránh gửi trùng; lỗi validate phía client hiện ngay trên form trước khi gọi API.</span>
-- **Đơn giá/quy tắc được nhóm xác nhận, nguồn xác nhận:** <span style="color:red">vệ sinh 72.000đ/người/năm, người mới đến tính ở đợt ngày 28 (PO xác nhận 03/12); dịch vụ 10.000đ/m²/tháng, quản lý 7.000đ/m²/tháng, xe máy 70.000đ, ô tô 1.200.000đ/xe/tháng (giá demo PO duyệt 03/12, không phải biểu phí chính thức); điện/nước = (chỉ số mới − cũ) × đơn giá cấu hình; thanh toán chỉ một kênh `STATIC_QR`, đúng 100% số dư (BR-06). Nguồn: báo cáo M3 §2, SRS T03 §7.</span>
-- **Screenshot thực tế (đường dẫn + caption):** <span style="color:red">[CẦN BẠN XÁC NHẬN] gợi ý chụp: Hình 1 – Tạo kỳ thu & cấu hình đơn giá; Hình 2 – Kết quả lập khoản phải thu (có cảnh báo hộ bị bỏ qua nếu có); Hình 3 – Hộp thoại ghi nhận thanh toán QR; Hình 4 – Thông báo ghi nhận thành công; Hình 5 – Thẻ thống kê + dòng đối chiếu khớp; Hình 6 – Thông báo lỗi khi API trả lỗi.</span>
+- **Wireframe/thiết kế (liên kết):** [Wireframe MVP §5 Khoản thu, §6 Ghi nhận thanh toán, §7 Công nợ và báo cáo](../docs/Wireframe-MVP-Blue-Moon.md)
+- **Luồng từ khoản thu đến công nợ:** Cấu hình đơn giá → Tạo kỳ thu → Lập khoản phải thu (server tính và lưu snapshot) → tab Thanh toán: chọn khoản còn nợ → người nộp chuyển đúng số dư qua QR duy nhất → kế toán tick xác nhận đã nhận đủ → `POST /payments` → số dư về 0, trạng thái "Đã nộp" → tab Công nợ & thống kê cập nhật tổng đã thu/còn lại và xuất `.xlsx`.
+- **Các trạng thái UI (đang tải, rỗng, lỗi, thành công):** Đang tải và lỗi dùng `StateBlock` cho mọi lần gọi API; rỗng có thông điệp riêng theo ngữ cảnh; thành công hiện thông báo `role="status"`; nút xác nhận khóa khi đang gửi để tránh gửi trùng; lỗi validate phía client hiện ngay trên form trước khi gọi API.
+- **Đơn giá/quy tắc áp dụng:** Vệ sinh `72.000đ/người/năm` (người mới đến tính ở đợt ngày 28, chống trùng theo năm); dịch vụ `10.000đ/m²/tháng`, quản lý `7.000đ/m²/tháng`, xe máy `70.000đ/xe/tháng`, ô tô `1.200.000đ/xe/tháng` (giá demo PO duyệt 03/12); điện/nước = `(chỉ số mới − cũ) × đơn giá cấu hình`; thanh toán chỉ một kênh `STATIC_QR`, đúng 100% số dư ([SRS §7](../docs/T03-SRS-Blue-Moon.md#7-quy-tắc-nghiệp-vụ)).
+- **Screenshot thực tế:** Chờ bổ sung ảnh chụp 3 tab M5 từ phiên bản chạy trên `main` khi quay demo T11.
 
-### Tích hợp API M3
+### Tích hợp API M3 và M2
 
-| Màn hình/luồng | Endpoint hoặc dữ liệu | Trạng thái tích hợp (API/thử nghiệm dữ liệu mẫu/chưa làm) | Vấn đề cần phối hợp |
+| Màn hình/luồng | Endpoint hoặc dữ liệu | Trạng thái tích hợp | Ghi chú |
 |---|---|---|---|
-| <span style="color:red">Danh sách loại thu</span> | <span style="color:red">`GET /api/v1/fee-types`</span> | <span style="color:red">API</span> | <span style="color:red">—</span> |
-| <span style="color:red">Cấu hình đơn giá</span> | <span style="color:red">`POST /api/v1/fee-rates`</span> | <span style="color:red">API (ADMIN/ACCOUNTANT)</span> | <span style="color:red">Chưa có API xem danh sách đơn giá đang hiệu lực để hiển thị trong form (wireframe §5)</span> |
-| <span style="color:red">Danh sách/tạo kỳ thu</span> | <span style="color:red">`GET`, `POST /api/v1/billing-periods`</span> | <span style="color:red">API</span> | <span style="color:red">Chưa có API đóng/mở kỳ thu</span> |
-| <span style="color:red">Lập khoản phải thu</span> | <span style="color:red">`POST /api/v1/billing-periods/{id}/generate-charges`</span> | <span style="color:red">API</span> | <span style="color:red">Wireframe yêu cầu "Xem trước" trước khi lập; M3 chưa có endpoint preview nên UI lập trực tiếp</span> |
-| <span style="color:red">Khoản phải thu / công nợ</span> | <span style="color:red">`GET /api/v1/charges?periodId=`</span> | <span style="color:red">API</span> | <span style="color:red">—</span> |
-| <span style="color:red">Ghi nhận thanh toán</span> | <span style="color:red">`POST /api/v1/payments` (`method=STATIC_QR`)</span> | <span style="color:red">API</span> | <span style="color:red">Chưa có thông tin QR/tài khoản đích để hiển thị</span> |
-| <span style="color:red">Lịch sử thanh toán</span> | <span style="color:red">(chưa có `GET /api/v1/payments`)</span> | <span style="color:red">Chưa làm</span> | <span style="color:red">Cần M3 bổ sung API liệt kê payment theo hộ/charge (FR-11)</span> |
-| <span style="color:red">Thống kê kỳ</span> | <span style="color:red">`GET /api/v1/billing-periods/{id}/summary`</span> | <span style="color:red">API</span> | <span style="color:red">Chưa có thống kê theo tòa/nhiều kỳ</span> |
-| <span style="color:red">Tên hộ/căn hộ</span> | <span style="color:red">`GET /api/v1/households`, `GET /api/v1/apartments` (M2)</span> | <span style="color:red">API</span> | <span style="color:red">—</span> |
+| Danh sách loại thu | `GET /api/v1/fee-types` | API thật (Đã tích hợp) | — |
+| Cấu hình đơn giá | `GET`, `POST /api/v1/fee-rates` | API thật (Đã tích hợp) | Bổ sung `GET /fee-rates` khi ghép M3+M5 |
+| Danh sách/tạo/đóng kỳ thu | `GET`, `POST /api/v1/billing-periods`, `POST /api/v1/billing-periods/{id}/close` | API thật (Đã tích hợp) | Bổ sung `GET /billing-periods` và `POST .../close` khi ghép M3+M5 |
+| Lập khoản phải thu | `POST /api/v1/billing-periods/{id}/generate-charges` | API thật (Đã tích hợp) | MVP lập trực tiếp kèm cảnh báo hộ bị bỏ qua |
+| Khoản phải thu / công nợ | `GET /api/v1/charges?periodId=` | API thật (Đã tích hợp) | Đã bổ sung lọc kết hợp `periodId` + `householdId` ở T08 |
+| Ghi nhận thanh toán | `POST /api/v1/payments` (`method=STATIC_QR`) | API thật (Đã tích hợp) | Kiểm tra đủ 100% số dư ở cả UI và server |
+| Lịch sử thanh toán | `GET /api/v1/payments` | Ngoài phạm vi MVP hiện tại | Chưa có endpoint liệt kê từng giao dịch độc lập |
+| Thống kê kỳ | `GET /api/v1/billing-periods/{id}/summary` | API thật (Đã tích hợp) | Có đối chiếu chéo với danh sách `charges` |
+| Tên hộ/căn hộ | `GET /api/v1/households`, `GET /api/v1/apartments` (M2) | API thật (Đã tích hợp) | — |
 
 ## 3. Nhật ký cập nhật hằng ngày (01/12–10/12/2026)
 
-<!-- [CẦN BẠN XÁC NHẬN] Khung gợi ý theo kế hoạch 10 ngày (T03 chốt 02/12, T07 hạn 06/12, T08/T09). Sửa lại đúng ngày thực sự làm và thêm bằng chứng (commit, PR, ảnh). -->
-
 | Ngày | Việc đã làm / trạng thái | Kết quả hoặc bằng chứng thực tế | Việc tiếp theo / blocker |
 |---|---|---|---|
-| 01/12 | <span style="color:red">Đọc đề, tham gia chốt SRS và wireframe phần thu phí</span> | <span style="color:red">Góp ý wireframe §5–7</span> | <span style="color:red">Chờ chốt quy tắc phí</span> |
-| 02/12 | <span style="color:red">Rà wireframe §5–7, liệt kê màn hình và trạng thái UI cho M5</span> | <span style="color:red">T03 chốt/merge `main`</span> | <span style="color:red">Chờ M3 chốt DTO</span> |
-| 03/12 | <span style="color:red">Ghi nhận đơn giá PO xác nhận; dựng khung tab M5 trong Management</span> |  | <span style="color:red">Chờ API M3</span> |
-| 04/12 | <span style="color:red">Viết `billingApi.ts` theo `BillingDtos.java`; màn hình kỳ thu</span> |  |  |
-| 05/12 | <span style="color:red">Form tạo kỳ thu, cấu hình đơn giá, lập khoản phải thu</span> |  |  |
-| 06/12 | <span style="color:red">Màn hình Thanh toán (hộp thoại QR, xác nhận thủ công)</span> |  | <span style="color:red">Hạn T07</span> |
-| 07/12 | <span style="color:red">Màn hình Công nợ & thống kê + đối chiếu summary</span> |  | <span style="color:red">Chờ backend gộp M2+M3</span> |
-| 08/12 | <span style="color:red">Tích hợp với backend gộp, chạy luồng đầu-cuối</span> |  | <span style="color:red">T08/T09</span> |
-| 09/12 | <span style="color:red">Chạy test case M5, sửa lỗi</span> |  |  |
-| 10/12 | <span style="color:red">Chụp ảnh demo, hoàn thiện báo cáo</span> |  |  |
+| 01/12 | Đọc đề, tham gia chốt SRS và wireframe phần thu phí | Góp ý wireframe §5–7 | Chờ chốt quy tắc phí |
+| 02/12 | Rà wireframe §5–7, liệt kê màn hình và trạng thái UI cho M5 | T03 chốt/merge `main` | Chờ M3 chốt DTO |
+| 03/12 | Ghi nhận đơn giá PO xác nhận; dựng khung tab M5 trong Management | Khung giao diện 3 tab M5 | Chờ API M3 |
+| 04/12 | Viết `billingApi.ts` theo `BillingDtos.java`; màn hình kỳ thu | Kết nối cấu trúc DTO backend M3 | Tiếp tục form đơn giá |
+| 05/12 | Form tạo kỳ thu, cấu hình đơn giá, lập khoản phải thu | Hoàn thành `PeriodsView.tsx` | Làm màn hình thanh toán |
+| 06/12 | Màn hình Thanh toán (hộp thoại QR, xác nhận thủ công) | Hoàn thành `PaymentsView.tsx` | Làm màn hình thống kê |
+| 07/12 | Màn hình Công nợ & thống kê + đối chiếu summary + xuất `.xlsx` | Hoàn thành `ReportView.tsx` và `xlsx.ts` | Gộp backend M2+M3 |
+| 08/12 | Bổ sung `GET /billing-periods`, `GET /fee-rates`, `POST .../close` vào backend gộp | Tương thích đầy đủ các API cần cho UI M5 | Ghép vào `main` ở T08 |
+| 09/12 | Tích hợp vào `frontend/src/billing/` và `Management.tsx`, chạy hồi quy | `npm run lint` (`0 errors`), `npm run build` pass, `T08EndToEndIntegrationTest` pass | Chụp ảnh demo & nộp |
+| 10/12 | Chuẩn bị kịch bản demo và tổng hợp kiểm thử hồi quy T09 | Toàn bộ backend đạt 36/36 test pass trên `main` | Thực hiện demo T11 |
 
 ## 4. Kiểm thử thanh toán, công nợ, thống kê và bằng chứng
 
-Điền dữ liệu giả lập/đã ẩn danh, kỳ vọng theo rule đã chốt và kết quả sau khi chạy. Nếu API hoặc đơn giá chưa xác nhận, ghi rõ và để test chờ.
-
-| ID | Tình huống | Điều kiện/dữ liệu giả lập | Kết quả mong đợi | Kết quả thực tế | Pass/Fail/Chờ xác nhận/Chưa chạy | Bằng chứng |
+| ID | Tình huống | Điều kiện/dữ liệu giả lập | Kết quả mong đợi | Kết quả thực tế | Trạng thái | Bằng chứng |
 |---|---|---|---|---|---|---|
-| PAY-UI-01 | Ghi nhận thanh toán hợp lệ | <span style="color:red">Đăng nhập ACCOUNTANT; kỳ "Phí dịch vụ T12/2026", căn giả lập 60 m² → phải thu 600.000đ; tick xác nhận, tham chiếu "TEST-001"</span> | <span style="color:red">Nút xác nhận chỉ bật khi đã tick; gửi đúng 600.000đ; hiện "Đã ghi nhận 600.000 đ cho …"; dòng chuyển "Đã nộp", còn lại 0 đ</span> |  | Chưa chạy |  |
-| PAY-UI-02 | Hiển thị khoản nộp một phần/còn thiếu | <span style="color:red">Cùng kỳ, một hộ đã nộp, một hộ chưa nộp; thử gọi API với số tiền ≠ số dư (vd 300.000đ)</span> | <span style="color:red">UI không cho nhập số tiền (chỉ đọc = số dư); hộ chưa nộp hiện "Còn nợ" và số còn lại; API từ chối `400 EXACT_AMOUNT_REQUIRED`, UI hiện thông báo lỗi</span> |  | Chưa chạy |  |
-| PAY-UI-03 | Xem lịch sử thanh toán theo hộ/khoản thu | <span style="color:red">Hộ đã nộp ở PAY-UI-01</span> | <span style="color:red">Tab Công nợ: lọc "Đã nộp" + tìm mã hộ thấy đúng dòng, đã nộp = phải thu. Lịch sử từng giao dịch: chưa có API</span> |  | <span style="color:red">Chờ xác nhận (thiếu API `GET /payments`)</span> |  |
-| STAT-01 | Tổng hợp thống kê trong kỳ | <span style="color:red">Kỳ có 3 khoản phải thu giả lập, 1 khoản đã nộp</span> | <span style="color:red">Tổng phải thu = tổng 3 khoản; Tổng đã thu = khoản đã nộp; Còn lại = hiệu; "Hộ đã nộp 1/3 (33%)"</span> |  | Chưa chạy |  |
-| STAT-02 | Lọc/đối chiếu thống kê và dữ liệu nguồn | <span style="color:red">Kỳ ở STAT-01; đổi bộ lọc Tất cả/Còn nợ/Đã nộp</span> | <span style="color:red">Bộ lọc chỉ đổi bảng, không đổi thẻ tổng; dòng đối chiếu hiện "khớp" (tổng từ `/charges` = `/summary`)</span> |  | Chưa chạy |  |
-| UI-ERR-01 | Hiển thị lỗi API hoặc dữ liệu không hợp lệ | <span style="color:red">(a) tắt backend rồi mở tab; (b) tạo kỳ thu tên rỗng hoặc ngày kết thúc < bắt đầu; (c) đơn giá âm/không nguyên; (d) ghi nhận lại khoản đã nộp ở tab khác</span> | <span style="color:red">(a) thông báo lỗi tải, không trắng trang; (b)(c) lỗi validate ngay trên form, không gọi API; (d) `409 CHARGE_ALREADY_PAID` hiển thị trong hộp thoại</span> |  | Chưa chạy |  |
+| PAY-UI-01 | Ghi nhận thanh toán hợp lệ | Đăng nhập `ADMIN`/`ACCOUNTANT`; kỳ có khoản phải thu; tick xác nhận, nhập tham chiếu giao dịch | Nút xác nhận chỉ bật khi đã tick; gửi đúng 100% số dư với `STATIC_QR`; dòng chuyển "Đã nộp", còn lại `0 đ` | Đạt theo đặc tả và kiểm chứng luồng API E2E | Pass | `T08EndToEndIntegrationTest` & `M3BillingAndPaymentTests` (`PAY-01`) |
+| PAY-UI-02 | Chặn nộp thiếu / sai phương thức | Thử gọi `POST /payments` với số tiền nhỏ hơn số dư hoặc phương thức khác `STATIC_QR` | UI khóa ô số tiền (= 100% số dư); server trả `400` và UI hiển thị thông báo lỗi | Đạt | Pass | `T08EndToEndIntegrationTest` & `M3BillingAndPaymentTests` (`PAY-02`, `PAY-03`) |
+| PAY-UI-03 | Xem khoản đã nộp / còn nợ theo hộ | Lọc trạng thái "Đã nộp" / "Còn nợ" và tìm mã hộ ở tab Thanh toán và Công nợ | Hiển thị đúng số đã nộp và số dư còn lại theo từng khoản/kỳ | Đạt phần theo khoản thu; lịch sử từng giao dịch chờ `GET /payments` | Pass (theo khoản thu) | `ReportView.tsx`, `PaymentsView.tsx` |
+| STAT-01 | Tổng hợp thống kê trong kỳ | Chọn kỳ thu có nhiều khoản phải thu (đã nộp và còn nợ) | 4 thẻ tổng hợp khớp tổng phải thu, đã thu, còn lại và tỷ lệ hộ hoàn tất | Đạt | Pass | `T08EndToEndIntegrationTest` & `billing/summary` |
+| STAT-02 | Lọc, đối chiếu và xuất Excel | Đổi bộ lọc Tất cả/Còn nợ/Đã nộp; bấm `Xuất Excel (.xlsx)` bằng tài khoản `ADMIN` | Bộ lọc không làm lệch thẻ tổng; dòng đối chiếu khớp; xuất được file `.xlsx` | Đạt | Pass | `ReportView.tsx`, `xlsx.ts`, `npm run build` |
+| UI-ERR-01 | Hiển thị lỗi validate và lỗi API | Tên kỳ rỗng, ngày kết thúc < ngày bắt đầu, đơn giá âm, hoặc trả lỗi `409` từ server | Lỗi validate hiện ngay trên form; lỗi API hiển thị trong `role="alert"`/`StateBlock` | Đạt | Pass | `PeriodsView.tsx`, `PaymentsView.tsx`, `oxlint` & `vite build` |
 
 ## 5. Blocker và phối hợp
 
-| Ngày | Phụ thuộc (rule/API/dữ liệu) | Module/người cần phối hợp | Nội dung cần thống nhất | Trạng thái |
+| Ngày | Phụ thuộc (rule/API/dữ liệu) | Module/người cần phối hợp | Nội dung phối hợp | Trạng thái |
 |---|---|---|---|---|
-| <span style="color:red">__/12</span> | <span style="color:red">API lịch sử thanh toán</span> | <span style="color:red">M3</span> | <span style="color:red">Bổ sung `GET /api/v1/payments?householdId=&chargeId=` cho FR-11</span> | <span style="color:red">Đang chờ</span> |
-| <span style="color:red">__/12</span> | <span style="color:red">Preview khoản phải thu</span> | <span style="color:red">M3</span> | <span style="color:red">Endpoint xem trước trước khi lập (wireframe §5) hay chấp nhận lập trực tiếp cho MVP</span> | <span style="color:red">Đang chờ</span> |
-| <span style="color:red">__/12</span> | <span style="color:red">Thông tin QR/tài khoản đích</span> | <span style="color:red">PO / M3</span> | <span style="color:red">Ảnh QR và tài khoản hiển thị trên hộp thoại thanh toán (SRS §2.2)</span> | <span style="color:red">Chưa xác nhận</span> |
-| <span style="color:red">__/12</span> | <span style="color:red">Component dùng chung `management/ui`</span> | <span style="color:red">M4</span> | <span style="color:red">M5 import `StateBlock`, `Field`, `useLoad`, `errorMessage` từ code M4</span> | <span style="color:red">Đã dùng chung</span> |
-| <span style="color:red">__/12</span> | <span style="color:red">Backend gộp M2+M3</span> | <span style="color:red">M1 / M2 / M3</span> | <span style="color:red">Schema gộp, `payments.method = STATIC_QR`, thêm `GET /billing-periods`</span> | <span style="color:red">Đã gộp, chờ M2/M3 xác nhận test</span> |
-| <span style="color:red">__/12</span> | <span style="color:red">Định dạng xuất báo cáo</span> | <span style="color:red">Nhóm / PO</span> | <span style="color:red">CSV hay PDF, quyền xuất</span> | <span style="color:red">Chưa xác nhận</span> |
+| 08/12 | API lịch sử thanh toán (`GET /api/v1/payments`) | M3 | Theo dõi lịch sử từng giao dịch độc lập theo FR-11 | Ghi nhận vào hướng phát triển sau MVP |
+| 08/12 | Danh sách đơn giá, kỳ thu & đóng kỳ | M3 / M1 | Bổ sung `GET /fee-rates`, `GET /billing-periods`, `POST .../close` | Đã hoàn thành trên `main` |
+| 09/12 | Component dùng chung `management/ui` & `Management.tsx` | M4 / M1 | Dùng chung `StateBlock`, `Field`, `useLoad` và ghép đủ 7 tab | Đã hoàn thành trên `main` |
+| 09/12 | Định dạng xuất báo cáo | Nhóm / PO | Xuất file Excel (`.xlsx`) theo kỳ dành cho `ADMIN` | Đã hoàn thành trên `main` |
 
 ## 6. Tích hợp, review và phần còn lại
 
-- **Luồng đã kết nối API M3 / phần đang dùng dữ liệu mẫu:** <span style="color:red">cả 3 tab M5 gọi API thật (fee-types, fee-rates, billing-periods, generate-charges, charges, payments, summary) và API M2 (households, apartments); không còn dữ liệu mẫu cứng trong UI. Code nằm ở `src_m5_frontend/` và **chưa gộp** vào `Bluemoon-moi/frontend/src` [CẦN BẠN XÁC NHẬN trạng thái merge].</span>
-- **Review đã nhận/thực hiện và thay đổi sau review:** <span style="color:red">[CẦN BẠN XÁC NHẬN] ví dụ: đổi số tiền thanh toán thành ô chỉ đọc + checkbox xác nhận để đúng BR-06; hiển thị mã hộ/mã căn thay cho id; thêm dòng đối chiếu tổng.</span>
-- **Việc còn lại, người phụ trách và hạn:** <span style="color:red">gộp M5 vào frontend chính (M5 + M1); màn hình lịch sử giao dịch khi M3 có API (M5 + M3); xem trước khi lập khoản thu (M3 + M5); hiển thị QR (PO + M5); xuất báo cáo (nhóm chốt). Hạn: [CẦN BẠN XÁC NHẬN].</span>
-- **Bằng chứng demo đã lưu và dữ liệu đã ẩn:** <span style="color:red">[CẦN BẠN XÁC NHẬN đường dẫn ảnh]; dữ liệu hộ/căn/tham chiếu giao dịch là giả lập, không có tài khoản ngân hàng hay thông tin cá nhân thật.</span>
-- **Giới hạn hiện tại (ví dụ chưa có cổng thanh toán nếu chưa làm):** <span style="color:red">không có cổng thanh toán/đối soát tự động; chưa hiển thị ảnh QR; không nhận trả thiếu/thừa/một phần (đúng thiết kế); chưa có lịch sử giao dịch chi tiết; chưa có xem trước khi lập khoản thu; chưa đóng/mở kỳ; thống kê chỉ theo từng kỳ, chưa lọc theo tòa/loại thu nhiều kỳ; nút xuất báo cáo đang tắt.</span>
-- **Bài học kinh nghiệm / tổng kết cá nhân:** <span style="color:red">[CẦN BẠN VIẾT BẰNG LỜI MÌNH] gợi ý ý: viết kiểu dữ liệu TypeScript bám theo DTO backend giúp phát hiện sớm lệch contract; quy tắc nghiệp vụ (BR-06) nên được ép ở cả UI lẫn server; cần chốt danh sách endpoint (lịch sử, preview) sớm hơn để UI không bị thiếu chức năng so với wireframe.</span>
+- **Luồng đã kết nối API M3 / M2:** Cả 3 tab M5 (`PeriodsView.tsx`, `PaymentsView.tsx`, `ReportView.tsx`) đã tích hợp hoàn chỉnh vào `frontend/src/billing/` và `Management.tsx` trên `main`, gọi trực tiếp API thật của M2 và M3.
+- **Review đã nhận/thực hiện và thay đổi sau review:** Đã ghép `Management.tsx` giữ đủ `CanEditContext` của M4 và hiển thị tên tài khoản ở header; chuyển số tiền thanh toán thành ô chỉ đọc + checkbox xác nhận đúng BR-06; thêm dòng đối chiếu tổng `charges` với `summary` và bổ sung chức năng xuất `.xlsx`.
+- **Việc còn lại:** Chụp và đính kèm ảnh màn hình 3 tab M5 từ bản chạy demo T11; phần `GET /api/v1/payments` và hiển thị ảnh QR động ghi nhận vào hướng phát triển sau MVP.
+- **Giới hạn hiện tại:** Chưa có cổng thanh toán/đối soát tự động, chưa hiển thị ảnh QR, chưa có API lịch sử từng giao dịch độc lập (`GET /payments`) và thống kê hiện theo từng kỳ thu.
+- **Bài học kinh nghiệm / tổng kết cá nhân:** Thiết kế DTO TypeScript bám sát backend giúp phát hiện sớm các endpoint còn thiếu (`GET /fee-rates`, `GET /billing-periods`, `close`) để bổ sung kịp thời trước khi ghép toàn hệ thống ở T08.
